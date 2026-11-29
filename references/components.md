@@ -6,11 +6,19 @@ For SwiftUI, [SwiftPieces](https://swiftpieces.com/components) is a candidate ca
 
 Track the imported files in the app's repository and record the upstream revision or registry version where the project tracks provenance. Build the affected target and exercise the interaction in the app. On iOS, use the simulator for navigation, Dynamic Type, and Reduce Motion where relevant, and a device for haptic feedback. Report which checks ran.
 
+### Agent-Native Component Discovery & Sensory Triple Invariant
+When sourcing components for web or native apps:
+1. **Agent-First Discovery:** Prefer registries exposing an MCP server or `llms.txt` index (e.g., SwiftPieces for SwiftUI, 21st.dev for React/Tailwind). The agent should inspect component source and install via single CLI drop (`npx <package> add <name>`) rather than pulling full library dependencies.
+2. **The Sensory Triple Invariant:** Any high-priority interactive component (e.g., CTA buttons, sheets, bottom navigation, date pickers) must bundle all three layers:
+   - **Visual:** Semantic markup, responsive tokens, Dynamic Type / WCAG AA contrast (>=4.5:1).
+   - **Physics Motion:** Spring dynamics (mass, stiffness, damping) instead of linear ease.
+   - **Sensory Feedback:** Haptic feedback on mobile (`CoreHaptics` / `UIImpactFeedbackGenerator`) or micro-visual impact on web.
+
 ## 🎨 Interactive Modal Archetypes (เมื่อใช้ `/medesign` ปกติ)
 
 เรียก `ask_question` ทันทีด้วยตัวเลือกต่อไปนี้ (หรือเปิด Comparison Lab บน Localhost):
 
-- 📄 **My DNA — Warm Editorial & Glass** *(Calibrated Default)*
+- 📄 **Warm Editorial & Glass** *(Editorial Default)*
   - Near-White `#f7f5f2` + Terracotta `#cc785c` + Fraunces Serif + Frosted Glass + Full Pill
 - ⚡ **Electric Dark Upgraded**
   - Deep Ink `#090909` + Indigo/Violet Accent + Frosted Glass Sidebar
@@ -245,4 +253,23 @@ position: relative;
   </div>
 </div>
 ```
+
+---
+
+## 💥 Expressive Micro-Interactions & Sakuga Anime VFX
+
+For high-energy surfaces (Web3, gaming dashboards, celebratory checkout/reward states, creator tools, product launch hero CTAs):
+- **Core Archetype:** Anime/Manga action direction (Impact frames, energy burst particles, radial speed lines, slash trails).
+- **Execution Stack:** Lightweight Canvas 2D or SVG overlay + Framer Motion spring physics.
+- **Accessibility & Performance Invariant:**
+  - Must honor `prefers-reduced-motion` (instantly bypass particle burst to standard solid state).
+  - Canvas must destroy/clear frames immediately upon animation completion (<600ms lifecycle) to maintain 60-120fps and prevent memory leaks.
+- **Prompt Pattern for Agents:**
+  ```text
+  Create an explosive anime-style action button (Sakuga VFX):
+  - Primary button with subtle glowing border hover.
+  - On click: Trigger a 400ms burst with 1 monochrome impact frame, followed by 12 radial speed line particles that dissipate outwards.
+  - Haptics: Trigger a medium impact feedback pulse simultaneously.
+  - Ensure zero residual Canvas state and graceful fallback on prefers-reduced-motion.
+  ```
 

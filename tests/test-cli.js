@@ -57,6 +57,45 @@ try {
   assert(searchJson.bestMatch && searchJson.bestMatch.number === 30, 'Search JSON matches Archetype 30 for Apple');
   assert(searchJson.bestMatch.primaryColor && searchJson.bestMatch.secondaryColor, 'Search JSON has primary and secondary colors');
   assert(Array.isArray(searchJson.topMatches) && searchJson.topMatches.length > 0, 'Search JSON returns topMatches array');
+  assert(Array.isArray(searchJson.matchedBrands) && searchJson.matchedBrands.some(b => b.id === 'apple'), 'Search JSON matches Apple brand system');
+  assert(Array.isArray(searchJson.recommendedReferences) && searchJson.recommendedReferences.length > 0, 'Search JSON returns recommendedReferences array');
+
+  // 2b. Test 'search' brand + reference discovery
+  const stripeJson = JSON.parse(spawnSync(process.execPath, [cliPath, 'search', 'stripe fintech', '--json'], { encoding: 'utf8' }).stdout || '{}');
+  assert(Array.isArray(stripeJson.matchedBrands) && stripeJson.matchedBrands.some(b => b.id === 'stripe'), 'Search "stripe fintech" matches stripe brand');
+  assert(
+    Array.isArray(stripeJson.recommendedReferences) &&
+    stripeJson.recommendedReferences.length > 0 &&
+    stripeJson.recommendedReferences.every(r => fs.existsSync(path.join(__dirname, '..', r.path))),
+    'Search "stripe fintech" returns valid existing reference paths'
+  );
+
+  const thaiJson = JSON.parse(spawnSync(process.execPath, [cliPath, 'search', 'thai typography', '--json'], { encoding: 'utf8' }).stdout || '{}');
+  assert(
+    Array.isArray(thaiJson.recommendedReferences) &&
+    thaiJson.recommendedReferences.some(r => r.path === 'references/typography-thai-latin.md'),
+    'Search "thai typography" recommends references/typography-thai-latin.md'
+  );
+
+  // 2c. Test 'refs' discovery command
+  const refsAllRes = spawnSync(process.execPath, [cliPath, 'refs', '--json'], { encoding: 'utf8' });
+  assert(refsAllRes.status === 0, 'Refs --json exits with code 0');
+  const refsAll = JSON.parse(refsAllRes.stdout || '{}');
+  assert(
+    Array.isArray(refsAll.references) &&
+    refsAll.references.length >= 40 &&
+    refsAll.references.every(r => fs.existsSync(path.join(__dirname, '..', r.path))),
+    'Refs --json lists active reference modules whose files exist on disk'
+  );
+
+  const refsMotionRes = spawnSync(process.execPath, [cliPath, 'refs', 'motion', '--json'], { encoding: 'utf8' });
+  assert(refsMotionRes.status === 0, 'Refs "motion" --json exits with code 0');
+  const refsMotion = JSON.parse(refsMotionRes.stdout || '{}');
+  assert(
+    Array.isArray(refsMotion.references) &&
+    refsMotion.references.some(r => r.path === 'references/motion-tokens.md'),
+    'Refs "motion" includes references/motion-tokens.md'
+  );
 
   // 3. Test 'search' with missing query (exits with code 1)
   const missingSearchRes = spawnSync(process.execPath, [cliPath, 'search'], { encoding: 'utf8' });
