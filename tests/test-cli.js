@@ -267,18 +267,18 @@ try {
 
   // 10. Test 'snapshot' command via CLI
   const testBanner = path.join(__dirname, '..', 'examples', 'geospatial-banner-1200x630.html');
-  try {
-    const snapOut = spawnSync(process.execPath, [cliPath, 'snapshot', testBanner, '--og', '--out', path.join(tmpDir, 'snap')], { encoding: 'utf8' }).stdout || '';
-    assert(snapOut.includes('ME-DESIGN Snapshot Engine'), 'Snapshot engine displays banner header');
-    assert(snapOut.includes('1 snapshots saved'), 'Snapshot command captured OG banner successfully');
+  const snapRes = spawnSync(process.execPath, [cliPath, 'snapshot', testBanner, '--og', '--out', path.join(tmpDir, 'snap')], { encoding: 'utf8' });
+  const snapOut = snapRes.stdout || '';
+  const snapDiag = `${snapRes.stderr || ''}\n${snapOut}`;
+  assert(snapOut.includes('ME-DESIGN Snapshot Engine'), 'Snapshot engine displays banner header');
+  const browserUnavailable = /ECONNREFUSED|fetch failed|Chrome\/Chromium binary not found|Failed to launch|No usable sandbox|WebSocket/i.test(snapDiag);
+  if (snapRes.status !== 0 && (process.env.CI || browserUnavailable)) {
+    // Environment limitation (no usable headless browser): report SKIP explicitly; do not count as a pass.
+    const reason = (snapDiag.trim().split('\n').find(Boolean) || `exit ${snapRes.status}`).slice(0, 160);
+    console.log(`  ${ANSI_GRAY}SKIP${ANSI_RESET} Snapshot live rendering (browser unavailable in this environment: ${reason})`);
+  } else {
+    assert(snapRes.status === 0 && snapOut.includes('1 snapshots saved'), 'Snapshot command captured OG banner successfully');
     assert(fs.existsSync(path.join(tmpDir, 'snap', 'geospatial-banner-1200x630-og-banner-1200x630.png')), 'Snapshot output file exists on disk');
-  } catch (snapErr) {
-    if (process.env.CI || /ECONNREFUSED|fetch failed|Chrome\/Chromium binary not found/.test(snapErr.message || '')) {
-      console.log(`  ${ANSI_GRAY}SKIP${ANSI_RESET} Snapshot live rendering test skipped in headless CI / no-display container (${snapErr.message.split('\n')[0]})`);
-      passed++;
-    } else {
-      throw snapErr;
-    }
   }
 
   // 11. Test dedicated executable launchers

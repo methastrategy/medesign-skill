@@ -119,6 +119,11 @@ assert(
   readmeContent.includes('integrations/claude-code/medesign.md'),
   'Claude Code has a documented adapter source and installed bundles expose only the canonical skill'
 );
+const pkgFiles = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8')).files || [];
+assert(
+  !pkgFiles.includes('docs') && pkgFiles.every(entry => !/^docs\/(research|roadmap\/?$)/.test(entry)),
+  'npm package whitelist excludes private research and roadmap drafts (no bare "docs" entry)'
+);
 assert(
   !/C:\\Users\\/i.test(readmeContent),
   'Public README.md contains zero personal local Windows paths (C:\\Users\\...)'
