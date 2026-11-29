@@ -21,9 +21,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24.x
-
-      - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
-        run: npm install -g npm@latest && npm --version
+          registry-url: 'https://registry.npmjs.org'
 
       - name: Run Full Invariant Test Suite
         run: npm test
@@ -31,5 +29,7 @@ jobs:
       - name: Inspect Package Tarball
         run: npm pack --dry-run
 
-      - name: Publish to npm Registry (OIDC Trusted Publishing)
+      - name: Publish to npm Registry
         run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
