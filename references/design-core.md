@@ -17,21 +17,21 @@
    - **Thai Calibration:** บังคับ `letter-spacing: 0` สำหรับภาษาไทย (ห้ามใส่ Negative Tracking เพราะวรรณยุกต์จะชนกัน), Line-height สำหรับภาษาไทยต้องอยู่ที่ `1.7–1.8` (Body) และ `≥ 1.3` (Headings)
    - หัวข้อภาษาอังกฤษบีบ `letter-spacing: -0.025em` ถึง `-0.035em`
    - ตัวเลข พิกัด สถิติ เวลา และรหัสสถานะ ต้องใช้ `font-mono tabular-nums` (`Geist Mono` / `JetBrains Mono`) เสมอ
-4. **Min-UI Principle (สำหรับ Tool / Engineering / SaaS Workspace เช่น MESURV, Mesnooker):**
+4. **Min-UI Principle (สำหรับ Tool / Engineering / SaaS Workspace เช่น GIS, Telemetry, Developer Tools):**
    - **Controls Near Content:** วางปุ่มควบคุมและตัวกรองไว้ติดกับข้อมูลที่ถูกกระทำ ไม่แยกห่างเกินจำเป็น
-   - **Verbs Over Nouns:** ปุ่ม Action ใช้คำกริยาที่ชัดเจน (`Calculate Traverse`, `Export GeoJSON`, `Start Frame`) แทนคำนามลอยๆ
+   - **Verbs Over Nouns:** ปุ่ม Action ใช้คำกริยาที่ชัดเจน (`Calculate Traverse`, `Export GeoJSON`, `Run Check`) แทนคำนามลอยๆ
    - **Zero Marketing Fluff:** ในหน้าทำงานจริง (Workspace/Calculator/Map) ตัดคำโฆษณาเวิ่นเว้อออก เน้นความคมชัดของข้อมูล (High Signal-to-Noise)
 
 ---
 
-## 📐 Calibrated Surface × Spatial Architecture Matrix (Round 2 & 3)
+## 📐 Calibrated Surface × Spatial Architecture Matrix
 
-- **Token Source of Truth:** `user-profile.json` หรือ `tokens/` (`design-tokens.json`, `design-tokens.css`, `tailwind.tokens.config.js`)
-- **Axis 1 — 3 Master Surface Themes (Synthesized from 7 Blind Winners `#B, #G, #L, #C, #K, #D, #F`):**
-  1. `fieldbook` (**The Fieldbook** — Daylight Survey & Editorial: `#B + #G + #L`)
-  2. `cosmos` (**Cosmos Glass** — Deep Space Acrylic & Velvet: `#C + #K`)
-  3. `matrix` (**Data Matrix** — Pro Telemetry & Field Controller: `#D + #F`)
-- **Axis 2 — 8 Spatial Layout Archetypes (`L-01` to `L-08` on `/style/101`–`/style/108`):**
+- **Token Source of Truth:** `presets/<name>/design-tokens.css` (e.g., `apple`, `tesla`, `metha`), project `DESIGN.md`, or `npx medesign tokens export --format all`
+- **Axis 1 — 3 Master Surface Themes:**
+  1. `fieldbook` (**The Fieldbook** — Daylight Survey & Editorial)
+  2. `cosmos` (**Cosmos Glass** — Deep Space Acrylic & Velvet)
+  3. `matrix` (**Data Matrix** — Pro Telemetry & Field Controller)
+- **Axis 2 — 8 Spatial Layout Archetypes (`L-01` to `L-08`):**
   - `L-01`: Asymmetric Editorial Bento + Top Command Pill (`0px` Sidebar, `8:4` + `7:5` Grid)
   - `L-02`: Full-Bleed Canvas-First Spatial HUD (`100vw × 100vh` Map + Floating Pods)
   - `L-03`: 3-Pane Engineering IDE Split Workbench (`18%` Tree : `56%` Stage+Console : `26%` Inspector)
@@ -40,10 +40,4 @@
   - `L-06`: Focused 760px Executable Fieldbook Stream (Single-Column + Inline Compute Cells)
   - `L-07`: Bottom-Dock OS & 4-Column Modular Swimlanes (4 Vertical Lanes + Bottom OS Dock)
   - `L-08`: Spacious Full-Width Master Table + 440px Slide-Over Inspector Drawer
-
----
-
-<!-- USER_PROFILE_SIGNATURE -->
-<!-- Last calibrated: 2026-09-29T15:19:00+07:00 -->
-<!-- Status: CONFIRMED_V2 (3 Master Themes + 7 Blind Winners + 8 Spatial Layout Archetypes) -->
 

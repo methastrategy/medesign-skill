@@ -1,27 +1,25 @@
 ---
-description: Enforce ME-DESIGN vNext Optical Craft, 5-Engine Architecture, and 4-Tier Quality Governance.
+description: Enforce ME-DESIGN v1.8.0 Optical Craft, Active Reference Retrieval, and Deterministic Quality Gates.
 alwaysApply: true
 ---
 
-# ME-DESIGN vNext Quality Guidelines (Cursor Rules)
+# ME-DESIGN v1.8.0 Guidelines (Cursor Rules)
 
-When generating or refactoring UI components, web pages, or engineering dashboards:
+When creating, auditing, or refactoring frontend pages, components, dashboards, or design systems:
 
-1. **Optical Geometry:**
-   - Use Safe Concentric Radius formula: `border-radius: max(0px, calc(var(--r-outer) - var(--border-w, 0px) - var(--pad)))`.
-   - Area-Proportional scaling on press: preserve 44px hit-target container, transform only inner `.visual-surface`.
-2. **Perceptual Color Science:**
-   - Use `in oklch shorter hue` for vibrant gradient paths, and `in oklab` for neutral/white/black blends.
-   - Use `color-mix(in oklch, ...)` for token derivations instead of raw static hex codes.
-   - Respect Dark Mode functional tokens (`--surface-canvas`, `--surface-raised`, `--surface-inset`, `--border-subtle`, `--border-focus`).
-3. **Motion Profiles:**
-   - Choose from 4 profiles: `precision` (0-100ms no overshoot), `soft-settle` (240-280ms), `spring-settle` (linear/spring), `instant` (0ms).
-   - Mandatory `@media (prefers-reduced-motion: reduce)` bypass.
-4. **Typography & Script:**
-   - Enforce dual-context line-height: UI Chrome `1.25` (EN) / `1.38` (TH), Prose `1.60` (EN) / `1.70-1.75` (TH).
-   - Provide 2-4px optical headroom for Thai tone marks and top vowels.
-5. **Anti-AI Tells:**
-   - Zero em-dash (`—`) or en-dash (`–`) in visible UI text.
-   - Zero decisionless 3-card uniformity.
-   - All interactive controls must satisfy `:focus-visible` outline.
-6. **Component reuse:** Start with project and native controls. For external code, inspect its source, license and dependencies, then test it in the host app.
+1. **Active Knowledge Retrieval:**
+   - Before coding, run `npx medesign search "<domain or style>" --json` (or read `references/design-routing.md`) to load matching archetypes, brand layout pairings, and Tier 1-2 reference modules.
+2. **Hard Invariants (Zero Suppression — MD001-MD005):**
+   - Visible `:focus-visible` physical outline and `@media (forced-colors: active)` support.
+   - `@media (prefers-reduced-motion: reduce)` gate for all transitions/animations.
+   - Preserve `>= 44px` touch hit-targets; transform only inner `.visual-surface` on press.
+   - Explicit hover/active/focus-visible/loading/empty/error/disabled/overflow states.
+3. **Optical Geometry & Perceptual Color:**
+   - Safe concentric radius: `border-radius: max(0px, calc(var(--r-outer) - var(--border-w, 0px) - var(--pad)))`.
+   - Use `in oklch` / `in oklab` gradients and `color-mix(in oklch, ...)` token derivations; use `min-height: 100dvh` instead of raw `100vh`.
+4. **Motion & Bilingual Typography:**
+   - Choose intentional motion profiles (`precision`, `soft-settle`, `spring-settle`, `instant`) animating only `transform` and `opacity`.
+   - Thai-Latin UI (`references/typography-thai-latin.md`): Latin font before Thai, `letter-spacing: 0` for Thai text, `line-height >= 1.7` on prose, 2-4px top headroom on compact Thai labels.
+5. **Anti-AI Craft & Verification:**
+   - Avoid AI tells (`references/ai-tells.md`): zero em-dash (`—`) / en-dash (`–`) separators, no generic 3-card uniform feature grids, no heavy drop shadows on in-flow cards.
+   - Start with existing project components (`references/components.md`, `references/ui-styling-shadcn.md`) and verify output via `npx medesign lint <file>` / `npx medesign polish <file> --diff`.

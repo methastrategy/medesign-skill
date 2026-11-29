@@ -98,19 +98,37 @@ assert(
   'Scenario 10: Environments without ask_question or Node CLI degrade gracefully to plain text and manual checklist'
 );
 
-const skillReferences = [...new Set(skill.match(/references\/[\w.-]+\.md/g))];
+const skillReferences = [...new Set(skill.match(/references\/[\w./-]+\.md/g))];
 const adapter = path.join('integrations', 'claude-code', 'medesign.md');
+const descMatch = skill.match(/^description:\s*"?([^"\r\n]+)"?/m);
+const skillDescription = descMatch ? descMatch[1].trim() : '';
+const readmeContent = fs.readFileSync(path.join(repo, 'README.md'), 'utf8');
+const catalog = JSON.parse(fs.readFileSync(path.join(repo, 'references', 'catalog.json'), 'utf8'));
+
 assert(
   skill.replace(/\r\n/g, '\n').length <= 6000 &&
+  skillDescription.length > 0 &&
+  skillDescription.length <= 220 &&
   skillReferences.every(reference => fs.existsSync(path.join(repo, reference))),
-  'The canonical skill stays within its load budget and all referenced files exist'
+  `The canonical skill stays within load budget (${skill.replace(/\r\n/g, '\n').length}/6000 chars, desc ${skillDescription.length}/220 chars) and all referenced files exist`
 );
 assert(
   fs.existsSync(path.join(repo, adapter)) &&
   !fs.readdirSync(path.join(repo, 'integrations'), { recursive: true })
     .some(file => path.basename(file) === 'SKILL.md') &&
-  fs.readFileSync(path.join(repo, 'README.md'), 'utf8').includes('integrations/claude-code/medesign.md'),
+  readmeContent.includes('integrations/claude-code/medesign.md'),
   'Claude Code has a documented adapter source and installed bundles expose only the canonical skill'
+);
+assert(
+  !/C:\\Users\\/i.test(readmeContent),
+  'Public README.md contains zero personal local Windows paths (C:\\Users\\...)'
+);
+assert(
+  Array.isArray(catalog.archetypes) && catalog.archetypes.length === 38 &&
+  Array.isArray(catalog.brands) && catalog.brands.length >= 74 &&
+  Array.isArray(catalog.references) && catalog.references.length >= 40 &&
+  catalog.references.every(ref => fs.existsSync(path.join(repo, ref.path))),
+  `catalog.json indexes 38 archetypes, ${catalog.brands ? catalog.brands.length : 0} brand systems, and ${catalog.references ? catalog.references.length : 0} valid references`
 );
 
 console.log(`\nSummary: ${passed} passed, ${failed} failed.\n`);

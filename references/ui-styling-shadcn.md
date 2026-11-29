@@ -1,21 +1,12 @@
----
-name: ui-styling
-description: "ออกแบบตกแต่งหน้าเว็บและเขียนโค้ด UI ด้วย Tailwind CSS และ shadcn/ui — ใช้เมื่อต้องการสร้างปุ่ม ฟอร์ม ตาราง โหมดมืด (Dark Mode) หรือจัดหน้าเว็บให้สวยงามทันสมัย (UI styling with shadcn/ui, Radix UI, Tailwind CSS utilities, dark mode theming, and accessible components)"
-argument-hint: "[component or layout]"
-license: MIT
-metadata:
-  author: claudekit
-  version: "1.0.0"
----
+# UI Styling Guide — Tailwind CSS & shadcn/ui (ME-DESIGN)
 
-# UI Styling Skill
-
-Comprehensive skill for creating beautiful, accessible user interfaces combining shadcn/ui components, Tailwind CSS utility styling, and canvas-based visual design systems.
+Comprehensive guide for creating accessible, customized user interfaces combining shadcn/ui components, Tailwind CSS v4 utilities, and ME-DESIGN craft invariants.
 
 ## Reference
 
-- shadcn/ui: https://ui.shadcn.com/llms.txt
+- shadcn/ui: https://ui.shadcn.com/llms.txt and https://ui.shadcn.com/docs
 - Tailwind CSS: https://tailwindcss.com/docs
+- ME-DESIGN Component & Craft Modules: `references/components.md`, `references/modern-craft-invariants.md`, `references/design-core.md`
 
 ## When to Use This Skill
 
@@ -53,9 +44,11 @@ Use when:
 - Minimal text, maximum visual impact
 - Systematic patterns and refined aesthetics
 
-## Script Paths
+## Script & CLI Paths
 
-Script paths in this skill and its `references/` are relative to the directory that contains this SKILL.md, not to the project: `scripts/<file>` is this skill's own `scripts/` folder, and `../<skill>/scripts/<file>` is a sibling sub-skill installed alongside it. Build the full path from that directory (Claude Code reports it as the skill's base directory when the skill loads) and keep the working directory at the project root — the scripts read and write project files such as `docs/brand-guidelines.md`, `assets/design-tokens.json` or `src/` relative to it.
+Token export and linting commands run from the ME-DESIGN CLI (no external Python scripts needed for Tailwind v4):
+- `npx medesign tokens export --preset <apple|tesla|metha|all> --format tailwind --out <dir>`
+- `npx medesign lint <file> --preset <name>`
 
 ## Quick Start
 
@@ -119,7 +112,7 @@ export default { plugins: [tailwindcss()] }
 
 **Comprehensive component catalog with usage patterns, installation, and composition examples.**
 
-See: `references/shadcn-components.md`
+See: `references/components.md` and [shadcn/ui Components](https://ui.shadcn.com/docs/components)
 
 Covers:
 - Form & input components (Button, Input, Select, Checkbox, Date Picker, Form validation)
@@ -132,141 +125,99 @@ Covers:
 
 **Theme configuration, CSS variables, dark mode implementation, and component customization.**
 
-See: `references/shadcn-theming.md`
+See: `references/dark-mode.md`, `references/design-core.md`, and [shadcn/ui Theming](https://ui.shadcn.com/docs/theming)
 
 Covers:
-- Dark mode setup with next-themes
-- CSS variable system
-- Color customization and palettes
-- Component variant customization
-- Theme toggle implementation
+- Dark mode setup with `color-scheme: light dark` and semantic tokens
+- 2.5-tier CSS variable system (`light-dark()`, `color-mix(in oklch, ...)`)
+- Color customization and palettes (avoiding default generic card grids)
+- Component variant customization (`border-radius`, borders, typography)
+- Contrast-safe CTA foregrounds (`--accent-on-primary`)
 
 ## Accessibility Patterns
 
 **ARIA patterns, keyboard navigation, screen reader support, and accessible component usage.**
 
-See: `references/shadcn-accessibility.md`
+See: `references/modern-craft-invariants.md` and `references/quality-gate.md`
 
 Covers:
-- Radix UI accessibility features
-- Keyboard navigation patterns
-- Focus management
-- Screen reader announcements
-- Form validation accessibility
+- Radix UI / Base UI accessibility primitives
+- Keyboard navigation patterns and `:focus-visible` outlines
+- Touch target isolation (`>= 44px` via `.touch-halo`)
+- Reduced-motion gates (`@media (prefers-reduced-motion: reduce)`)
+- Complete 10-state interactive matrix (loading, empty, error, disabled, overflow)
 
-## Tailwind Utilities
+## Tailwind Utilities & Responsive Design
 
-**Core utility classes for layout, spacing, typography, colors, borders, and shadows.**
+**Core utility classes, mobile-first breakpoints, container queries, and closed spacing scales.**
 
-See: `references/tailwind-utilities.md`
-
-Covers:
-- Layout utilities (Flexbox, Grid, positioning)
-- Spacing system (padding, margin, gap)
-- Typography (font sizes, weights, alignment, line height)
-- Colors and backgrounds
-- Borders and shadows
-- Arbitrary values for custom styling
-
-## Responsive Design
-
-**Mobile-first breakpoints, responsive utilities, and adaptive layouts.**
-
-See: `references/tailwind-responsive.md`
+See: `references/design-core.md` and [Tailwind CSS Documentation](https://tailwindcss.com/docs)
 
 Covers:
-- Mobile-first approach
-- Breakpoint system (sm, md, lg, xl, 2xl)
-- Responsive utility patterns
-- Container queries
-- Max-width queries
-- Custom breakpoints
+- Layout utilities (Flexbox, Grid, Asymmetric Bento proportions)
+- Strict closed spacing scale (`2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128` px)
+- Fluid typography (`clamp()`) and Thai-Latin line-height calibration (`references/typography-thai-latin.md`)
+- Dynamic viewport safety (`min-h-[100dvh]`, never raw `100vh`)
 
-## Tailwind Customization
+## Tailwind v4 Customization & Token Export
 
-**Config file structure, custom utilities, plugins, and theme extensions.**
+**Export ME-DESIGN presets directly to Tailwind v4 `@theme` directives and CSS Custom Properties:**
 
-See: `references/tailwind-customization.md`
-
-Covers:
-- @theme directive for custom tokens
-- Custom colors and fonts
-- Spacing and breakpoint extensions
-- Custom utility creation
-- Custom variants
-- Layer organization (@layer base, components, utilities)
-- Apply directive for component extraction
-
-## Visual Design System
-
-**Canvas-based design philosophy, visual communication principles, and sophisticated compositions.**
-
-See: `references/canvas-design-system.md`
-
-Covers:
-- Design philosophy approach
-- Visual communication over text
-- Systematic patterns and composition
-- Color, form, and spatial design
-- Minimal text integration
-- Museum-quality execution
-- Multi-page design systems
-
-## Utility Scripts
-
-**Python automation for component installation and configuration generation.**
-
-### shadcn_add.py
-Add shadcn/ui components with dependency handling:
 ```bash
-python scripts/shadcn_add.py button card dialog
+# Export Tailwind v4 @theme tokens from built-in presets
+npx medesign tokens export --preset metha --format tailwind --out ./src/styles
+
+# Export all formats (tailwind, dtcg, css)
+npx medesign tokens export --preset all --format all --out ./tokens
 ```
 
-### tailwind_config_gen.py
-Generate tailwind.config.js with custom theme:
-```bash
-python scripts/tailwind_config_gen.py --colors brand:blue --fonts display:Inter
-```
+Covers:
+- `@theme` directive for custom tokens
+- Concentric radius math (`max(0px, r_outer - border - pad)`)
+- Custom dark surface elevation without heavy in-flow drop shadows
 
-The generator refuses to create or replace a config when any sibling
-`tailwind.config.js`, `.cjs`, `.mjs`, or `.ts` file already exists. Review the
-reported config first, then pass `--force` only when the competing output is
-intentional:
-```bash
-python scripts/tailwind_config_gen.py --colors brand:blue --force
-```
+## Visual Design System & Anti-AI Polish
+
+See: `references/ai-tells.md` and `references/argon-design-archetypes.md`
+
+Covers:
+- Selecting domain-appropriate archetypes (38 archetypes, 74 brand references)
+- Eliminating generic shadcn/Tailwind "AI Slop" (3-card uniform grids, neon glows, em-dashes)
 
 ## Best Practices
 
 1. **Component Composition**: Build complex UIs from simple, composable primitives
 2. **Utility-First Styling**: Use Tailwind classes directly; extract components only for true repetition
 3. **Mobile-First Responsive**: Start with mobile styles, layer responsive variants
-4. **Accessibility-First**: Leverage Radix UI primitives, add focus states, use semantic HTML
-5. **Design Tokens**: Use consistent spacing scale, color palettes, typography system
-6. **Dark Mode Consistency**: Apply dark variants to all themed elements
-7. **Performance**: Leverage automatic CSS purging, avoid dynamic class names
+4. **Accessibility-First**: Leverage Radix UI primitives, add `:focus-visible` states, use semantic HTML
+5. **Design Tokens**: Use consistent closed spacing scale, OKLCH palettes, typography system
+6. **Dark Mode Consistency**: Apply semantic dark tokens across all themed elements
+7. **Performance**: Leverage automatic CSS purging, animate only `transform` and `opacity`
 8. **TypeScript**: Use full type safety for better DX
 9. **Visual Hierarchy**: Let composition guide attention, use spacing and color intentionally
-10. **Expert Craftsmanship**: Every detail matters - treat UI as a craft
+10. **Expert Craftsmanship**: Verify components with `npx medesign lint <file>`
 
 ## Reference Navigation
 
-**Component Library**
-- `references/shadcn-components.md` - Complete component catalog
-- `references/shadcn-theming.md` - Theming and customization
-- `references/shadcn-accessibility.md` - Accessibility patterns
+**Component & Accessibility Guides**
+- `references/components.md` - External registry & component blueprints
+- `references/modern-craft-invariants.md` - 11 Optical & HIG engineering invariants
+- `references/quality-gate.md` - 4-Tier governance & 10-state contract
+- [shadcn/ui Official Docs](https://ui.shadcn.com/docs)
 
-**Styling System**
-- `references/tailwind-utilities.md` - Core utility classes
-- `references/tailwind-responsive.md` - Responsive design
-- `references/tailwind-customization.md` - Configuration and extensions
+**Styling, Tokens & Typography**
+- `references/design-core.md` - Spacing, color & surface discipline
+- `references/dark-mode.md` - Dual-mode polarity & dark tokens
+- `references/typography-thai-latin.md` - Thai-Latin font calibration
+- [Tailwind CSS Docs](https://tailwindcss.com/docs)
 
-**Visual Design**
-- `references/canvas-design-system.md` - Design philosophy and canvas workflows
+**Archetypes & Anti-Slop**
+- `references/argon-design-archetypes.md` - 38 domain archetypes
+- `references/ai-tells.md` - 44 forbidden AI patterns
 
-**Automation**
-- `scripts/shadcn_add.py` - Component installation
-- `scripts/tailwind_config_gen.py` - Config generation
+**CLI Token Export**
+- `npx medesign tokens export --format tailwind` - Generate Tailwind v4 `@theme` tokens
+- `npx medesign lint <file>` - Verify accessibility and optical invariants
 
 ## Common Patterns
 

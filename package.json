@@ -1,6 +1,6 @@
 {
   "name": "medesign",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Autonomous Design Engineering Toolkit & Automated Linter for AI Coding Assistants",
   "main": "bin/medesign.js",
   "bin": {
@@ -21,6 +21,9 @@
     "docs",
     "data",
     "scripts/export-tokens.js",
+    "scripts/logo",
+    "scripts/cip",
+    "scripts/icon",
     "tests/linter.js",
     "tests/browser-audit.js",
     "tests/snapshot.js",
@@ -53,16 +56,19 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/methastrategy/medesign.git"
+    "url": "git+https://github.com/methastrategy/medesign-skill.git"
   },
-  "homepage": "https://github.com/methastrategy/medesign#readme",
+  "homepage": "https://github.com/methastrategy/medesign-skill#readme",
   "bugs": {
-    "url": "https://github.com/methastrategy/medesign/issues"
+    "url": "https://github.com/methastrategy/medesign-skill/issues"
   },
   "publishConfig": {
     "access": "public"
   },
   "keywords": [
+    "agent-skill",
+    "frontend-design",
+    "ui-ux",
     "design-tokens",
     "linter",
     "accessibility",
@@ -73,7 +79,10 @@
     "sarif",
     "ai-coding-assistant",
     "antigravity",
-    "claude-code"
+    "claude-code",
+    "cursor",
+    "windsurf",
+    "codex"
   ],
   "author": "Metha Tripraphankit (Survey Engineering & Geoinformatics, Kasetsart University)",
   "license": "MIT",

@@ -1,9 +1,6 @@
----
-name: stitch-skill
-description: "ออกแบบและสร้างระบบดีไซน์ระดับ Semantic สำหรับหน้าเว็บและแอป ผ่านไฟล์ DESIGN.md — ใช้เมื่อต้องการวางแผนและกำหนดมาตรฐาน UI สเปกฟอนต์ สี และ Micro-motion ตาม Google Stitch (Semantic design system, DESIGN.md generation, Google Stitch UI standards, typography scales, token contracts)"
----
+# Stitch Semantic Design System & DESIGN.md Architecture
 
-# Stitch Design Taste — Semantic Design System Skill
+Reference guide for generating `DESIGN.md` semantic design systems (color roles, typography scales, component behaviors, motion philosophy, and anti-pattern bans) aligned with ME-DESIGN craft invariants.
 
 ## Overview
 This skill generates `DESIGN.md` files optimized for Google Stitch screen generation. It translates the battle-tested anti-slop frontend engineering directives into Stitch's native semantic design language — descriptive, natural-language rules paired with precise values that Stitch's AI agent can interpret to produce premium, non-generic interfaces.

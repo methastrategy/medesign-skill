@@ -527,7 +527,7 @@ const ANSI_YELLOW = '\x1b[33m';
 const ANSI_RED = '\x1b[31m';
 const ANSI_GRAY = '\x1b[90m';
 
-console.log(`\n${ANSI_BOLD}ME-DESIGN vNext${ANSI_RESET}`);
+console.log(`\n${ANSI_BOLD}ME-DESIGN v${pkg.version}${ANSI_RESET}`);
 console.log(`${ANSI_CYAN}Design Quality & Governance Audit${ANSI_RESET}`);
 console.log(`${ANSI_GRAY}────────────────────────────────────────${ANSI_RESET}`);
 console.log(`Target        ${path.basename(targetFile)}`);

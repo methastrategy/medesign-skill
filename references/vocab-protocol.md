@@ -3,7 +3,7 @@
 ### 📚 คลังคำศัพท์และแม่แบบระดับโลกที่บันทึกในเครื่อง (50+4 หมวดหมู่ · 750+ คำศัพท์ & Patterns — ผู้ใช้ไม่ต้องจำศัพท์เอง)
 - **Markdown Reference:** `references/ui-ux-vocabulary-vault.md`
 - **Structured JSON:** `references/ui-ux-vocabulary-vault.json`
-- **Interactive Localhost Explorer:** `http://localhost:3333/vocab`
+- **CLI Discovery:** `npx medesign search "<term>"` (searches 38 archetypes, 74 brand systems, and all reference modules)
 - **ขอบเขตเนื้อหา 4 ชั้น (ครบ 50+4 หมวดหมู่):**
   1. **หมวดที่ 1–20 (Core UI/UX Architecture):** Website Structure, Navigation, Layout, Spacing, UI Components, Information Components, Dashboard Design, Micro-interactions, Motion, Responsive, Typography, Visual Design, Design System, Modern UI Styles, UX Vocabulary, A11y, UX States, Web Layout Patterns, UX Patterns, Performance
   2. **หมวดที่ 21–33 (Extended World-Class & WebGIS UI):** Advanced Visual Effects, Color System, Complete Interactive States Matrix, Advanced Layout Techniques, Data Visualization UI, **GIS-Specific UI (Map Canvas, Basemap, Vector/Raster Layers, Extent/Fit Bounds, Scale Bar, Spatial Query, Snapping/Vertex Editing)**, Premium UI Patterns, Modern Design Trends, Performance & Optimization, Detailed A11y, Design Handoff, Professional Jargon, AI Prompt-Friendly Terms
@@ -40,13 +40,13 @@
 2. **โหมดยิงคำถามระดับ Expert สำหรับเวลาที่ต้องการให้ผู้ใช้เลือก (`Expert Visual Questioning — Q-02 ถึง Q-06`):**
    - **ห้ามถามด้วยคำศัพท์เทคนิคดิบๆ** (เช่น ห้ามถามลอยๆ ว่า *"ต้องการ Tonal Layering หรือ Glassmorphism?"*)
    - ต้องแปลเป็น **"ภาษาคนเข้าใจง่าย + บอกผลลัพธ์ทางสายตาและการใช้งานจริง"** พร้อมใส่ `(Recommended ตาม DNA)` ไว้ที่ตัวเลือกแรกเสมอ
-   - สามารถเปิด **Localhost Interactive Questioner Templates (`http://localhost:3333/wizard/1` ถึง `/wizard/6`)** ให้ผู้ใช้คลิกเลือกจากภาพจริงได้ทั้ง 6 รูปแบบ:
-     - `Q-01` (`/wizard/1`): **Zero-Question Auto-Context Inspector** — สแกนข้อมูล ตรวจเช็กหัวข้อหลัก เติมส่วนที่ขาด (ครบ 9 States & 12 QA Gate) และสร้างหน้าเว็บสดทันที
-     - `Q-02` (`/wizard/2`): **Visual Anatomy Card Deck** — ไพ่ภาพจำลองขนาดจิ๋วเปรียบเทียบสดครบ 4 มิติ ไม่ต้องจำศัพท์
-     - `Q-03` (`/wizard/3`): **Split-Screen Tactile Equalizer** — เลื่อนสไลเดอร์และสวิตช์เปิด/ปิดหัวข้อหลักทางซ้าย ดูหน้าเว็บเปลี่ยนสดทางขวา
-     - `Q-04` (`/wizard/4`): **Smart 3-Step Triage** — ล็อก DNA 80% แล้วถามเฉพาะเป้าหมายหลักของหน้า (พร้อมปุ่มข้ามคำถามทั้งหมด)
-     - `Q-05` (`/wizard/5`): **Component A/B/C Shootout** — วางชิ้นส่วน UI ของจริงเทียบกันครบ 3 ท่อน (แถบเมนูบน, การ์ด KPI, ตารางคู่ผังกราฟิก) ให้กดโหวตเลือกแล้วประกอบร่างสด
-     - `Q-06` (`/wizard/6`): **Swiss Engineering Blueprint Matrix** — แผงพิมพ์เขียวตารางเส้นคม 1px ควบคุมครบทุกหมวดพร้อม 12-Point Pre-Delivery QA Gate ในหน้าเดียว
+   - มีรูปแบบการช่วยตัดสินใจ 6 แบบ (ใช้ในแชตหรือผ่าน interactive HTML mockup):
+     - `Q-01`: **Zero-Question Auto-Context Inspector** — สแกนข้อมูล ตรวจเช็กหัวข้อหลัก เติมส่วนที่ขาด (ครบ 9 States & 12 QA Gate) และสร้างหน้าเว็บสดทันที
+     - `Q-02`: **Visual Anatomy Card Deck** — ไพ่ภาพจำลองขนาดจิ๋วเปรียบเทียบสดครบ 4 มิติ ไม่ต้องจำศัพท์
+     - `Q-03`: **Split-Screen Tactile Equalizer** — เลื่อนสไลเดอร์และสวิตช์เปิด/ปิดหัวข้อหลักทางซ้าย ดูหน้าเว็บเปลี่ยนสดทางขวา
+     - `Q-04`: **Smart 3-Step Triage** — ล็อกพื้นฐาน 80% แล้วถามเฉพาะเป้าหมายหลักของหน้า (พร้อมปุ่มข้ามคำถามทั้งหมด)
+     - `Q-05`: **Component A/B/C Shootout** — วางชิ้นส่วน UI ของจริงเทียบกันครบ 3 ท่อน (แถบเมนูบน, การ์ด KPI, ตารางคู่ผังกราฟิก) ให้กดโหวตเลือกแล้วประกอบร่างสด
+     - `Q-06`: **Swiss Engineering Blueprint Matrix** — แผงพิมพ์เขียวตารางเส้นคม 1px ควบคุมครบทุกหมวดพร้อม 12-Point Pre-Delivery QA Gate ในหน้าเดียว
 
 ---
 

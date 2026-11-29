@@ -7,6 +7,7 @@
  *   medesign lint <file> [--format text|json|sarif] [--preset <name>] [--config <path>]
  *   medesign audit <file> [--json]
  *   medesign search <query> [--json]
+ *   medesign refs [query] [--tier 1|2|3] [--json]
  *   polish <file>
  *   bolder <file>
  *   quiet <file>
@@ -59,8 +60,11 @@ ${ANSI_BOLD}USAGE:${ANSI_RESET}
   medesign <command> [options]
 
 ${ANSI_BOLD}COMMANDS:${ANSI_RESET}
-  ${ANSI_CYAN}search${ANSI_RESET} <query>         Search 38 Archetypes & presets with discovery engine
+  ${ANSI_CYAN}search${ANSI_RESET} <query>         Search 38 Archetypes, 74+ Brands & Knowledge References
                         Options: --json
+
+  ${ANSI_CYAN}refs${ANSI_RESET} [query]           Browse or filter Tier 1-3 engineering reference modules
+                        Options: --tier <1|2|3>, --json
 
   ${ANSI_CYAN}polish${ANSI_RESET} <file>          Self-healing repair for Hard Invariants (MD005, MD104, em-dash)
 
@@ -216,6 +220,73 @@ switch (command) {
     scored.sort((a, b) => b.score - a.score);
     const best = scored[0] || catalog.archetypes[0];
 
+    // Score brands
+    const scoredBrands = (catalog.brands || []).map(brand => {
+      let score = 0;
+      const qLower = query.toLowerCase();
+      const bId = (brand.id || '').toLowerCase();
+      const bName = (brand.name || '').toLowerCase();
+      const bCat = (brand.category || '').toLowerCase();
+      const bLayout = (brand.layoutPairing || '').toLowerCase();
+      const bKeywords = (brand.keywords || []).map(k => k.toLowerCase());
+      if (bId === qLower || bName === qLower) score += 60;
+      else if (bName.includes(qLower) || bId.includes(qLower)) score += 35;
+      queryTerms.forEach(term => {
+        if (bId === term || bName === term) score += 35;
+        else if (bId.includes(term) || bName.includes(term)) score += 20;
+        bKeywords.forEach(kw => {
+          if (kw === term) score += 18;
+          else if (kw.includes(term) || term.includes(kw)) score += 10;
+        });
+        if (bCat.includes(term)) score += 6;
+        if (bLayout.includes(term)) score += 5;
+      });
+      return { ...brand, score };
+    }).filter(b => b.score > 0).sort((a, b) => b.score - a.score);
+    const matchedBrands = scoredBrands.slice(0, 3);
+
+    // Score knowledge references
+    const refsList = catalog.references || [];
+    const scoredRefs = refsList.map(ref => {
+      let score = 0;
+      const qLower = query.toLowerCase();
+      const rPath = (ref.path || '').toLowerCase();
+      const rTitle = (ref.title || '').toLowerCase();
+      const rCat = (ref.category || '').toLowerCase();
+      const rWhen = (ref.whenToLoad || '').toLowerCase();
+      const rKws = (ref.keywords || []).map(k => k.toLowerCase());
+      const rTechs = (ref.techniques || []).map(t => t.toLowerCase());
+      if (rTitle.includes(qLower) || rPath.includes(qLower)) score += 30;
+      queryTerms.forEach(term => {
+        const stem = term.length > 4 ? term.replace(/(?:al|ic|ing|e|s)$/i, '') : term;
+        if (rTitle.includes(term) || rPath.includes(term)) score += 18;
+        else if (stem.length >= 4 && (rTitle.includes(stem) || rPath.includes(stem))) score += 12;
+        rKws.forEach(kw => {
+          if (kw === term) score += 16;
+          else if (kw.includes(term) || term.includes(kw)) score += 10;
+          else if (stem.length >= 4 && (kw.includes(stem) || stem.includes(kw))) score += 7;
+        });
+        rTechs.forEach(t => {
+          if (t.includes(term) || (stem.length >= 4 && t.includes(stem))) score += 6;
+        });
+        if (rCat.includes(term) || rWhen.includes(term)) score += 4;
+      });
+      return { ...ref, score };
+    }).filter(r => r.score > 0).sort((a, b) => (b.score - a.score) || (a.tier - b.tier));
+
+    const recommendedReferences = (scoredRefs.length > 0
+      ? scoredRefs
+      : refsList.filter(r => r.tier === 1).map(r => ({ ...r, score: 1 }))
+    ).slice(0, 5);
+
+    const activePreset = (matchedBrands[0] && matchedBrands[0].presetId) || best.presetId || null;
+    const recommendedCommands = [];
+    if (activePreset) {
+      recommendedCommands.push(`medesign tokens export --preset ${activePreset} --format tailwind`);
+    }
+    recommendedCommands.push('medesign lint <file>');
+    recommendedCommands.push('medesign polish <file> --diff');
+
     if (isJson) {
       console.log(JSON.stringify({
         query,
@@ -239,7 +310,27 @@ switch (command) {
           name: a.name,
           score: a.score,
           presetLink: a.presetLink
-        }))
+        })),
+        matchedBrands: matchedBrands.map(b => ({
+          id: b.id,
+          name: b.name,
+          category: b.category,
+          presetId: b.presetId,
+          archetypeId: b.archetypeId,
+          layoutPairing: b.layoutPairing,
+          tokenSource: b.tokenSource,
+          score: b.score
+        })),
+        recommendedReferences: recommendedReferences.map(r => ({
+          path: r.path,
+          tier: r.tier,
+          title: r.title,
+          category: r.category,
+          techniques: r.techniques,
+          whenToLoad: r.whenToLoad,
+          score: r.score
+        })),
+        recommendedCommands
       }, null, 2));
       process.exit(0);
     }
@@ -258,9 +349,27 @@ ${ANSI_BOLD}DESIGN ARCHETYPE RECOMMENDATION${ANSI_RESET}
   ${ANSI_BOLD}Secondary Color${ANSI_RESET}   ${best.secondaryColor || 'Passed Emerald (oklch(0.72 0.18 145))'}
   ${ANSI_BOLD}Surface Contrast${ANSI_RESET}  ${best.surfaceContrast || 'Ultra-Dark Obsidian (#0a0d14)'}
   ${ANSI_BOLD}Typography${ANSI_RESET}        ${best.typography || 'JetBrains Mono + IBM Plex Sans Thai'}
-  ${ANSI_BOLD}Motion Profile${ANSI_RESET}    ${best.motionProfile || 'Precision Linear (120ms max)'}
-${ANSI_GRAY}────────────────────────────────────────${ANSI_RESET}
-`);
+  ${ANSI_BOLD}Motion Profile${ANSI_RESET}    ${best.motionProfile || 'Precision Linear (120ms max)'}`);
+
+    if (matchedBrands.length > 0) {
+      console.log(`\n${ANSI_BOLD}MATCHED BRAND SYSTEMS${ANSI_RESET}`);
+      matchedBrands.forEach(b => {
+        const sourceTag = b.presetId ? `local preset: ${b.presetId}` : b.tokenSource;
+        console.log(`  ${ANSI_CYAN}${b.id.padEnd(14)}${ANSI_RESET} ${b.name} (${sourceTag})`);
+        console.log(`  ${' '.repeat(14)} ${ANSI_GRAY}${b.layoutPairing}${ANSI_RESET}`);
+      });
+    }
+
+    if (recommendedReferences.length > 0) {
+      console.log(`\n${ANSI_BOLD}RECOMMENDED REFERENCES (LOAD BEFORE CODING)${ANSI_RESET}`);
+      recommendedReferences.forEach(r => {
+        console.log(`  ${ANSI_GREEN}[Tier ${r.tier}]${ANSI_RESET} ${ANSI_CYAN}${r.path}${ANSI_RESET} ${ANSI_GRAY}- ${r.title}${ANSI_RESET}`);
+      });
+    }
+
+    console.log(`\n${ANSI_BOLD}RECOMMENDED COMMANDS${ANSI_RESET}`);
+    recommendedCommands.forEach(c => console.log(`  ${ANSI_GRAY}$${ANSI_RESET} ${c}`));
+    console.log(`${ANSI_GRAY}────────────────────────────────────────${ANSI_RESET}\n`);
     break;
   }
 
@@ -907,6 +1016,80 @@ ${ANSI_BOLD}Modifications:${ANSI_RESET}
     console.log(`  ${ANSI_BOLD}Font Weights:${ANSI_RESET}     ${fontCount} font weight declarations softened`);
     console.log(`  ${ANSI_BOLD}Borders:${ANSI_RESET}          ${borderCount} border treatments converted to minimalist hairlines`);
     console.log(`  ${ANSI_BOLD}Tone:${ANSI_RESET}             ${toneCount} color tone declarations softened to minimalist palette\n`);
+    process.exit(0);
+  }
+
+  case 'refs': {
+    const isJson = args.includes('--json');
+    const isHelp = args.includes('--help') || args.includes('-h');
+    let tierFilter = null;
+    const queryParts = [];
+    for (let i = 1; i < args.length; i++) {
+      if (args[i] === '--tier' && args[i + 1]) {
+        const parsedTier = parseInt(args[++i], 10);
+        if ([1, 2, 3].includes(parsedTier)) tierFilter = parsedTier;
+      } else if (!args[i].startsWith('--') && args[i] !== '-h') {
+        queryParts.push(args[i]);
+      }
+    }
+    const query = queryParts.join(' ').trim();
+
+    if (isHelp) {
+      console.log(`
+${ANSI_BOLD}ME-DESIGN Knowledge Reference Browser${ANSI_RESET}
+${ANSI_GRAY}List and filter Tier 1-3 engineering & design references${ANSI_RESET}
+
+${ANSI_BOLD}Usage:${ANSI_RESET}
+  medesign refs [query] [--tier 1|2|3] [--json]
+`);
+      process.exit(0);
+    }
+
+    const catalogPath = path.join(rootDir, 'references', 'catalog.json');
+    if (!fs.existsSync(catalogPath)) {
+      console.error('Error: references/catalog.json not found.');
+      process.exit(1);
+    }
+    const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+    let refs = catalog.references || [];
+    if (tierFilter !== null) {
+      refs = refs.filter(r => r.tier === tierFilter);
+    }
+    if (query) {
+      const terms = query.toLowerCase().split(/[\s,+/]+/).filter(Boolean);
+      refs = refs.map(ref => {
+        let score = 0;
+        const blob = [
+          ref.path,
+          ref.title,
+          ref.category,
+          ref.whenToLoad,
+          ...(ref.keywords || []),
+          ...(ref.techniques || [])
+        ].join(' ').toLowerCase();
+        terms.forEach(term => {
+          if (blob.includes(term)) score += 10;
+        });
+        return { ...ref, score };
+      }).filter(r => r.score > 0).sort((a, b) => (b.score - a.score) || (a.tier - b.tier));
+    }
+
+    if (isJson) {
+      console.log(JSON.stringify({
+        query: query || null,
+        tier: tierFilter,
+        count: refs.length,
+        references: refs.map(({ score, ...rest }) => rest)
+      }, null, 2));
+      process.exit(0);
+    }
+
+    console.log(`\n${ANSI_BOLD}ME-DESIGN Knowledge References (${refs.length})${ANSI_RESET}`);
+    console.log(`${ANSI_GRAY}────────────────────────────────────────${ANSI_RESET}`);
+    refs.forEach(r => {
+      console.log(`  ${ANSI_GREEN}[Tier ${r.tier}]${ANSI_RESET} ${ANSI_CYAN}${r.path.padEnd(48)}${ANSI_RESET} ${r.title}`);
+    });
+    console.log('');
     process.exit(0);
   }
 

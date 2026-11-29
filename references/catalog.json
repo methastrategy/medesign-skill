@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.8.0",
   "name": "medesign-catalog",
   "archetypes": [
     {
@@ -1026,6 +1026,2450 @@
       "name": "Executive PDF Reports & Management Presentations",
       "path": "references/executive-reports.md",
       "description": "12-Column Grid on 4pt Baseline, 8+4 Consulting Split, L1/L2/L3 5-Second Scan, Table Discipline"
+    }
+  ],
+  "brands": [
+    {
+      "id": "metha",
+      "name": "Metha Engineering Cockpit",
+      "category": "Mission-Critical Engineering & Telemetry",
+      "keywords": [
+        "metha",
+        "gis",
+        "cadastre",
+        "survey",
+        "telemetry",
+        "isa-101",
+        "cockpit",
+        "geoinformatics"
+      ],
+      "presetId": "metha",
+      "archetypeId": "38",
+      "layoutPairing": "3-Pane Cockpit Architecture",
+      "tokenSource": "local-preset"
+    },
+    {
+      "id": "linear.app",
+      "name": "Linear",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "linear",
+        "linear.app",
+        "issue tracker",
+        "saas",
+        "dark mode",
+        "cmd+k",
+        "devtools"
+      ],
+      "presetId": null,
+      "archetypeId": "07",
+      "layoutPairing": "Split Navigation Rail + Command Palette + High-density Grid",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "stripe",
+        "payments",
+        "fintech",
+        "checkout",
+        "api",
+        "mesh gradient"
+      ],
+      "presetId": null,
+      "archetypeId": "10",
+      "layoutPairing": "Multi-step Flow + Sticky Progress Summary + Clean Forms",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "vercel",
+        "nextjs",
+        "monochrome",
+        "deployment",
+        "cloud",
+        "devtools"
+      ],
+      "presetId": null,
+      "archetypeId": "08",
+      "layoutPairing": "Sharp Monochromatic + Split Panel + Technical Grid",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "supabase",
+        "postgres",
+        "database",
+        "emerald",
+        "backend",
+        "baas"
+      ],
+      "presetId": null,
+      "archetypeId": "07",
+      "layoutPairing": "Split Navigation Rail + SQL Workspace + Status Indicators",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "raycast",
+      "name": "Raycast",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "raycast",
+        "launcher",
+        "command palette",
+        "mac",
+        "keyboard",
+        "hud"
+      ],
+      "presetId": null,
+      "archetypeId": "08",
+      "layoutPairing": "Command Palette + Keyboard-First Monospace HUD",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "posthog",
+      "name": "PostHog",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "posthog",
+        "analytics",
+        "telemetry",
+        "product analytics",
+        "feature flags"
+      ],
+      "presetId": null,
+      "archetypeId": "11",
+      "layoutPairing": "Bento Analytics Workbench + Tabular Filters",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "resend",
+      "name": "Resend",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "resend",
+        "email",
+        "developer api",
+        "dark monochrome",
+        "react email"
+      ],
+      "presetId": null,
+      "archetypeId": "08",
+      "layoutPairing": "Sharp Monochrome Code + Clean Documentation Split",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "sentry",
+        "error tracking",
+        "monitoring",
+        "stack trace",
+        "observability"
+      ],
+      "presetId": null,
+      "archetypeId": "07",
+      "layoutPairing": "Dense Telemetry Stream + Filter Rail + Trace Inspector",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "warp",
+      "name": "Warp",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "warp",
+        "terminal",
+        "cli",
+        "blocks",
+        "developer tool"
+      ],
+      "presetId": null,
+      "archetypeId": "07",
+      "layoutPairing": "Terminal-First + Command Block Stream",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "hashicorp",
+      "name": "HashiCorp",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "hashicorp",
+        "terraform",
+        "vault",
+        "infrastructure",
+        "enterprise",
+        "devops"
+      ],
+      "presetId": null,
+      "archetypeId": "08",
+      "layoutPairing": "Structured Technical Grid + Documentation Workbench",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "mintlify",
+      "name": "Mintlify",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "mintlify",
+        "docs",
+        "documentation",
+        "api reference",
+        "clean"
+      ],
+      "presetId": null,
+      "archetypeId": "07",
+      "layoutPairing": "Three-Column Docs Layout + Sticky TOC + Code Panel",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "clickhouse",
+      "name": "ClickHouse",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "clickhouse",
+        "olap",
+        "database",
+        "yellow",
+        "benchmark",
+        "analytics"
+      ],
+      "presetId": null,
+      "archetypeId": "08",
+      "layoutPairing": "High-Density Technical Console + Benchmark Charts",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "mongodb",
+      "name": "MongoDB",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "mongodb",
+        "nosql",
+        "database",
+        "atlas",
+        "green",
+        "developer"
+      ],
+      "presetId": null,
+      "archetypeId": "11",
+      "layoutPairing": "Modular Workspace + Query Explorer",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "cursor",
+        "ai ide",
+        "code editor",
+        "coding assistant",
+        "dark"
+      ],
+      "presetId": null,
+      "archetypeId": "07",
+      "layoutPairing": "3-Pane IDE Workbench + Inline Diff Stage",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "expo",
+      "name": "Expo",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "expo",
+        "react native",
+        "mobile",
+        "devtools",
+        "builds"
+      ],
+      "presetId": null,
+      "archetypeId": "08",
+      "layoutPairing": "Clean DevTools Dashboard + Device Preview Pane",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "sanity",
+      "name": "Sanity",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "sanity",
+        "cms",
+        "headless",
+        "editorial",
+        "structured content"
+      ],
+      "presetId": null,
+      "archetypeId": "02",
+      "layoutPairing": "Split Content Studio + Live Preview Pane",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "composio",
+      "name": "Composio",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "composio",
+        "agent tools",
+        "integrations",
+        "mcp",
+        "api"
+      ],
+      "presetId": null,
+      "archetypeId": "07",
+      "layoutPairing": "Integration Catalog Grid + Inspector Panel",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "airtable",
+      "name": "Airtable",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "airtable",
+        "spreadsheet",
+        "database",
+        "tables",
+        "kanban",
+        "nocode"
+      ],
+      "presetId": null,
+      "archetypeId": "11",
+      "layoutPairing": "Full-Bleed Tabular Canvas + View Switcher + Side Drawer",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "cal",
+      "name": "Cal.com",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "cal",
+        "cal.com",
+        "scheduling",
+        "calendar",
+        "booking",
+        "minimal"
+      ],
+      "presetId": null,
+      "archetypeId": "08",
+      "layoutPairing": "Clean Scheduling Split + Crisp Availability Grid",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "clay",
+      "name": "Clay",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "clay",
+        "enrichment",
+        "data table",
+        "gtm",
+        "workflow"
+      ],
+      "presetId": null,
+      "archetypeId": "11",
+      "layoutPairing": "Enrichment Spreadsheet Grid + Action Sidebar",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "opencode.ai",
+      "name": "OpenCode",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "opencode",
+        "opencode.ai",
+        "terminal",
+        "coding agent",
+        "tui"
+      ],
+      "presetId": null,
+      "archetypeId": "08",
+      "layoutPairing": "Terminal-First Split + Monochrome Diff View",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "lovable",
+      "name": "Lovable",
+      "category": "Developer Tools & SaaS",
+      "keywords": [
+        "lovable",
+        "app builder",
+        "ai builder",
+        "preview",
+        "prompt"
+      ],
+      "presetId": null,
+      "archetypeId": "10",
+      "layoutPairing": "Chat Prompt Rail + Live Viewport Preview Canvas",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "claude",
+      "name": "Claude (Anthropic)",
+      "category": "AI & LLM Platforms",
+      "keywords": [
+        "claude",
+        "anthropic",
+        "warm paper",
+        "serif",
+        "terracotta",
+        "ai",
+        "llm"
+      ],
+      "presetId": null,
+      "archetypeId": "01",
+      "layoutPairing": "Warm Editorial Canvas + Artifact Split Pane",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "category": "AI & LLM Platforms",
+      "keywords": [
+        "elevenlabs",
+        "voice",
+        "audio",
+        "tts",
+        "waveform",
+        "ai"
+      ],
+      "presetId": null,
+      "archetypeId": "08",
+      "layoutPairing": "Studio Canvas + Waveform Transport Bar",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "mistral.ai",
+      "name": "Mistral AI",
+      "category": "AI & LLM Platforms",
+      "keywords": [
+        "mistral",
+        "mistral.ai",
+        "llm",
+        "warm editorial",
+        "orange",
+        "pixel"
+      ],
+      "presetId": null,
+      "archetypeId": "02",
+      "layoutPairing": "Swiss Grid Editorial + Sharp Contrast Accents",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "together.ai",
+      "name": "Together AI",
+      "category": "AI & LLM Platforms",
+      "keywords": [
+        "together",
+        "together.ai",
+        "inference",
+        "gpu",
+        "models",
+        "api"
+      ],
+      "presetId": null,
+      "archetypeId": "07",
+      "layoutPairing": "Model Playground Split + API Metrics Grid",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "x.ai",
+      "name": "xAI",
+      "category": "AI & LLM Platforms",
+      "keywords": [
+        "xai",
+        "x.ai",
+        "grok",
+        "monochrome",
+        "space",
+        "minimal dark"
+      ],
+      "presetId": null,
+      "archetypeId": "08",
+      "layoutPairing": "Deep Void Canvas + High-Contrast Editorial Type",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "replicate",
+      "name": "Replicate",
+      "category": "AI & LLM Platforms",
+      "keywords": [
+        "replicate",
+        "models",
+        "inference",
+        "demo",
+        "playground"
+      ],
+      "presetId": null,
+      "archetypeId": "02",
+      "layoutPairing": "Model Gallery Grid + Interactive Run Playground",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "runwayml",
+      "name": "Runway",
+      "category": "AI & LLM Platforms",
+      "keywords": [
+        "runway",
+        "runwayml",
+        "video ai",
+        "studio",
+        "creative",
+        "timeline"
+      ],
+      "presetId": null,
+      "archetypeId": "13",
+      "layoutPairing": "Dark Media Studio Canvas + Asset Rail + Inspector",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "cohere",
+      "name": "Cohere",
+      "category": "AI & LLM Platforms",
+      "keywords": [
+        "cohere",
+        "enterprise ai",
+        "embeddings",
+        "rag",
+        "editorial"
+      ],
+      "presetId": null,
+      "archetypeId": "05",
+      "layoutPairing": "Organic Calm Enterprise Split + Model Cards",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "minimax",
+      "name": "MiniMax",
+      "category": "AI & LLM Platforms",
+      "keywords": [
+        "minimax",
+        "multimodal",
+        "ai",
+        "video",
+        "audio"
+      ],
+      "presetId": null,
+      "archetypeId": "14",
+      "layoutPairing": "Media Showcase Grid + Interactive Model Runner",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "category": "AI & LLM Platforms",
+      "keywords": [
+        "ollama",
+        "local llm",
+        "cli",
+        "minimalist",
+        "white"
+      ],
+      "presetId": null,
+      "archetypeId": "08",
+      "layoutPairing": "Ultra-Minimal Search + Model Tag Directory",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "voltagent",
+      "name": "VoltAgent",
+      "category": "AI & LLM Platforms",
+      "keywords": [
+        "voltagent",
+        "agents",
+        "workflow",
+        "orchestration",
+        "typescript"
+      ],
+      "presetId": null,
+      "archetypeId": "07",
+      "layoutPairing": "Agent Trace Canvas + Node Inspector",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "category": "Productivity & Collaboration",
+      "keywords": [
+        "notion",
+        "docs",
+        "wiki",
+        "notes",
+        "workspace",
+        "slash command"
+      ],
+      "presetId": null,
+      "archetypeId": "06",
+      "layoutPairing": "Distraction-free Canvas + Side Peek Drawer + Slash Menu",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "category": "Productivity & Collaboration",
+      "keywords": [
+        "figma",
+        "design tool",
+        "canvas",
+        "multiplayer",
+        "vectors"
+      ],
+      "presetId": null,
+      "archetypeId": "11",
+      "layoutPairing": "Infinite Canvas + Floating Toolbar + Properties Rail",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "framer",
+      "name": "Framer",
+      "category": "Productivity & Collaboration",
+      "keywords": [
+        "framer",
+        "web builder",
+        "motion",
+        "interactive",
+        "canvas"
+      ],
+      "presetId": null,
+      "archetypeId": "13",
+      "layoutPairing": "Interactive Stage + Breakpoint Inspector",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "webflow",
+      "name": "Webflow",
+      "category": "Productivity & Collaboration",
+      "keywords": [
+        "webflow",
+        "visual cms",
+        "designer",
+        "css box model"
+      ],
+      "presetId": null,
+      "archetypeId": "07",
+      "layoutPairing": "DOM Navigator Rail + Viewport Canvas + Style Inspector",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "miro",
+      "name": "Miro",
+      "category": "Productivity & Collaboration",
+      "keywords": [
+        "miro",
+        "whiteboard",
+        "infinite canvas",
+        "diagram",
+        "collaboration"
+      ],
+      "presetId": null,
+      "archetypeId": "15",
+      "layoutPairing": "Full-Bleed Infinite Board + Floating Tool Dock",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "category": "Productivity & Collaboration",
+      "keywords": [
+        "slack",
+        "chat",
+        "messaging",
+        "channels",
+        "workspace"
+      ],
+      "presetId": null,
+      "archetypeId": "11",
+      "layoutPairing": "Channel Rail + Message Stream + Thread Peek",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "superhuman",
+      "name": "Superhuman",
+      "category": "Productivity & Collaboration",
+      "keywords": [
+        "superhuman",
+        "email",
+        "keyboard shortcuts",
+        "fast",
+        "triage"
+      ],
+      "presetId": null,
+      "archetypeId": "03",
+      "layoutPairing": "Keyboard-First Split Inbox + Focused Compose Modal",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "zapier",
+      "name": "Zapier",
+      "category": "Productivity & Collaboration",
+      "keywords": [
+        "zapier",
+        "automation",
+        "workflow",
+        "orange",
+        "triggers"
+      ],
+      "presetId": null,
+      "archetypeId": "11",
+      "layoutPairing": "Vertical Workflow Builder + Trigger/Action Drawer",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "intercom",
+      "name": "Intercom",
+      "category": "Productivity & Collaboration",
+      "keywords": [
+        "intercom",
+        "support",
+        "inbox",
+        "helpdesk",
+        "warm editorial"
+      ],
+      "presetId": null,
+      "archetypeId": "10",
+      "layoutPairing": "3-Pane Conversation Inbox + Customer Context Rail",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "apple",
+      "name": "Apple Human Interface",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "apple",
+        "hig",
+        "cupertino",
+        "sf pro",
+        "squircle",
+        "hardware",
+        "visionos"
+      ],
+      "presetId": "apple",
+      "archetypeId": "30",
+      "layoutPairing": "Floating Frosted Glass Header + Concentric Bento + Capsules",
+      "tokenSource": "local-preset"
+    },
+    {
+      "id": "airbnb",
+      "name": "Airbnb",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "airbnb",
+        "travel",
+        "booking",
+        "cards",
+        "warm",
+        "marketplace"
+      ],
+      "presetId": null,
+      "archetypeId": "06",
+      "layoutPairing": "Category Filter Strip + Photo Grid + Map Split",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "spotify",
+        "music",
+        "audio",
+        "player",
+        "playlist",
+        "streaming",
+        "green"
+      ],
+      "presetId": null,
+      "archetypeId": "11",
+      "layoutPairing": "Decoupled 3-Pane Media Studio + Bottom Transport Dock",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "uber",
+      "name": "Uber",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "uber",
+        "mobility",
+        "ride",
+        "map",
+        "dispatch",
+        "monochrome"
+      ],
+      "presetId": null,
+      "archetypeId": "32",
+      "layoutPairing": "Map-First Canvas + Floating Booking Sheet",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "nike",
+      "name": "Nike",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "nike",
+        "athletic",
+        "sport",
+        "ecommerce",
+        "bold typography"
+      ],
+      "presetId": null,
+      "archetypeId": "04",
+      "layoutPairing": "Full-Bleed Editorial Lookbook + Bold Product Grid",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "tesla",
+      "name": "Tesla Cockpit & Telemetry",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "tesla",
+        "ev",
+        "cybertruck",
+        "automotive",
+        "hmi",
+        "telemetry",
+        "vehicle"
+      ],
+      "presetId": "tesla",
+      "archetypeId": "34",
+      "layoutPairing": "3-Pane Automotive Telemetry Cockpit + Razor Chamfer Controls",
+      "tokenSource": "local-preset"
+    },
+    {
+      "id": "spacex",
+      "name": "SpaceX",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "spacex",
+        "aerospace",
+        "telemetry",
+        "mission control",
+        "launch",
+        "hud"
+      ],
+      "presetId": null,
+      "archetypeId": "16",
+      "layoutPairing": "Full-Bleed Mission Stage + HUD Telemetry Overlay",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "playstation",
+      "name": "PlayStation",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "playstation",
+        "gaming",
+        "console",
+        "ps5",
+        "3d",
+        "media"
+      ],
+      "presetId": null,
+      "archetypeId": "13",
+      "layoutPairing": "Spatial Card Carousel + Translucent Media Stage",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "meta",
+      "name": "Meta",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "meta",
+        "social",
+        "vr",
+        "quest",
+        "blue",
+        "consumer"
+      ],
+      "presetId": null,
+      "archetypeId": "09",
+      "layoutPairing": "Rounded Modular Cards + Spatial Showcase",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "nvidia",
+      "name": "NVIDIA",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "nvidia",
+        "gpu",
+        "cuda",
+        "green",
+        "hardware",
+        "ai compute"
+      ],
+      "presetId": null,
+      "archetypeId": "16",
+      "layoutPairing": "High-Contrast Dark Hardware Showcase + Spec Matrix",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "pinterest",
+      "name": "Pinterest",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "pinterest",
+        "masonry",
+        "visual discovery",
+        "pins",
+        "moodboard"
+      ],
+      "presetId": null,
+      "archetypeId": "02",
+      "layoutPairing": "Variable-Aspect Masonry Grid + Floating Search Header",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "shopify",
+      "name": "Shopify",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "shopify",
+        "ecommerce",
+        "storefront",
+        "checkout",
+        "merchant"
+      ],
+      "presetId": null,
+      "archetypeId": "11",
+      "layoutPairing": "Merchant Admin Sidebar + Polaric Metric Cards",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "starbucks",
+      "name": "Starbucks",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "starbucks",
+        "coffee",
+        "retail",
+        "rewards",
+        "green",
+        "warm"
+      ],
+      "presetId": null,
+      "archetypeId": "05",
+      "layoutPairing": "Split Story Showcase + Sticky Order Summary",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "ibm",
+      "name": "IBM (Carbon)",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "ibm",
+        "carbon",
+        "enterprise",
+        "plex",
+        "grid",
+        "accessibility"
+      ],
+      "presetId": null,
+      "archetypeId": "02",
+      "layoutPairing": "16-Column Carbon Grid + Crisp Sharp Controls",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "hp",
+      "name": "HP",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "hp",
+        "hardware",
+        "enterprise",
+        "devices",
+        "clean"
+      ],
+      "presetId": null,
+      "archetypeId": "08",
+      "layoutPairing": "Technical Hardware Grid + Spec Comparison Table",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "dell-1996",
+      "name": "Dell 1996 Retro",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "dell",
+        "dell-1996",
+        "retro",
+        "y2k",
+        "classic web",
+        "hardware"
+      ],
+      "presetId": null,
+      "archetypeId": "04",
+      "layoutPairing": "Classic Direct Spec Catalog + Exposed Structural Frames",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "vodafone",
+      "name": "Vodafone",
+      "category": "Consumer & Tech Giants",
+      "keywords": [
+        "vodafone",
+        "telecom",
+        "red",
+        "consumer",
+        "portal"
+      ],
+      "presetId": null,
+      "archetypeId": "10",
+      "layoutPairing": "High-Clarity Consumer Plan Grid + Status Badges",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "bmw",
+      "name": "BMW",
+      "category": "Auto & Luxury",
+      "keywords": [
+        "bmw",
+        "automotive",
+        "luxury",
+        "configurator",
+        "precision"
+      ],
+      "presetId": null,
+      "archetypeId": "13",
+      "layoutPairing": "3-Pane Automotive Cockpit + Configurator Inspector",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "bmw-m",
+      "name": "BMW M",
+      "category": "Auto & Luxury",
+      "keywords": [
+        "bmw-m",
+        "motorsport",
+        "performance",
+        "carbon",
+        "telemetry"
+      ],
+      "presetId": null,
+      "archetypeId": "16",
+      "layoutPairing": "Performance Dark Cockpit + Motorsport Telemetry HUD",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "ferrari",
+      "name": "Ferrari",
+      "category": "Auto & Luxury",
+      "keywords": [
+        "ferrari",
+        "supercar",
+        "italian",
+        "rosso",
+        "editorial",
+        "luxury"
+      ],
+      "presetId": null,
+      "archetypeId": "03",
+      "layoutPairing": "Editorial Heritage Lookbook + High-Contrast Specs",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "lamborghini",
+      "name": "Lamborghini",
+      "category": "Auto & Luxury",
+      "keywords": [
+        "lamborghini",
+        "supercar",
+        "angular",
+        "hexagonal",
+        "luxury"
+      ],
+      "presetId": null,
+      "archetypeId": "04",
+      "layoutPairing": "Angular Chamfered Stage + 360 Configurator",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "bugatti",
+      "name": "Bugatti",
+      "category": "Auto & Luxury",
+      "keywords": [
+        "bugatti",
+        "hypercar",
+        "bespoke",
+        "atelier",
+        "haute couture"
+      ],
+      "presetId": null,
+      "archetypeId": "03",
+      "layoutPairing": "Haute Couture Atelier Showcase + Generous Breathing Room",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "renault",
+      "name": "Renault",
+      "category": "Auto & Luxury",
+      "keywords": [
+        "renault",
+        "automotive",
+        "mobility",
+        "european",
+        "editorial"
+      ],
+      "presetId": null,
+      "archetypeId": "02",
+      "layoutPairing": "Geometric Brand Grid + Modular Vehicle Lineup",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "coinbase",
+      "name": "Coinbase",
+      "category": "Fintech & Crypto",
+      "keywords": [
+        "coinbase",
+        "crypto",
+        "exchange",
+        "trading",
+        "orderbook",
+        "wallet"
+      ],
+      "presetId": null,
+      "archetypeId": "12",
+      "layoutPairing": "Terminal Trading Split + Asset Watchlist + Order Ticket",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "revolut",
+      "name": "Revolut",
+      "category": "Fintech & Crypto",
+      "keywords": [
+        "revolut",
+        "banking",
+        "neobank",
+        "cards",
+        "fx",
+        "mobile fintech"
+      ],
+      "presetId": null,
+      "archetypeId": "11",
+      "layoutPairing": "Modular Financial Bento + Live FX Sparklines",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "wise",
+      "name": "Wise",
+      "category": "Fintech & Crypto",
+      "keywords": [
+        "wise",
+        "transfer",
+        "fx",
+        "transparency",
+        "green",
+        "calculator"
+      ],
+      "presetId": null,
+      "archetypeId": "06",
+      "layoutPairing": "Task-First Currency Converter + Transparent Fee Breakdown",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "mastercard",
+      "name": "Mastercard",
+      "category": "Fintech & Crypto",
+      "keywords": [
+        "mastercard",
+        "payments",
+        "cards",
+        "enterprise fintech",
+        "brand"
+      ],
+      "presetId": null,
+      "archetypeId": "03",
+      "layoutPairing": "Dark Precision Payment Showcase + Card Anatomy",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "kraken",
+      "name": "Kraken",
+      "category": "Fintech & Crypto",
+      "keywords": [
+        "kraken",
+        "crypto",
+        "pro terminal",
+        "purple",
+        "trading"
+      ],
+      "presetId": null,
+      "archetypeId": "12",
+      "layoutPairing": "Pro Multi-Pane Exchange Workbench + Depth Chart",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "binance",
+      "name": "Binance",
+      "category": "Fintech & Crypto",
+      "keywords": [
+        "binance",
+        "crypto",
+        "exchange",
+        "orderbook",
+        "gold",
+        "trading"
+      ],
+      "presetId": null,
+      "archetypeId": "12",
+      "layoutPairing": "High-Density Trading Terminal + Tabular Market Feed",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "theverge",
+      "name": "The Verge",
+      "category": "Media",
+      "keywords": [
+        "theverge",
+        "verge",
+        "tech media",
+        "editorial",
+        "neon",
+        "magazine"
+      ],
+      "presetId": null,
+      "archetypeId": "02",
+      "layoutPairing": "Bold Editorial Frontpage + Asymmetric Story Stream",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "wired",
+      "name": "Wired",
+      "category": "Media",
+      "keywords": [
+        "wired",
+        "magazine",
+        "journalism",
+        "swiss grid",
+        "monospace"
+      ],
+      "presetId": null,
+      "archetypeId": "02",
+      "layoutPairing": "Swiss Publication Grid + Oversized Display Heads",
+      "tokenSource": "live-extract-required"
+    },
+    {
+      "id": "nintendo-2001",
+      "name": "Nintendo 2001 Retro",
+      "category": "Media",
+      "keywords": [
+        "nintendo",
+        "nintendo-2001",
+        "retro",
+        "gaming",
+        "y2k",
+        "tactile"
+      ],
+      "presetId": null,
+      "archetypeId": "15",
+      "layoutPairing": "Tactile Framed Portal + Playful Chrome",
+      "tokenSource": "live-extract-required"
+    }
+  ],
+  "references": [
+    {
+      "path": "references/brief-intake.md",
+      "tier": 1,
+      "title": "Brief Intake Gate (v2.3)",
+      "category": "Workflow & Intent",
+      "keywords": [
+        "intake",
+        "brief",
+        "new",
+        "revamp",
+        "like",
+        "direction",
+        "question",
+        "scope"
+      ],
+      "techniques": [
+        "Target Subject Invariant",
+        "3-Mode Single Source of Truth",
+        "One-Turn Alignment <= 3 Questions",
+        "2-Direction A/B Pitch"
+      ],
+      "whenToLoad": "Load on every new surface, redesign, or ambiguous request"
+    },
+    {
+      "path": "references/design-core.md",
+      "tier": 1,
+      "title": "Core Craft & Surface Matrix",
+      "category": "Core Engineering",
+      "keywords": [
+        "core",
+        "spacing",
+        "layout",
+        "bento",
+        "hierarchy",
+        "shadow",
+        "min-ui",
+        "non-bland",
+        "surface"
+      ],
+      "techniques": [
+        "Closed 8pt Spacing Scale",
+        "Proximity Ratio >= 2:1",
+        "Zero In-Flow Drop Shadow",
+        "Control Heights Ladder",
+        "8 Spatial Layouts L-01..L-08"
+      ],
+      "whenToLoad": "Load on every UI design or implementation task"
+    },
+    {
+      "path": "references/modern-craft-invariants.md",
+      "tier": 1,
+      "title": "11 Golden Craft Invariants & CSS 2026 Primitives",
+      "category": "Core Engineering",
+      "keywords": [
+        "craft",
+        "oklch",
+        "oklab",
+        "color-mix",
+        "concentric",
+        "radius",
+        "44px",
+        "hit-target",
+        "touch",
+        "popover",
+        "anchor",
+        "light-dark",
+        "doppelrand",
+        "motion"
+      ],
+      "techniques": [
+        "Area-Proportional Press Scaling",
+        "Safe Concentric Radii",
+        "44px Touch Halo",
+        "OKLCH/OKLab Gradient Rules",
+        "light-dark() & Popover Anchor API"
+      ],
+      "whenToLoad": "Load on interactive components, dark mode tokens, and geometry"
+    },
+    {
+      "path": "references/typography-thai-latin.md",
+      "tier": 1,
+      "title": "Thai-Latin Bilingual Typography Calibration",
+      "category": "Typography",
+      "keywords": [
+        "thai",
+        "latin",
+        "typography",
+        "font",
+        "line-height",
+        "letter-spacing",
+        "size-adjust",
+        "diacritic",
+        "ภาษาไทย",
+        "ฟอนต์"
+      ],
+      "techniques": [
+        "Latin-First Font Stack",
+        "Thai letter-spacing: 0",
+        "Line-Height >= 1.7 Prose / >= 1.38 UI",
+        "Optical Headroom 2-4px",
+        "@font-face size-adjust 105-110%"
+      ],
+      "whenToLoad": "Load whenever Thai, bilingual UI, or typography stacks are designed"
+    },
+    {
+      "path": "references/ai-tells.md",
+      "tier": 1,
+      "title": "44 Forbidden AI Design Tells",
+      "category": "Quality & Anti-Slop",
+      "keywords": [
+        "ai tells",
+        "slop",
+        "em-dash",
+        "generic",
+        "anti-pattern",
+        "card row",
+        "fake ui",
+        "copywriting"
+      ],
+      "techniques": [
+        "Em-dash & En-dash Ban",
+        "No 3-Column Equal Card Cliché",
+        "No Div-Based Fake Product UIs",
+        "Organic Metrics & Real Copy"
+      ],
+      "whenToLoad": "Load before writing copy, landing pages, or polishing any UI"
+    },
+    {
+      "path": "references/quality-gate.md",
+      "tier": 1,
+      "title": "4-Tier Quality Governance & 10-State Machine",
+      "category": "Verification",
+      "keywords": [
+        "quality",
+        "gate",
+        "q-score",
+        "squint test",
+        "grayscale",
+        "delete-the-border",
+        "break-it-first",
+        "states",
+        "skeleton",
+        "empty",
+        "error",
+        "wcag"
+      ],
+      "techniques": [
+        "10-State Machine Matrix",
+        "Squint / Grayscale / Delete-Border / Break-It-First",
+        "Dual-Theme Contrast Floors",
+        "Q-Score Formula"
+      ],
+      "whenToLoad": "Load before final verification and code delivery"
+    },
+    {
+      "path": "references/design-routing.md",
+      "tier": 1,
+      "title": "4-Tier Knowledge Routing Guide",
+      "category": "Discovery",
+      "keywords": [
+        "routing",
+        "catalog",
+        "references",
+        "tiers",
+        "index",
+        "decision matrix"
+      ],
+      "techniques": [
+        "4-Tier Reference Classification",
+        "Domain Decision Matrix",
+        "Anti-Default Guarantees"
+      ],
+      "whenToLoad": "Load to browse all 68 repository knowledge modules"
+    },
+    {
+      "path": "references/argon-design-archetypes.md",
+      "tier": 2,
+      "title": "38 Production Design & Operational Archetypes",
+      "category": "Archetypes & Style",
+      "keywords": [
+        "archetype",
+        "style",
+        "luxury",
+        "saas",
+        "fintech",
+        "gis",
+        "cad",
+        "hmi",
+        "telemetry",
+        "3d",
+        "webgl",
+        "linear",
+        "swiss"
+      ],
+      "techniques": [
+        "5-Part Prompt Architecture",
+        "30 Visual + 8 Engineering Archetypes",
+        "Domain Palette & Font Pairings"
+      ],
+      "whenToLoad": "Load when selecting visual direction for a new UI"
+    },
+    {
+      "path": "references/brand-design-tokens.md",
+      "tier": 2,
+      "title": "74 Global Brand Design Systems & Layout Matrix",
+      "category": "Brand Systems",
+      "keywords": [
+        "brand",
+        "like",
+        "preset",
+        "apple",
+        "tesla",
+        "metha",
+        "linear",
+        "stripe",
+        "spotify",
+        "claude",
+        "notion",
+        "vercel"
+      ],
+      "techniques": [
+        "Token Resolution Hierarchy",
+        "Anti-Hallucination Extraction Rule",
+        "Brand-to-App Layout Pairing Matrix"
+      ],
+      "whenToLoad": "Load for `/medesign like <brand>` or built-in presets"
+    },
+    {
+      "path": "references/vibe-coding-pipeline.md",
+      "tier": 2,
+      "title": "5-Vector Semantic Vibe Coding Pipeline",
+      "category": "Archetypes & Style",
+      "keywords": [
+        "vibe",
+        "pipeline",
+        "creative",
+        "exploration",
+        "layout",
+        "typography",
+        "palette"
+      ],
+      "techniques": [
+        "5-Vector Architecture Synthesis",
+        "High-Craft Layout Differentiation"
+      ],
+      "whenToLoad": "Load when designing bespoke or creative-first surfaces"
+    },
+    {
+      "path": "references/design-md-protocol.md",
+      "tier": 2,
+      "title": "Project DESIGN.md Specification Protocol",
+      "category": "Design Systems",
+      "keywords": [
+        "design.md",
+        "tokens",
+        "documentation",
+        "handoff",
+        "project spec"
+      ],
+      "techniques": [
+        "Plain-Text Project Design System Contract"
+      ],
+      "whenToLoad": "Load when creating or updating a project's DESIGN.md"
+    },
+    {
+      "path": "references/stitch-system.md",
+      "tier": 2,
+      "title": "Stitch Semantic Design System Generator",
+      "category": "Design Systems",
+      "keywords": [
+        "stitch",
+        "design.md",
+        "semantic tokens",
+        "variance",
+        "density",
+        "anti-patterns"
+      ],
+      "techniques": [
+        "Atmosphere Dials",
+        "Semantic Color Role Mapping",
+        "Inline Image Hero Rules"
+      ],
+      "whenToLoad": "Load when authoring DESIGN.md for Stitch or frontend design systems"
+    },
+    {
+      "path": "references/styles/minimalist.md",
+      "tier": 2,
+      "title": "Utilitarian Minimalism Protocol",
+      "category": "Styles",
+      "keywords": [
+        "minimalist",
+        "minimal",
+        "editorial",
+        "saas",
+        "clean",
+        "monochrome",
+        "whitespace"
+      ],
+      "techniques": [
+        "Restrained Palette",
+        "Optical Whitespace",
+        "Crisp Hairline Structure"
+      ],
+      "whenToLoad": "Load for SaaS, devtools, editorial, or calm utility UIs"
+    },
+    {
+      "path": "references/styles/soft.md",
+      "tier": 2,
+      "title": "Soft Elevation & Specular Glass Protocol",
+      "category": "Styles",
+      "keywords": [
+        "soft",
+        "glass",
+        "glassmorphism",
+        "doppelrand",
+        "consumer",
+        "pill",
+        "motion"
+      ],
+      "techniques": [
+        "Doppelrand Catch-Light",
+        "Layered Ambient Shadows",
+        "Fluid Consumer Choreography"
+      ],
+      "whenToLoad": "Load for consumer apps, warm glassmorphic interfaces, or showcase products"
+    },
+    {
+      "path": "references/styles/brutalist.md",
+      "tier": 2,
+      "title": "Industrial Brutalism & Tactical Telemetry UI",
+      "category": "Styles",
+      "keywords": [
+        "brutalist",
+        "industrial",
+        "tactical",
+        "telemetry",
+        "chamfer",
+        "monospace",
+        "hud"
+      ],
+      "techniques": [
+        "Zero-Radius / Chamfer Geometry",
+        "Exposed Grid Lines",
+        "Tactical Status Contrast"
+      ],
+      "whenToLoad": "Load for hardware UIs, telemetry consoles, or brutalist brands"
+    },
+    {
+      "path": "references/prompt-templates.md",
+      "tier": 2,
+      "title": "Command Templates (new / revamp / like)",
+      "category": "Workflow & Intent",
+      "keywords": [
+        "template",
+        "prompt",
+        "new",
+        "revamp",
+        "like",
+        "copy"
+      ],
+      "techniques": [
+        "Structured Thai Intake Templates"
+      ],
+      "whenToLoad": "Load when helping users compose structured `/medesign` briefs"
+    },
+    {
+      "path": "references/components.md",
+      "tier": 2,
+      "title": "Component Blueprints, Registries & Sakuga VFX",
+      "category": "Components",
+      "keywords": [
+        "component",
+        "modal",
+        "dialog",
+        "button",
+        "swiftui",
+        "swiftpieces",
+        "21st.dev",
+        "bento",
+        "sakuga",
+        "vfx",
+        "stepper"
+      ],
+      "techniques": [
+        "External Registry Verification",
+        "Sensory Triple Invariant",
+        "Command Palette / Bento / Form Chunking",
+        "Canvas Sakuga VFX"
+      ],
+      "whenToLoad": "Load when building interactive UI components or adopting external registries"
+    },
+    {
+      "path": "references/ui-styling-shadcn.md",
+      "tier": 2,
+      "title": "Tailwind CSS v4 & shadcn/ui Engineering Guide",
+      "category": "Stack & Frameworks",
+      "keywords": [
+        "tailwind",
+        "tailwindcss",
+        "shadcn",
+        "radix",
+        "react",
+        "nextjs",
+        "vite",
+        "form",
+        "zod",
+        "@theme"
+      ],
+      "techniques": [
+        "Tailwind v4 @theme",
+        "shadcn Composition & Forms",
+        "CLI Token Export Integration"
+      ],
+      "whenToLoad": "Load for React, Next.js, Vite, Tailwind CSS, or shadcn/ui projects"
+    },
+    {
+      "path": "references/eng-layout.md",
+      "tier": 2,
+      "title": "Layout Discipline & Viewport Rules",
+      "category": "Engineering Craft",
+      "keywords": [
+        "layout",
+        "hero",
+        "grid",
+        "responsive",
+        "mobile",
+        "above the fold",
+        "overflow",
+        "100dvh"
+      ],
+      "techniques": [
+        "Viewport Hero Fit",
+        "Single-Column Mobile Collapse",
+        "Grid Over Flexbox Math"
+      ],
+      "whenToLoad": "Load when architecting page grids and responsive breakpoints"
+    },
+    {
+      "path": "references/eng-type-color.md",
+      "tier": 2,
+      "title": "Typography Scale & Palette Discipline",
+      "category": "Engineering Craft",
+      "keywords": [
+        "type scale",
+        "color",
+        "contrast",
+        "accent",
+        "saturation",
+        "headline"
+      ],
+      "techniques": [
+        "Single-Accent <85% Saturation",
+        "Clean Contrast Hierarchy"
+      ],
+      "whenToLoad": "Load when tuning type scale and color contrast"
+    },
+    {
+      "path": "references/eng-states-theme.md",
+      "tier": 2,
+      "title": "Interactive UI State Completeness",
+      "category": "Engineering Craft",
+      "keywords": [
+        "states",
+        "loading",
+        "skeleton",
+        "empty state",
+        "error state",
+        "disabled",
+        "dark mode"
+      ],
+      "techniques": [
+        "Skeleton Dimension Match",
+        "Actionable Empty/Error States"
+      ],
+      "whenToLoad": "Load when building async views, dashboards, forms, or data tables"
+    },
+    {
+      "path": "references/eng-imagery-content.md",
+      "tier": 2,
+      "title": "Imagery, SVG & Authentic Content Strategy",
+      "category": "Engineering Craft",
+      "keywords": [
+        "image",
+        "photo",
+        "svg",
+        "icon",
+        "placeholder",
+        "avatar",
+        "screenshot"
+      ],
+      "techniques": [
+        "Real Image Priority",
+        "Icon Library Discipline",
+        "Zero Fake Div UIs"
+      ],
+      "whenToLoad": "Load when adding photos, avatars, icons, or product previews"
+    },
+    {
+      "path": "references/eng-other.md",
+      "tier": 2,
+      "title": "Engineering Bias Corrections",
+      "category": "Engineering Craft",
+      "keywords": [
+        "bias",
+        "override",
+        "defaults",
+        "engineering"
+      ],
+      "techniques": [
+        "Context-Aware Default Overrides"
+      ],
+      "whenToLoad": "Load to override default LLM UI assumptions"
+    },
+    {
+      "path": "references/dark-mode.md",
+      "tier": 2,
+      "title": "Dual-Mode Polarity & Dark Theme Protocol",
+      "category": "Color & Theme",
+      "keywords": [
+        "dark mode",
+        "theme",
+        "light-dark",
+        "obsidian",
+        "polarity",
+        "elevation"
+      ],
+      "techniques": [
+        "Dual-Mode Token Mapping",
+        "Surface Elevation Without Shadows"
+      ],
+      "whenToLoad": "Load when building dark UIs or light/dark theme toggles"
+    },
+    {
+      "path": "references/impeccable-polish.md",
+      "tier": 2,
+      "title": "Impeccable Polish & Craft Floor Heuristics",
+      "category": "Quality & Anti-Slop",
+      "keywords": [
+        "polish",
+        "impeccable",
+        "craft",
+        "refinement",
+        "details",
+        "audit"
+      ],
+      "techniques": [
+        "Precision Surface Detailing",
+        "Visual Rhythm Critique"
+      ],
+      "whenToLoad": "Load when refining an existing UI pass to production quality"
+    },
+    {
+      "path": "references/preflight.md",
+      "tier": 2,
+      "title": "Performance & Accessibility Pre-Flight Guardrails",
+      "category": "Verification",
+      "keywords": [
+        "preflight",
+        "performance",
+        "cls",
+        "lcp",
+        "a11y",
+        "accessibility",
+        "gpu"
+      ],
+      "techniques": [
+        "Compositor-Only Property Lock",
+        "CLS Prevention",
+        "A11y Pre-Ship Checklist"
+      ],
+      "whenToLoad": "Load prior to final QA verification"
+    },
+    {
+      "path": "references/motion-tokens.md",
+      "tier": 2,
+      "title": "Motion Tokens & 5 Feel Archetypes",
+      "category": "Motion & Physics",
+      "keywords": [
+        "motion",
+        "animation",
+        "easing",
+        "cubic-bezier",
+        "spring",
+        "framer motion",
+        "tailwind transition",
+        "duration"
+      ],
+      "techniques": [
+        "5 Feel Archetypes (Crisp/Smooth/Soft/Heavy/Bouncy)",
+        "CSS Timing Tokens",
+        "Framer Motion Springs"
+      ],
+      "whenToLoad": "Load whenever adding transitions, springs, or animations"
+    },
+    {
+      "path": "references/compositor-smoothness.md",
+      "tier": 2,
+      "title": "120fps Compositor Smoothness Engine",
+      "category": "Motion & Physics",
+      "keywords": [
+        "120fps",
+        "compositor",
+        "smooth",
+        "performance",
+        "scroll",
+        "jank",
+        "layout thrashing",
+        "gpu"
+      ],
+      "techniques": [
+        "Zero Layout Thrashing",
+        "Compositor Promotion Hygiene",
+        "Scroll Jank Elimination"
+      ],
+      "whenToLoad": "Load for high-frequency interactions, scrolls, or dashboards"
+    },
+    {
+      "path": "references/micro-interactions-and-auto-animate.md",
+      "tier": 2,
+      "title": "Micro-Interactions & AutoAnimate Choreography",
+      "category": "Motion & Physics",
+      "keywords": [
+        "micro-interaction",
+        "auto-animate",
+        "list transition",
+        "hover",
+        "tactile",
+        "feedback"
+      ],
+      "techniques": [
+        "FLIP List Choreography",
+        "Zero-Latency Feedback"
+      ],
+      "whenToLoad": "Load for interactive lists, accordions, drawers, and buttons"
+    },
+    {
+      "path": "references/proactive-motion.md",
+      "tier": 2,
+      "title": "Context-Aware Proactive Motion Patterns",
+      "category": "Motion & Physics",
+      "keywords": [
+        "proactive motion",
+        "choreography",
+        "stagger",
+        "scroll reveal",
+        "interactive showcase"
+      ],
+      "techniques": [
+        "Domain-Triggered Choreography",
+        "Intentional Motion Restraint"
+      ],
+      "whenToLoad": "Load for product launches, interactive stories, or showcases"
+    },
+    {
+      "path": "references/view-transitions-engine.md",
+      "tier": 2,
+      "title": "Native View Transitions API Blueprint",
+      "category": "Motion & Physics",
+      "keywords": [
+        "view transitions",
+        "mpa",
+        "spa",
+        "page transition",
+        "navigation",
+        "shared element"
+      ],
+      "techniques": [
+        "Semantic Transition Types",
+        "Shared-Element Morphing",
+        "Reduced-Motion Bypass"
+      ],
+      "whenToLoad": "Load when adding route transitions or shared-element morphs"
+    },
+    {
+      "path": "references/spatial-canvas-engine.md",
+      "tier": 2,
+      "title": "Infinite Spatial Canvas & Viewport Virtualization",
+      "category": "Spatial & 3D",
+      "keywords": [
+        "spatial canvas",
+        "infinite",
+        "pan",
+        "zoom",
+        "cad",
+        "gis",
+        "node graph",
+        "map",
+        "virtualization"
+      ],
+      "techniques": [
+        "Viewport Culling",
+        "LOD Rendering",
+        "16:10 / 100dvh Map HUD"
+      ],
+      "whenToLoad": "Load for infinite canvases, whiteboards, GIS, or CAD interfaces"
+    },
+    {
+      "path": "references/threeui-spatial-engine.md",
+      "tier": 2,
+      "title": "Three.js / R3F Spatial 3D & VRAM Budget Engine",
+      "category": "Spatial & 3D",
+      "keywords": [
+        "threejs",
+        "3d",
+        "r3f",
+        "webgl",
+        "shader",
+        "meshopt",
+        "ktx2",
+        "vram",
+        "frameloop"
+      ],
+      "techniques": [
+        "frameloop='demand' 0W Idle",
+        "Meshopt + KTX2 <= 32MB VRAM",
+        "3D Callout Pins"
+      ],
+      "whenToLoad": "Load for Three.js, React Three Fiber, or WebGL 3D scenes"
+    },
+    {
+      "path": "references/redesign-audit.md",
+      "tier": 2,
+      "title": "Anti-AI Redesign Audit Protocol",
+      "category": "Audit & Retrofit",
+      "keywords": [
+        "redesign",
+        "revamp",
+        "audit",
+        "critique",
+        "review",
+        "diagnose",
+        "upgrade"
+      ],
+      "techniques": [
+        "3-Step Scan-Diagnose-Upgrade",
+        "Typography/Color/Layout Audit Checklists"
+      ],
+      "whenToLoad": "Load for `/medesign revamp` or UI design review requests"
+    },
+    {
+      "path": "references/web-retrofit-protocol.md",
+      "tier": 2,
+      "title": "Legacy Web Retrofit & Modernization (Tier 1-3)",
+      "category": "Audit & Retrofit",
+      "keywords": [
+        "retrofit",
+        "legacy",
+        "modernize",
+        "refactor",
+        "zero regression",
+        "patch"
+      ],
+      "techniques": [
+        "4-Phase Safe Retrofit",
+        "Hybrid 3-Tier Risk Matrix",
+        "Multi-Vector Scan"
+      ],
+      "whenToLoad": "Load when safely upgrading an existing legacy website or app"
+    },
+    {
+      "path": "references/style-extraction.md",
+      "tier": 2,
+      "title": "Live Style Extraction & Dual-Axis Comparison",
+      "category": "Extraction & Vision",
+      "keywords": [
+        "extract",
+        "url",
+        "clone",
+        "style",
+        "tokens",
+        "comparison",
+        "anatomy"
+      ],
+      "techniques": [
+        "6-Dimension Visual Anatomy Extraction",
+        "Dual-Axis Variation Preview"
+      ],
+      "whenToLoad": "Load when extracting tokens from a live website or reference"
+    },
+    {
+      "path": "references/image-to-code.md",
+      "tier": 2,
+      "title": "Image / Screenshot / Figma to Code Protocol",
+      "category": "Extraction & Vision",
+      "keywords": [
+        "image",
+        "screenshot",
+        "figma",
+        "mockup",
+        "vision",
+        "pixel"
+      ],
+      "techniques": [
+        "Structural Region Decomposition",
+        "Spacing & Token Reconstruction"
+      ],
+      "whenToLoad": "Load when user supplies a screenshot, mockup, or Figma frame"
+    },
+    {
+      "path": "references/architecture.md",
+      "tier": 2,
+      "title": "Default Stack & Frontend Architecture Conventions",
+      "category": "Stack & Frameworks",
+      "keywords": [
+        "architecture",
+        "stack",
+        "nextjs",
+        "react",
+        "vite",
+        "conventions"
+      ],
+      "techniques": [
+        "Pragmatic Stack Defaults"
+      ],
+      "whenToLoad": "Load when scaffolding a brand-new web project without a fixed stack"
+    },
+    {
+      "path": "references/block-library.md",
+      "tier": 2,
+      "title": "Reusable UI Block Patterns",
+      "category": "Components",
+      "keywords": [
+        "blocks",
+        "sections",
+        "pricing",
+        "faq",
+        "testimonials",
+        "footer"
+      ],
+      "techniques": [
+        "Modular Page Block Blueprints"
+      ],
+      "whenToLoad": "Load when assembling marketing or product sections"
+    },
+    {
+      "path": "references/appendices.md",
+      "tier": 2,
+      "title": "Design System Package Install Reference",
+      "category": "Stack & Frameworks",
+      "keywords": [
+        "install",
+        "npm",
+        "material",
+        "radix",
+        "daisyui",
+        "chakra",
+        "mantine"
+      ],
+      "techniques": [
+        "Exact Package Install Commands by System"
+      ],
+      "whenToLoad": "Load when installing external UI component libraries"
+    },
+    {
+      "path": "references/cli-architecture.md",
+      "tier": 2,
+      "title": "ME-DESIGN CLI & SARIF Architecture (ADR-001)",
+      "category": "Tooling & CI",
+      "keywords": [
+        "cli",
+        "linter",
+        "sarif",
+        "cdp",
+        "browser audit",
+        "q-score",
+        "adr"
+      ],
+      "techniques": [
+        "Static Rule Pipeline",
+        "SARIF 2.1.0 Mapping",
+        "Headless CDP Verification"
+      ],
+      "whenToLoad": "Load when working on ME-DESIGN CLI, linter rules, or CI gates"
+    },
+    {
+      "path": "references/slides.md",
+      "tier": 3,
+      "title": "HTML Presentation & Chart.js Core Rules",
+      "category": "Slides & Decks",
+      "keywords": [
+        "slides",
+        "deck",
+        "presentation",
+        "pitch deck",
+        "chart.js",
+        "สไลด์"
+      ],
+      "techniques": [
+        "16:9 Viewport Containment",
+        "Chart.js Telemetry",
+        "Slide Anti-Overflow"
+      ],
+      "whenToLoad": "Load only when explicitly asked to create slides or pitch decks"
+    },
+    {
+      "path": "references/slides-create.md",
+      "tier": 3,
+      "title": "Slides Workflow Entrypoint",
+      "category": "Slides & Decks",
+      "keywords": [
+        "slides create",
+        "deck workflow",
+        "presentation"
+      ],
+      "techniques": [
+        "Integrated Slide Module Routing"
+      ],
+      "whenToLoad": "Load with slides tasks"
+    },
+    {
+      "path": "references/slides-html-template.md",
+      "tier": 3,
+      "title": "HTML Slide Deck Boilerplate & Navigation",
+      "category": "Slides & Decks",
+      "keywords": [
+        "slide template",
+        "html slide",
+        "keyboard navigation",
+        "chartjs"
+      ],
+      "techniques": [
+        "Self-Contained Responsive Slide Engine"
+      ],
+      "whenToLoad": "Load when generating HTML presentations"
+    },
+    {
+      "path": "references/slides-layout-patterns.md",
+      "tier": 3,
+      "title": "Slide Layout Patterns (Bento, Split, Timeline)",
+      "category": "Slides & Decks",
+      "keywords": [
+        "slide layout",
+        "bento slide",
+        "timeline",
+        "comparison"
+      ],
+      "techniques": [
+        "Visual Diversity Across Deck Slides"
+      ],
+      "whenToLoad": "Load when designing multi-slide layouts"
+    },
+    {
+      "path": "references/slides-copywriting-formulas.md",
+      "tier": 3,
+      "title": "Slide Headline & Storytelling Formulas",
+      "category": "Slides & Decks",
+      "keywords": [
+        "slide copy",
+        "storytelling",
+        "headline",
+        "pitch"
+      ],
+      "techniques": [
+        "Metric-First Headlines",
+        "Problem-Insight-Proof Arc"
+      ],
+      "whenToLoad": "Load when authoring slide copy"
+    },
+    {
+      "path": "references/slides-strategies.md",
+      "tier": 3,
+      "title": "Presentation Pacing & Narrative Strategy",
+      "category": "Slides & Decks",
+      "keywords": [
+        "slide strategy",
+        "pacing",
+        "narrative",
+        "deck structure"
+      ],
+      "techniques": [
+        "Information Density Balancing Across Slides"
+      ],
+      "whenToLoad": "Load when planning deck structure"
+    },
+    {
+      "path": "references/executive-reports.md",
+      "tier": 3,
+      "title": "Executive Reports & Technical Dossiers",
+      "category": "Reports & Print",
+      "keywords": [
+        "report",
+        "executive report",
+        "pdf",
+        "print",
+        "dossier",
+        "รายงาน"
+      ],
+      "techniques": [
+        "12-Column 4pt Baseline",
+        "8+4 Consulting Split",
+        "5-Second L1/L2/L3 Scan",
+        "Print CSS"
+      ],
+      "whenToLoad": "Load when explicitly asked for executive reports or printable HTML/PDF documents"
+    },
+    {
+      "path": "references/banner-sizes-and-styles.md",
+      "tier": 3,
+      "title": "22 Social & Display Ad Banner Specifications",
+      "category": "Graphic Media",
+      "keywords": [
+        "banner",
+        "ad",
+        "display",
+        "1200x630",
+        "dimensions",
+        "แบนเนอร์"
+      ],
+      "techniques": [
+        "22 Standard Banner Geometries & Styles"
+      ],
+      "whenToLoad": "Load when explicitly asked to design banners or ad visuals"
+    },
+    {
+      "path": "references/social-photos-design.md",
+      "tier": 3,
+      "title": "OpenGraph, X/Twitter & Social Graphics Guide",
+      "category": "Graphic Media",
+      "keywords": [
+        "social",
+        "og",
+        "opengraph",
+        "twitter card",
+        "thumbnail",
+        "poster"
+      ],
+      "techniques": [
+        "OG 1200x630 Safe Zones",
+        "High-Contrast Thumbnail Hierarchy"
+      ],
+      "whenToLoad": "Load when explicitly asked for OG images or social posts"
+    },
+    {
+      "path": "references/image-mockup-direction.md",
+      "tier": 3,
+      "title": "3D Device Mockup Composition Guide",
+      "category": "Graphic Media",
+      "keywords": [
+        "mockup",
+        "device frame",
+        "showcase",
+        "browser frame",
+        "phone frame"
+      ],
+      "techniques": [
+        "Optical Frame Composition & Perspective"
+      ],
+      "whenToLoad": "Load when framing UI previews inside device mockups"
+    },
+    {
+      "path": "references/logo-design.md",
+      "tier": 3,
+      "title": "Logo Design System & SVG Mark Workflow",
+      "category": "Brand Identity",
+      "keywords": [
+        "logo",
+        "mark",
+        "wordmark",
+        "brand identity",
+        "svg",
+        "โลโก้"
+      ],
+      "techniques": [
+        "55-Style CSV Taxonomy",
+        "Scalable Vector Marks"
+      ],
+      "whenToLoad": "Load when explicitly asked to design logos or brand marks"
+    },
+    {
+      "path": "references/logo-style-guide.md",
+      "tier": 3,
+      "title": "Logo Visual Styles Guide",
+      "category": "Brand Identity",
+      "keywords": [
+        "logo style",
+        "geometric",
+        "monogram",
+        "emblem",
+        "minimal logo"
+      ],
+      "techniques": [
+        "Geometric & Emblem Mark Selection"
+      ],
+      "whenToLoad": "Load during logo design tasks"
+    },
+    {
+      "path": "references/logo-color-psychology.md",
+      "tier": 3,
+      "title": "Logo Color Psychology & Palettes",
+      "category": "Brand Identity",
+      "keywords": [
+        "logo color",
+        "brand palette",
+        "color psychology"
+      ],
+      "techniques": [
+        "Sector-Calibrated Brand Color Pairing"
+      ],
+      "whenToLoad": "Load during logo or brand palette design"
+    },
+    {
+      "path": "references/logo-prompt-engineering.md",
+      "tier": 3,
+      "title": "Logo SVG & Prompt Engineering",
+      "category": "Brand Identity",
+      "keywords": [
+        "logo prompt",
+        "svg construction",
+        "grid mark"
+      ],
+      "techniques": [
+        "Clean Geometric SVG & Prompt Construction"
+      ],
+      "whenToLoad": "Load when generating SVG marks or logo prompts"
+    },
+    {
+      "path": "references/icon-design.md",
+      "tier": 3,
+      "title": "15 Vector SVG Icon Design Protocols",
+      "category": "Graphic Media",
+      "keywords": [
+        "icon",
+        "svg icon",
+        "24px",
+        "stroke weight",
+        "icon set",
+        "ไอคอน"
+      ],
+      "techniques": [
+        "Optical Keyline Grids",
+        "Consistent Stroke & Corner Radii"
+      ],
+      "whenToLoad": "Load when explicitly asked to design custom SVG icons or icon packs"
+    },
+    {
+      "path": "references/cip-design.md",
+      "tier": 3,
+      "title": "Corporate Identity Program (CIP) Suite",
+      "category": "Brand Identity",
+      "keywords": [
+        "cip",
+        "corporate identity",
+        "stationery",
+        "business card",
+        "letterhead",
+        "brand book"
+      ],
+      "techniques": [
+        "Unified Collateral System Across 50 Deliverables"
+      ],
+      "whenToLoad": "Load when explicitly asked for corporate identity stationery or brand systems"
+    },
+    {
+      "path": "references/cip-deliverable-guide.md",
+      "tier": 3,
+      "title": "CIP Deliverables Guide",
+      "category": "Brand Identity",
+      "keywords": [
+        "cip deliverables",
+        "stationery",
+        "collateral"
+      ],
+      "techniques": [
+        "Print & Digital Collateral Specs"
+      ],
+      "whenToLoad": "Load during CIP tasks"
+    },
+    {
+      "path": "references/cip-style-guide.md",
+      "tier": 3,
+      "title": "CIP Visual Consistency Guide",
+      "category": "Brand Identity",
+      "keywords": [
+        "cip style",
+        "brand consistency",
+        "typography grid"
+      ],
+      "techniques": [
+        "Cross-Medium Typographic Consistency"
+      ],
+      "whenToLoad": "Load during CIP tasks"
+    },
+    {
+      "path": "references/cip-prompt-engineering.md",
+      "tier": 3,
+      "title": "CIP Prompt & HTML Collateral Engineering",
+      "category": "Brand Identity",
+      "keywords": [
+        "cip prompt",
+        "html stationery",
+        "brand collateral"
+      ],
+      "techniques": [
+        "HTML/CSS Printable Brand Templates"
+      ],
+      "whenToLoad": "Load during CIP tasks"
     }
   ]
 }
