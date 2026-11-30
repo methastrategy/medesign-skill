@@ -79,7 +79,7 @@ ${ANSI_BOLD}COMMANDS:${ANSI_RESET}
 
   ${ANSI_CYAN}audit${ANSI_RESET} <file>           Run headless Chrome DevTools Protocol verification matrix
                         (Checks computed contrast, tab focus outline, 44px hit-targets across viewports)
-                        Options: --json
+                        Options: --json, --stress
 
   ${ANSI_CYAN}snapshot${ANSI_RESET} <file>        Capture high-DPI rendered screenshots across responsive viewports
                         Options: --out <dir>, --og (1200x630 banner), --viewports <list>

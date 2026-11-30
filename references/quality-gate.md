@@ -78,6 +78,8 @@ $$\text{default} \to \text{hover} \to \text{pressed} \to \text{focus-visible} \t
      - *(a) Zero-Data / LocalStorage เปล่า:* มี Onboarding นำทางและปุ่ม Action ชัดเจน ไม่ปล่อยให้เกิดจอว่างเปล่าไร้ทิศทาง
      - *(b) Offline / Mid-Flow Network Drop:* ปิดเน็ตกลางคัน ระบบต้องแสดงสถานะ Reconnecting/Offline นุ่มนวล ไม่เด้ง Uncaught Error
      - *(c) Mid-Flow Interrupt & Undo:* มีกลไก Reversible สำหรับทุก Action การเปลี่ยนแปลงสำคัญ (สามารถกดยกเลิกหรือย้อนกลับได้)
+     - *(d) 200% Text Scaling (Accessibility Font Stress):* ขยายขนาดฟอนต์หลักเป็น `200%` บนหน้าจอ `390x844` ต้องไม่มีตัวหนังสือหรือสระบน/ล่างภาษาไทยถูกตัดขาด (clipping) และไม่เกิด Horizontal Overflow (`medesign audit <file> --stress`)
+     - *(e) Extreme Locale & RTL (`dir="rtl"`):* ทดสอบข้อความยาวพิเศษ (Pseudo-localization) และทิศทางขวาไปซ้าย (`dir="rtl"`) ข้อความต้องตัดคำด้วย `min-width: 0` + `ellipsis` และ Layout ไม่ซ้อนทับกัน
 
 #### 3. Dual-Theme Contrast & Polarity Discipline (Hard Invariant):
 - ข้อความหลัก (`--text-1`) $> 12:1$ (AAA)

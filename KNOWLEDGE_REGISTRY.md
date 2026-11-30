@@ -93,4 +93,15 @@
 
 ---
 
+## KR-009 — Exploratory AI QA: Explore-Compile-Replay & Mobile Runner Tradeoffs
+
+| Field | Value |
+|---|---|
+| **Finding** | Persona-driven exploratory AI agents (`mobile-agent-testers` v0.2.0) catch non-functional regressions (200% font scaling, RTL mirroring, broken flows) without brittle selectors, but incur non-determinism and per-device token cost (`~$0.15–$0.55/device`). Adopt the **Explore-Compile-Replay (ECR)** split: explore with AI once, compile discovered bug paths into deterministic tests (Playwright for Web, Maestro for Mobile), and replay at 0 tokens in CI. Reserve `mobile-agent-testers` itself for native/hybrid mobile binaries (Flutter/RN/Expo/Swift/Kotlin/Capacitor/MAUI); note that free GitHub Actions runners apply only to public repos (private macOS runners for iOS burn minutes fast) and CI artifact encryption does not redact `stdout` logs. |
+| **Source** | External intake audit of `pierridotite/mobile-agent-testers` (`v0.2.0`, MIT, released 2026-11-16) vs `medesign` v1.8.1 & `review` skill |
+| **Revision** | `v0.2.0` (`pierridotite/mobile-agent-testers`) — evaluated 2026-11-29 |
+| **Scope** | UI/QA testing strategy across `medesign` (`quality-gate.md`, `browser-audit.js`), `review` (`e2e-playwright-testing.md`), and any future mobile app repos |
+
+---
+
 *Last audit: QA/QC review pass (2026-11-29) — 0 failures across 125 assertions.*

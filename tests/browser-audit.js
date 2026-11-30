@@ -40,15 +40,19 @@ if (args.includes('--help') || args.includes('-h')) {
 
 \x1b[1mOptions:\x1b[0m
   --json    Output results in JSON format
+  --stress  Append Mobile 200% text-scale and dir="rtl" stress checks
 `);
   process.exit(0);
 }
 let targetFile = null;
 let isJson = false;
+let isStress = false;
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--json') {
     isJson = true;
+  } else if (args[i] === '--stress') {
+    isStress = true;
   } else if (!targetFile && !args[i].startsWith('--')) {
     targetFile = args[i];
   }
@@ -210,6 +214,13 @@ async function runAudit() {
     { viewport: { name: 'Desktop', width: 1440, height: 900, isMobile: false }, theme: 'forced-colors', forcedColors: true }
   ];
 
+  if (isStress) {
+    testMatrix.push(
+      { viewport: { name: 'Mobile-200%', width: 390, height: 844, isMobile: true }, theme: 'light', forcedColors: false, stress: 'text-200' },
+      { viewport: { name: 'Mobile-RTL', width: 390, height: 844, isMobile: true }, theme: 'light', forcedColors: false, stress: 'rtl' }
+    );
+  }
+
   const auditResults = [];
 
   try {
@@ -247,6 +258,18 @@ async function runAudit() {
       // Navigate
       await client.send('Page.navigate', { url: fileUrl });
       await new Promise(res => setTimeout(res, 250)); // Wait for render and styles to settle
+
+      if (testCase.stress === 'text-200') {
+        await client.send('Runtime.evaluate', {
+          expression: `(() => { document.documentElement.style.fontSize = '200%'; })()`
+        });
+        await new Promise(res => setTimeout(res, 100));
+      } else if (testCase.stress === 'rtl') {
+        await client.send('Runtime.evaluate', {
+          expression: `(() => { document.documentElement.setAttribute('dir', 'rtl'); })()`
+        });
+        await new Promise(res => setTimeout(res, 100));
+      }
 
       // Dispatch real keyboard Tab navigation event
       await client.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
