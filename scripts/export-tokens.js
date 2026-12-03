@@ -511,6 +511,7 @@ function publishFiles(requested, outputs) {
 function runTokenExport(args) {
   const { preset, format, out, help } = options(args);
   if (help) {
+    console.log('ME-DESIGN Token Exporter');
     console.log('Usage: medesign tokens [export] [--preset apple|metha|tesla|all] [--format tailwind|dtcg|css|all|dtcg-2025.10] [--out directory]');
     console.log('Default output is stdout. --out creates new files and refuses to overwrite existing files.');
     return;
