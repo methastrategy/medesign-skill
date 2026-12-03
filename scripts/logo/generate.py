@@ -1,86 +1,202 @@
-#!/usr/bin/env python3
-"""Logo generation with Gemini, Atlas Cloud, or MuAPI.
+"""Offline-only provider-contract verification for bounded inert SVG geometry."""
 
-Gemini remains the default provider. Atlas Cloud is opt-in with
-``--provider atlas`` and uses its asynchronous image generation API. MuAPI is
-opt-in with ``--provider muapi`` and uses its asynchronous image generation API
-with the selected model's prompt/aspect-ratio contract.
+from hashlib import sha256
+from ipaddress import ip_address
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from time import monotonic
+from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree
+import os
+import re
+import stat
 
-Models:
-- Nano Banana (default): gemini-2.5-flash-image - fast, high-volume, low-latency
-- Nano Banana Pro (--pro): gemini-3-pro-image-preview - professional quality, advanced reasoning
-- MuAPI Nano Banana (--provider muapi): nano-banana - hosted asynchronous image generation
 
-Usage:
-    python generate.py --prompt "tech startup logo minimalist blue"
-    python generate.py --prompt "coffee shop vintage badge" --style vintage --output logo.png
-    python generate.py --brand "TechFlow" --industry tech --style minimalist
-    python generate.py --brand "TechFlow" --pro  # Use Nano Banana Pro model
-    python generate.py --brand "TechFlow" --provider atlas
-    python generate.py --brand "TechFlow" --provider muapi
-    python generate.py --brand "TechFlow" --provider muapi --muapi-model nano-banana-pro
+class BoundaryError(RuntimeError):
+    """The caller must report incomplete execution without exposing provider details."""
 
-Batch mode (generates multiple variants):
-    python generate.py --brand "Unikorn" --batch 9 --output-dir ./logos --pro
-"""
+
+MAX_BODY_BYTES = 65536
+MAX_REDIRECTS = 2
+MAX_TOTAL_SECONDS = 4
+SVG_NAMESPACE = "http://www.w3.org/2000/svg"
+OFFLINE_PROVIDER = "https://provider.example"
+OFFLINE_ASSETS = "https://assets.example"
+
+
+def _destination(url):
+    if not isinstance(url, str) or len(url) > 2048 or any(ord(c) < 33 for c in url) or "\\" in url:
+        raise BoundaryError("Invalid provider URL")
+    try:
+        parsed = urlsplit(url)
+        origin = f"{parsed.scheme}://{parsed.netloc}"
+        if parsed.fragment or origin not in (OFFLINE_PROVIDER, OFFLINE_ASSETS):
+            raise BoundaryError("Provider origin not approved")
+        return origin, parsed.hostname
+    except ValueError:
+        raise BoundaryError("Invalid provider URL") from None
+
+
+def _approved_address(client, hostname):
+    addresses = client.addresses(hostname)
+    if not isinstance(addresses, (list, tuple)) or not 1 <= len(addresses) <= 8:
+        raise BoundaryError("Provider address unavailable")
+    try:
+        for raw in addresses:
+            address = ip_address(raw)
+            if not address.is_global or address.is_multicast or address.is_reserved or getattr(address, "scope_id", None):
+                raise BoundaryError("Provider address not approved")
+    except ValueError:
+        raise BoundaryError("Provider address not approved") from None
+    return addresses[0]
+
+
+def _svg_geometry(payload):
+    try:
+        text = payload.decode("utf-8")
+        # No declarations, entities, processing instructions or comments in this profile.
+        if "<!" in text or "<?" in text or "&" in text:
+            raise BoundaryError("Unsupported SVG markup")
+        document = ElementTree.fromstring(text)
+    except (UnicodeError, ElementTree.ParseError):
+        raise BoundaryError("Invalid SVG payload") from None
+    allowed = {
+        "svg": {"viewBox", "width", "height"},
+        "g": set(),
+        "path": {"d", "fill", "stroke", "stroke-width"},
+        "rect": {"x", "y", "width", "height", "rx", "fill", "stroke", "stroke-width"},
+        "circle": {"cx", "cy", "r", "fill", "stroke", "stroke-width"},
+    }
+    if document.tag != f"{{{SVG_NAMESPACE}}}svg":
+        raise BoundaryError("Invalid SVG root")
+    nodes = list(document.iter())
+    if len(nodes) > 256:
+        raise BoundaryError("SVG geometry too large")
+    for node in nodes:
+        if not node.tag.startswith(f"{{{SVG_NAMESPACE}}}"):
+            raise BoundaryError("Unsupported SVG namespace")
+        tag = node.tag[len(SVG_NAMESPACE) + 2:]
+        if tag not in allowed or (node is not document and tag == "svg"):
+            raise BoundaryError("Unsupported SVG element")
+        if (node.text or "").strip() or (node.tail or "").strip():
+            raise BoundaryError("Unsupported SVG text")
+        for key, value in node.items():
+            if key not in allowed[tag] or len(value) > 2048:
+                raise BoundaryError("Unsupported SVG attribute")
+            pattern = (r"(?:none|currentColor|#[0-9A-Fa-f]{3}|#[0-9A-Fa-f]{6})"
+                       if key in ("fill", "stroke") else
+                       r"[MmZzLlHhVvCcSsQqTtAa0-9., +\-]+" if key == "d" else
+                       r"[0-9., +\-]+")
+            if not re.fullmatch(pattern, value):
+                raise BoundaryError("Unsupported SVG attribute value")
+    return payload
+
+
+def _scratch_root(root):
+    supplied = Path(root)
+    if not supplied.is_absolute() or ".." in supplied.parts:
+        raise BoundaryError("An approved absolute scratch directory is required")
+    if supplied.resolve(strict=True) != supplied or not supplied.is_dir():
+        raise BoundaryError("Scratch directory must be an existing direct path")
+    for entry in (supplied, *supplied.parents):
+        meta = entry.lstat()
+        if stat.S_ISLNK(meta.st_mode) or getattr(meta, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise BoundaryError("Linked scratch directories are unsupported")
+    return supplied
+
+
+def _asset_name(name):
+    if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,62}\.svg", name)
+            or name.split(".", 1)[0].upper() in {"CON", "PRN", "AUX", "NUL", *[f"{prefix}{i}" for prefix in ("COM", "LPT") for i in range(10)]}):
+        raise BoundaryError("Invalid scratch asset name")
+
+
+def _write_exclusive(root, name, data):
+    directory = _scratch_root(root)
+    target = directory / name
+    temporary = None
+    try:
+        with NamedTemporaryFile(dir=directory, prefix=".medesign-", delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(data)
+            stream.flush()
+        os.link(temporary, target)
+    except OSError:
+        raise BoundaryError("Unable to publish asset without overwrite") from None
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                raise BoundaryError("RECOVERY_REQUIRED: scratch cleanup failed") from None
+
+
+def fetch_offline_asset(client, url, root, filename, *, approved=False, dummy_credential=None):
+    """Exercise provider policy using an expressly supplied offline fixture transport.
+
+    The repository supplies no live transport or credential discovery. The
+    transport must enforce the remaining timeout and expose the chosen address
+    without DNS or network side effects. Only a validated complete asset writes.
+    """
+    if approved is not True or getattr(client, "offline_fixture", False) is not True:
+        raise BoundaryError("Offline provider fixture approval required")
+    if dummy_credential is not None and dummy_credential != "offline-fixture":
+        raise BoundaryError("Only the fixed offline credential is accepted")
+    try:
+        root = _scratch_root(root)
+    except (ValueError, OSError):
+        raise BoundaryError("Approved scratch directory unavailable") from None
+    _asset_name(filename)
+    deadline = monotonic() + MAX_TOTAL_SECONDS
+    trace = []
+    payload = None
+    try:
+        for hop in range(MAX_REDIRECTS + 1):
+            origin, hostname = _destination(url)
+            address = _approved_address(client, hostname)
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                raise BoundaryError("Provider deadline exceeded")
+            headers = {"Authorization": "Bearer offline-fixture"} if hop == 0 and origin == OFFLINE_PROVIDER and dummy_credential else {}
+            trace.append({"origin": origin, "credentialAttached": bool(headers)})
+            with client.request(url, address=address, headers=headers, timeout=remaining) as response:
+                if response.status in (301, 302, 303, 307, 308):
+                    if hop == MAX_REDIRECTS or not isinstance(response.location, str) or not response.location:
+                        raise BoundaryError("Provider redirect limit or missing location")
+                    url = urljoin(url, response.location)
+                    continue
+                if response.status != 200 or response.media_type != "image/svg+xml":
+                    raise BoundaryError("Unexpected provider response status or media type")
+                if type(response.length) is not int or not 0 < response.length <= MAX_BODY_BYTES:
+                    raise BoundaryError("Unexpected provider response size")
+                data = bytearray()
+                for chunk in response.chunks():
+                    if monotonic() >= deadline:
+                        raise BoundaryError("Provider deadline exceeded")
+                    if not isinstance(chunk, bytes) or not chunk or len(data) + len(chunk) > response.length:
+                        raise BoundaryError("Unexpected provider response size")
+                    data.extend(chunk)
+                if len(data) != response.length:
+                    raise BoundaryError("Incomplete provider body")
+                payload = _svg_geometry(bytes(data))
+                break
+        if payload is None or monotonic() >= deadline:
+            raise BoundaryError("Provider asset incomplete or deadline exceeded")
+        _write_exclusive(root, filename, payload)
+    except TimeoutError:
+        raise BoundaryError("Provider deadline exceeded") from None
+    except (ValueError, OSError):
+        raise BoundaryError("Offline provider fixture failed") from None
+    return {"executionStatus": "COMPLETED", "mode": "OFFLINE_FIXTURE", "sha256": sha256(payload).hexdigest(),
+            "bytes": len(payload), "filename": filename, "origins": trace}
+
 
 import argparse
-import ipaddress
-import json
-import os
-import time
-from datetime import datetime
-from pathlib import Path
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+import sys
 
-
-# Load environment variables
-def load_env():
-    """Load .env files in priority order"""
-    env_paths = [
-        Path(__file__).parent.parent.parent / ".env",
-        Path.home() / ".gemini" / ".env",
-        Path.home() / ".claude" / "skills" / ".env",
-        Path.home() / ".claude" / ".env",
-        Path.home() / ".env",
-    ]
-
-    for env_path in env_paths:
-        if env_path.exists():
-            with open(env_path) as f:
-                for line in f:
-                    line = line.strip()
-                    if line and not line.startswith("#") and "=" in line:
-                        key, value = line.split("=", 1)
-                        if key not in os.environ:
-                            os.environ[key] = value.strip("\"'")
-
-
-load_env()
-
-
-# ============ CONFIGURATION ============
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
-ATLASCLOUD_API_KEY = os.environ.get("ATLASCLOUD_API_KEY")
-MUAPI_API_KEY = os.environ.get("MUAPI_API_KEY")
-
-# Gemini "Nano Banana" model configurations for image generation
-GEMINI_FLASH = "gemini-2.5-flash-image"  # Nano Banana: fast, high-volume, low-latency
-GEMINI_PRO = "gemini-3-pro-image-preview"  # Nano Banana Pro: professional quality, advanced reasoning
-
-# Atlas Cloud model validated against the live model catalog and schema.
 ATLAS_MODEL = "google/nano-banana-2-lite/text-to-image"
-ATLAS_API_BASE = "https://api.atlascloud.ai/api/v1"
 MUAPI_MODEL = "nano-banana"
 MUAPI_MODELS = ("nano-banana", "nano-banana-pro")
-MUAPI_API_BASE = "https://api.muapi.ai/api/v1"
-HTTP_USER_AGENT = "medesign/1.6.1 (logo generation)"
-ATLAS_POLL_INTERVAL = 2
-ATLAS_MAX_POLLS = 90
-MUAPI_POLL_INTERVAL = 2
-MUAPI_MAX_POLLS = 90
 
 # Supported aspect ratios
 ASPECT_RATIOS = ["1:1", "16:9", "9:16", "4:3", "3:4"]
@@ -153,508 +269,15 @@ def enhance_prompt(base_prompt, style=None, industry=None, brand_name=None):
     return LOGO_PROMPT_TEMPLATE.format(prompt=combined)
 
 
-class _SafeRedirectHandler(HTTPRedirectHandler):
-    """Reject redirects to non-public or non-HTTPS destinations."""
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        _validate_public_https_url(newurl)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
-def _validate_public_https_url(url):
-    parsed = urlparse(url)
-    if (
-        parsed.scheme != "https"
-        or not parsed.hostname
-        or parsed.username
-        or parsed.password
-    ):
-        raise ValueError("Provider returned an invalid media URL")
-
-    hostname = parsed.hostname.lower().rstrip(".")
-    if hostname == "localhost" or hostname.endswith(
-        (".localhost", ".local", ".internal")
-    ):
-        raise ValueError("Provider media URL used a local hostname")
-
-    try:
-        ip = ipaddress.ip_address(hostname)
-    except ValueError:
-        return
-    else:
-        if not ip.is_global:
-            raise ValueError("Provider media URL used a non-public address")
-
-
-def _json_request(
-    url, api_key, method="GET", payload=None, api_key_header="Authorization"
-):
-    if api_key_header == "Authorization":
-        auth_value = f"Bearer {api_key}"
-    elif api_key_header == "x-api-key":
-        auth_value = api_key
-    else:
-        raise ValueError("Unsupported API key header")
-
-    body = json.dumps(payload).encode("utf-8") if payload is not None else None
-    request = Request(
-        url,
-        data=body,
-        method=method,
-        headers={
-            api_key_header: auth_value,
-            "Accept": "application/json",
-            "User-Agent": HTTP_USER_AGENT,
-            **({"Content-Type": "application/json"} if body is not None else {}),
-        },
-    )
-    try:
-        with build_opener(_SafeRedirectHandler()).open(request, timeout=60) as response:
-            return json.loads(response.read().decode("utf-8"))
-    except HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(
-            f"Provider request failed ({exc.code}): {detail[:300]}"
-        ) from exc
-    except (URLError, TimeoutError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"Provider request failed: {exc}") from exc
-
-
-def _atlas_prediction_data(response):
-    if not isinstance(response, dict):
-        raise TypeError("Atlas Cloud returned an invalid response")
-    if response.get("code") not in (None, 0, 200):
-        raise RuntimeError(response.get("message") or "Atlas Cloud request failed")
-    data = response.get("data")
-    if not isinstance(data, dict):
-        raise TypeError("Atlas Cloud response did not include prediction data")
-    return data
-
-
-def _download_atlas_image(url, output_path):
-    _download_image(url, output_path, "image provider")
-
-
-def _download_image(url, output_path, provider_name):
-    _validate_public_https_url(url)
-    request = Request(
-        url,
-        headers={"Accept": "image/*", "User-Agent": HTTP_USER_AGENT},
-    )
-    try:
-        with build_opener(_SafeRedirectHandler()).open(
-            request, timeout=120
-        ) as response:
-            content_type = response.headers.get_content_type()
-            if not content_type.startswith("image/"):
-                raise RuntimeError(
-                    f"{provider_name} output is not an image ({content_type})"
-                )
-            image_data = response.read()
-    except (HTTPError, URLError, TimeoutError) as exc:
-        raise RuntimeError(f"Unable to download {provider_name} image: {exc}") from exc
-
-    if not image_data:
-        raise RuntimeError(f"{provider_name} returned an empty image")
-    with open(output_path, "wb") as output_file:
-        output_file.write(image_data)
-
-
-def _generate_with_atlas(prompt, output_path, aspect_ratio, api_key, model):
-    if not api_key:
-        raise RuntimeError("ATLASCLOUD_API_KEY not set")
-
-    payload = {
-        "model": model,
-        "prompt": prompt,
-        "aspect_ratio": aspect_ratio,
-    }
-    response = _json_request(
-        f"{ATLAS_API_BASE}/model/generateImage",
-        api_key,
-        method="POST",
-        payload=payload,
-    )
-    data = _atlas_prediction_data(response)
-    prediction_id = data.get("id")
-    if not prediction_id:
-        raise RuntimeError("Atlas Cloud did not return a prediction ID")
-
-    for poll_number in range(ATLAS_MAX_POLLS + 1):
-        status = str(data.get("status", "")).lower()
-        if status == "completed":
-            outputs = data.get("outputs")
-            if (
-                not isinstance(outputs, list)
-                or not outputs
-                or not isinstance(outputs[0], str)
-            ):
-                raise RuntimeError("Atlas Cloud completed without an image URL")
-            _download_atlas_image(outputs[0], output_path)
-            return
-        if status in {"failed", "timeout", "canceled", "cancelled"}:
-            raise RuntimeError(data.get("error") or f"Atlas Cloud prediction {status}")
-        if poll_number == ATLAS_MAX_POLLS:
-            break
-        time.sleep(ATLAS_POLL_INTERVAL)
-        data = _atlas_prediction_data(
-            _json_request(
-                f"{ATLAS_API_BASE}/model/prediction/{prediction_id}",
-                api_key,
-            )
-        )
-
-    raise RuntimeError("Atlas Cloud prediction timed out while polling")
-
-
-def _muapi_response_objects(response):
-    """Return the response and common MuAPI envelopes without guessing fields."""
-    if not isinstance(response, dict):
-        raise TypeError("MuAPI returned an invalid response")
-
-    objects = [response]
-    for key in ("data", "output", "result"):
-        value = response.get(key)
-        if isinstance(value, dict) and value not in objects:
-            objects.append(value)
-    return objects
-
-
-def _muapi_response_value(response, keys):
-    for item in _muapi_response_objects(response):
-        for key in keys:
-            value = item.get(key)
-            if value not in (None, ""):
-                return value
-    return None
-
-
-def _muapi_error(response):
-    value = _muapi_response_value(response, ("error", "message", "detail"))
-    if isinstance(value, str):
-        return value[:300]
-    return "MuAPI request failed"
-
-
-def _muapi_result_url(response):
-    """Return the documented result URL from the creation response."""
-    for item in _muapi_response_objects(response):
-        urls = item.get("urls")
-        if not isinstance(urls, dict) or "get" not in urls:
-            continue
-
-        result_url = urls.get("get")
-        if not isinstance(result_url, str) or not result_url:
-            raise RuntimeError(
-                "MuAPI creation response did not include a valid HTTPS result URL"
-            )
-        try:
-            _validate_public_https_url(result_url)
-        except ValueError as exc:
-            raise RuntimeError(
-                "MuAPI creation response did not include a valid HTTPS result URL"
-            ) from exc
-        return result_url
-
-    raise RuntimeError(
-        "MuAPI creation response did not include a valid HTTPS result URL"
-    )
-
-
-def _muapi_output_url(response):
-    for item in _muapi_response_objects(response):
-        outputs = item.get("outputs")
-        if isinstance(outputs, list):
-            for output in outputs:
-                if isinstance(output, str) and output.startswith("https://"):
-                    return output
-                if isinstance(output, dict):
-                    for key in ("url", "image_url"):
-                        value = output.get(key)
-                        if isinstance(value, str) and value.startswith("https://"):
-                            return value
-    raise RuntimeError("MuAPI completed without an HTTPS image URL")
-
-
-def _download_muapi_image(url, output_path):
-    _download_image(url, output_path, "MuAPI")
-
-
-def _generate_with_muapi(prompt, output_path, aspect_ratio, api_key, model):
-    if not api_key:
-        raise RuntimeError("MUAPI_API_KEY not set")
-    if model not in MUAPI_MODELS:
-        raise RuntimeError(
-            f"Unsupported MuAPI logo model: {model}. "
-            f"Choose one of: {', '.join(MUAPI_MODELS)}"
-        )
-
-    payload = {
-        "prompt": prompt,
-        "aspect_ratio": aspect_ratio,
-    }
-    response = _json_request(
-        f"{MUAPI_API_BASE}/{model}",
-        api_key,
-        method="POST",
-        payload=payload,
-        api_key_header="x-api-key",
-    )
-    request_id = _muapi_response_value(response, ("request_id", "id"))
-    if not isinstance(request_id, str) or not request_id:
-        raise RuntimeError("MuAPI did not return a request ID")
-    result_url = _muapi_result_url(response)
-
-    data = response
-    for poll_number in range(MUAPI_MAX_POLLS + 1):
-        status = _muapi_response_value(data, ("status",))
-        normalized_status = str(status or "").lower()
-        if normalized_status in {"completed", "succeeded", "success"}:
-            _download_muapi_image(_muapi_output_url(data), output_path)
-            return
-        if normalized_status in {
-            "failed",
-            "error",
-            "timeout",
-            "canceled",
-            "cancelled",
-        }:
-            raise RuntimeError(f"MuAPI generation {normalized_status}: {_muapi_error(data)}")
-        if poll_number == MUAPI_MAX_POLLS:
-            break
-
-        time.sleep(MUAPI_POLL_INTERVAL)
-        data = _json_request(
-            result_url,
-            api_key,
-            api_key_header="x-api-key",
-        )
-
-    raise RuntimeError("MuAPI prediction timed out while polling")
-
-
-def _generate_with_gemini(prompt, output_path, aspect_ratio, use_pro):
-    if not GEMINI_API_KEY:
-        raise RuntimeError("GEMINI_API_KEY not set")
-
-    try:
-        from google import genai
-        from google.genai import types
-    except ImportError as exc:
-        raise RuntimeError(
-            "google-genai package not installed; run: pip install google-genai"
-        ) from exc
-
-    client = genai.Client(api_key=GEMINI_API_KEY)
-    model = GEMINI_PRO if use_pro else GEMINI_FLASH
-    response = client.models.generate_content(
-        model=model,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_modalities=["IMAGE", "TEXT"],
-            image_config=types.ImageConfig(aspect_ratio=aspect_ratio),
-            safety_settings=[
-                types.SafetySetting(
-                    category="HARM_CATEGORY_HATE_SPEECH",
-                    threshold="BLOCK_LOW_AND_ABOVE",
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_DANGEROUS_CONTENT",
-                    threshold="BLOCK_LOW_AND_ABOVE",
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_SEXUALLY_EXPLICIT",
-                    threshold="BLOCK_LOW_AND_ABOVE",
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_HARASSMENT",
-                    threshold="BLOCK_LOW_AND_ABOVE",
-                ),
-            ],
-        ),
-    )
-
-    for part in response.candidates[0].content.parts:
-        if (
-            hasattr(part, "inline_data")
-            and part.inline_data
-            and part.inline_data.mime_type.startswith("image/")
-        ):
-            with open(output_path, "wb") as output_file:
-                output_file.write(part.inline_data.data)
-            return
-    raise RuntimeError("Gemini did not return an image")
-
-
-def generate_logo(
-    prompt,
-    style=None,
-    industry=None,
-    brand_name=None,
-    output_path=None,
-    use_pro=False,
-    aspect_ratio=None,
-    provider="gemini",
-    atlas_model=ATLAS_MODEL,
-    muapi_model=MUAPI_MODEL,
-):
-    """Generate a logo using Gemini, Atlas Cloud, or MuAPI image generation.
-
-    Args:
-        aspect_ratio: Image aspect ratio. Options: "1:1", "16:9", "9:16", "4:3", "3:4"
-                      Default is "1:1" (square) for logos.
-    """
-
-    # Enhance the prompt
-    full_prompt = enhance_prompt(prompt, style, industry, brand_name)
-
-    # Set aspect ratio (default to 1:1 for logos)
-    ratio = aspect_ratio if aspect_ratio in ASPECT_RATIOS else DEFAULT_ASPECT_RATIO
-
-    if output_path is None:
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")  # noqa: DTZ005
-        brand_slug = brand_name.lower().replace(" ", "_") if brand_name else "logo"
-        output_path = f"{brand_slug}_{timestamp}.png"
-
-    if provider == "atlas":
-        model_label = f"Atlas Cloud ({atlas_model})"
-    elif provider == "muapi":
-        model_label = f"MuAPI ({muapi_model})"
-    else:
-        model_label = (
-            "Nano Banana Pro (gemini-3-pro-image-preview)"
-            if use_pro
-            else "Nano Banana (gemini-2.5-flash-image)"
-        )
-
-    print(f"Generating logo with {model_label}...")
-    print(f"Aspect ratio: {ratio}")
-    print(f"Prompt: {full_prompt[:150]}...")
-    print()
-
-    try:
-        if provider == "atlas":
-            _generate_with_atlas(
-                full_prompt,
-                output_path,
-                ratio,
-                ATLASCLOUD_API_KEY,
-                atlas_model,
-            )
-        elif provider == "muapi":
-            _generate_with_muapi(
-                full_prompt,
-                output_path,
-                ratio,
-                MUAPI_API_KEY,
-                muapi_model,
-            )
-        else:
-            _generate_with_gemini(full_prompt, output_path, ratio, use_pro)
-
-        print(f"Logo saved to: {output_path}")
-        return output_path
-
-    except Exception as exc:  # noqa: BLE001 - provider SDK errors are not standardized
-        print(f"Error generating logo: {exc}")
-        return None
-
-
-def generate_batch(
-    prompt,
-    brand_name,
-    count,
-    output_dir,
-    use_pro=False,
-    brand_context=None,
-    aspect_ratio=None,
-    provider="gemini",
-    atlas_model=ATLAS_MODEL,
-    muapi_model=MUAPI_MODEL,
-):
-    """Generate multiple logo variants with different styles"""
-
-    # Select appropriate styles for batch generation
-    batch_styles = [
-        ("minimalist", "Clean, simple geometric shape with minimal details"),
-        ("modern", "Sleek gradient with tech-forward aesthetic"),
-        ("geometric", "Abstract geometric patterns, mathematical precision"),
-        ("gradient", "Vibrant color transitions, modern digital feel"),
-        ("abstract", "Conceptual symbolic representation"),
-        ("lettermark", "Stylized letter 'U' as monogram"),
-        ("negative-space", "Clever use of negative space, hidden meaning"),
-        ("lineart", "Single stroke continuous line design"),
-        ("3d", "Dimensional design with depth and shadows"),
-    ]
-
-    # Ensure output directory exists
-    os.makedirs(output_dir, exist_ok=True)
-
-    results = []
-    model_label = (
-        f"Atlas Cloud ({atlas_model})"
-        if provider == "atlas"
-        else f"MuAPI ({muapi_model})"
-        if provider == "muapi"
-        else f"Nano Banana {'Pro' if use_pro else 'Flash'}"
-    )
-    ratio = aspect_ratio if aspect_ratio in ASPECT_RATIOS else DEFAULT_ASPECT_RATIO
-
-    print(f"\n{'=' * 60}")
-    print(f"  BATCH LOGO GENERATION: {brand_name}")
-    print(f"  Model: {model_label}")
-    print(f"  Aspect Ratio: {ratio}")
-    print(f"  Variants: {count}")
-    print(f"  Output: {output_dir}")
-    print(f"{'=' * 60}\n")
-
-    for i in range(min(count, len(batch_styles))):
-        style_key, style_desc = batch_styles[i]
-
-        # Build enhanced prompt with brand context
-        enhanced_prompt = f"{prompt}, {style_desc}"
-        if brand_context:
-            enhanced_prompt = f"{brand_context}, {enhanced_prompt}"
-
-        # Generate filename
-        filename = f"{brand_name.lower().replace(' ', '_')}_{style_key}_{i + 1:02d}.png"
-        output_path = os.path.join(output_dir, filename)
-
-        print(f"[{i + 1}/{count}] Generating {style_key} variant...")
-
-        result = generate_logo(
-            prompt=enhanced_prompt,
-            style=style_key,
-            industry="tech",
-            brand_name=brand_name,
-            output_path=output_path,
-            use_pro=use_pro,
-            aspect_ratio=aspect_ratio,
-            provider=provider,
-            atlas_model=atlas_model,
-            muapi_model=muapi_model,
-        )
-
-        if result:
-            results.append(result)
-            print(f"  ✓ Saved: {filename}\n")
-        else:
-            print(f"  ✗ Failed: {style_key}\n")
-
-        # Rate limiting between requests
-        if i < count - 1:
-            time.sleep(2)
-
-    print(f"\n{'=' * 60}")
-    print(f"  BATCH COMPLETE: {len(results)}/{count} logos generated")
-    print(f"{'=' * 60}\n")
-
-    return results
-
+def generate_logo(*args, **kwargs):
+    raise RuntimeError("Live provider generation is unavailable. The repository supports offline verification only.")
+
+def generate_batch(*args, **kwargs):
+    raise RuntimeError("Live provider generation is unavailable. The repository supports offline verification only.")
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generate logos using Gemini, Atlas Cloud, or MuAPI"
+        description="Local logo options and provider availability"
     )
     parser.add_argument("--prompt", "-p", type=str, help="Logo description prompt")
     parser.add_argument("--brand", "-b", type=str, help="Brand name")
@@ -733,39 +356,9 @@ def main():
     if not args.prompt and not args.brand:
         parser.error("Either --prompt or --brand is required")
 
-    prompt = args.prompt or "professional logo"
-
-    # Batch mode
-    if args.batch:
-        output_dir = (
-            args.output_dir or f"./{args.brand.lower().replace(' ', '_')}_logos"
-        )
-        generate_batch(
-            prompt=prompt,
-            brand_name=args.brand or "Logo",
-            count=args.batch,
-            output_dir=output_dir,
-            use_pro=args.pro,
-            brand_context=args.brand_context,
-            aspect_ratio=args.aspect_ratio,
-            provider=args.provider,
-            atlas_model=args.atlas_model,
-            muapi_model=args.muapi_model,
-        )
-    else:
-        generate_logo(
-            prompt=prompt,
-            style=args.style,
-            industry=args.industry,
-            brand_name=args.brand,
-            output_path=args.output,
-            use_pro=args.pro,
-            aspect_ratio=args.aspect_ratio,
-            provider=args.provider,
-            atlas_model=args.atlas_model,
-            muapi_model=args.muapi_model,
-        )
+    print("UNSUPPORTED: Live provider generation is unavailable. The repository supports offline verification only.", file=sys.stderr)
+    return 2
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

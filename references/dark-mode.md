@@ -1,3 +1,5 @@
+> Apply the criterion and evidence rules in [Quality Gate](quality-gate.md). Verify the themes and states the product supports. Semantic tokens can vary by theme and the same component can use intentional surface variants.
+
 ## 8. DARK MODE PROTOCOL
 
 Dual-mode by default. Never assume light-only unless the brief is print-emulating editorial.

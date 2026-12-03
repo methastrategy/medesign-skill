@@ -12,6 +12,12 @@ import json
 import os
 import sys
 import base64
+import html
+import re
+import stat
+import struct
+import zlib
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 from datetime import datetime
 
@@ -96,14 +102,97 @@ DELIVERABLE_INFO = {
 }
 
 
+def _workspace_directory(value):
+    root = Path.cwd().resolve(strict=True)
+    raw = Path(value)
+    direct = raw if raw.is_absolute() else root / raw
+    if ".." in direct.parts or not direct.is_relative_to(root):
+        raise RuntimeError("Directory is outside the local workspace")
+    entry = direct
+    while entry != root:
+        meta = entry.lstat()
+        if not stat.S_ISDIR(meta.st_mode) or getattr(meta, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise RuntimeError("Linked or invalid directory")
+        entry = entry.parent
+    if direct != direct.resolve(strict=True):
+        raise RuntimeError("Linked directory")
+    return direct
+
+
 def get_image_base64(image_path):
-    """Convert image to base64 for embedding in HTML"""
+    meta = image_path.lstat()
+    if (not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1
+            or getattr(meta, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+        raise RuntimeError("Only direct PNG images are supported")
+    with image_path.open("rb") as image:
+        content = image.read(1024 * 1024 + 1)
+    if not 45 <= len(content) <= 1024 * 1024 or content[:8] != b"\x89PNG\r\n\x1a\n":
+        raise RuntimeError("PNG format or size unsupported")
+    return base64.b64encode(_inert_png(content)).decode("ascii")
+
+
+def _inert_png(content):
+    offset = 8
+    stride = height = None
+    compressed = []
+    finished_data = False
+    canonical = [content[:8]]
+    while offset + 12 <= len(content):
+        start = offset
+        length, kind = struct.unpack_from(">I4s", content, offset)
+        offset += 12 + length
+        if offset > len(content) or not re.fullmatch(rb"[A-Za-z]{4}", kind):
+            raise RuntimeError("Incomplete PNG chunk")
+        body = content[start+8:offset-4]
+        if zlib.crc32(kind + body) != struct.unpack_from(">I", content, offset-4)[0]:
+            raise RuntimeError("PNG integrity check failed")
+        if kind == b"IHDR" and start == 8 and length == 13:
+            width, height, depth, color, compression, filter_method, interlace = struct.unpack(">IIBBBBB", body)
+            channels = {0:1, 2:3, 4:2, 6:4}.get(color)
+            if not 0 < width <= 4096 or not 0 < height <= 4096 or depth != 8 or not channels or any((compression, filter_method, interlace)):
+                raise RuntimeError("PNG encoding unsupported")
+            stride = width * channels + 1
+            if stride * height > 16 * 1024 * 1024:
+                raise RuntimeError("PNG decoded size unsupported")
+        elif stride is None:
+            raise RuntimeError("PNG header missing")
+        elif kind == b"IDAT" and not finished_data:
+            compressed.append(body)
+        elif kind == b"IEND" and length == 0 and offset == len(content) and compressed:
+            decoder = zlib.decompressobj()
+            try:
+                raw = decoder.decompress(b"".join(compressed), stride * height + 1)
+            except zlib.error:
+                raise RuntimeError("Invalid PNG pixel data") from None
+            if len(raw) != stride*height or not decoder.eof or decoder.unused_data or any(mode > 4 for mode in raw[::stride]):
+                raise RuntimeError("Incomplete or invalid PNG scanlines")
+            canonical.append(content[start:offset])
+            return b"".join(canonical)
+        elif 65 <= kind[0] <= 90:
+            raise RuntimeError("Unsupported critical PNG chunk")
+        else:
+            finished_data = bool(compressed)
+            continue
+        canonical.append(content[start:offset])
+    raise RuntimeError("PNG is missing complete image data")
+
+
+def _publish_html(images_dir, output_path, html_content):
+    target = Path(output_path) if output_path is not None else images_dir / "cip-presentation.html"
+    folder = _workspace_directory(target.parent)
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,62}\.html", target.name):
+        raise RuntimeError("Invalid presentation filename")
+    target = folder / target.name
+    temporary = None
     try:
-        with open(image_path, "rb") as f:
-            return base64.b64encode(f.read()).decode('utf-8')
-    except Exception as e:
-        print(f"Warning: Could not load image {image_path}: {e}")
-        return None
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=folder, prefix=".cip-", delete=False) as output:
+            temporary = Path(output.name)
+            output.write(html_content)
+        os.link(temporary, target)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+    return target
 
 
 def get_deliverable_info(filename):
@@ -124,16 +213,11 @@ def get_deliverable_info(filename):
 def generate_html(brand_name, industry, images_dir, output_path=None, style=None):
     """Generate HTML presentation from CIP images"""
 
-    images_dir = Path(images_dir)
-    if not images_dir.exists():
-        print(f"Error: Directory not found: {images_dir}")
-        return None
-
-    # Get all PNG images
-    images = sorted(images_dir.glob("*.png"))
-    if not images:
-        print(f"Error: No PNG images found in {images_dir}")
-        return None
+    images_dir = _workspace_directory(images_dir)
+    from itertools import islice
+    images = sorted(islice(images_dir.glob("*.png"), 17))
+    if not 1 <= len(images) <= 16 or sum(path.lstat().st_size for path in images) > 8 * 1024 * 1024:
+        raise RuntimeError("Local PNG inventory is not within the supported bounds")
 
     # Get CIP brief for brand info
     brief = get_cip_brief(brand_name, industry, style)
@@ -145,8 +229,9 @@ def generate_html(brand_name, industry, images_dir, output_path=None, style=None
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{brand_name} - Corporate Identity Program</title>
+    <title>{html.escape(str(brand_name), quote=True)} - Corporate Identity Program</title>
     <style>
         * {{
             margin: 0;
@@ -309,20 +394,20 @@ def generate_html(brand_name, industry, images_dir, output_path=None, style=None
 </head>
 <body>
     <section class="hero">
-        <h1>{brand_name}</h1>
+        <h1>{html.escape(str(brand_name), quote=True)}</h1>
         <p class="subtitle">Corporate Identity Program</p>
         <div class="meta">
             <div class="meta-item">
                 <div class="meta-label">Industry</div>
-                <div class="meta-value">{industry_info.get("Industry", industry.title())}</div>
+                <div class="meta-value">{html.escape(str(industry_info.get("Industry", industry.title())), quote=True)}</div>
             </div>
             <div class="meta-item">
                 <div class="meta-label">Style</div>
-                <div class="meta-value">{style_info.get("Style Name", "Corporate")}</div>
+                <div class="meta-value">{html.escape(str(style_info.get("Style Name", "Corporate")), quote=True)}</div>
             </div>
             <div class="meta-item">
                 <div class="meta-label">Mood</div>
-                <div class="meta-value">{style_info.get("Mood", "Professional")}</div>
+                <div class="meta-value">{html.escape(str(style_info.get("Mood", "Professional")), quote=True)}</div>
             </div>
             <div class="meta-item">
                 <div class="meta-label">Deliverables</div>
@@ -342,23 +427,18 @@ def generate_html(brand_name, industry, images_dir, output_path=None, style=None
     # Add each deliverable
     for i, image_path in enumerate(images):
         info = get_deliverable_info(image_path.stem)
-        img_base64 = get_image_base64(image_path)
-
-        if img_base64:
-            img_src = f"data:image/png;base64,{img_base64}"
-        else:
-            img_src = str(image_path)
+        img_src = "data:image/png;base64," + get_image_base64(image_path)
 
         html_parts.append(f'''
         <div class="deliverable">
             <div class="deliverable-image">
-                <img src="{img_src}" alt="{info['title']}" loading="lazy">
+                <img src="{img_src}" alt="{html.escape(str(info['title']), quote=True)}" loading="lazy">
             </div>
             <div class="deliverable-content">
-                <h3 class="deliverable-title">{info['title']}</h3>
-                <p class="deliverable-concept">{info['concept']}</p>
-                <p class="deliverable-purpose">{info['purpose']}</p>
-                <span class="deliverable-specs">{info['specs']}</span>
+                <h3 class="deliverable-title">{html.escape(str(info['title']), quote=True)}</h3>
+                <p class="deliverable-concept">{html.escape(str(info['concept']), quote=True)}</p>
+                <p class="deliverable-purpose">{html.escape(str(info['purpose']), quote=True)}</p>
+                <span class="deliverable-specs">{html.escape(str(info['specs']), quote=True)}</span>
             </div>
         </div>
 ''')
@@ -368,7 +448,7 @@ def generate_html(brand_name, industry, images_dir, output_path=None, style=None
     </section>
 
     <footer class="footer">
-        <p><strong>{brand_name}</strong> Corporate Identity Program</p>
+        <p><strong>{html.escape(str(brand_name), quote=True)}</strong> Corporate Identity Program</p>
         <p>Generated on {datetime.now().strftime("%B %d, %Y")}</p>
         <p style="margin-top: 1rem; font-size: 0.8rem;">Powered by CIP Design Skill</p>
     </footer>
@@ -378,12 +458,7 @@ def generate_html(brand_name, industry, images_dir, output_path=None, style=None
 
     html_content = "".join(html_parts)
 
-    # Save HTML
-    output_path = output_path or images_dir / f"{brand_name.lower().replace(' ', '-')}-cip-presentation.html"
-    output_path = Path(output_path)
-
-    with open(output_path, "w", encoding="utf-8") as f:
-        f.write(html_content)
+    output_path = _publish_html(images_dir, output_path, html_content)
 
     print(f"✅ HTML presentation generated: {output_path}")
     return str(output_path)
@@ -411,14 +486,13 @@ Examples:
 
     args = parser.parse_args()
 
-    generate_html(
-        brand_name=args.brand,
-        industry=args.industry,
-        images_dir=args.images,
-        output_path=args.output,
-        style=args.style
-    )
+    try:
+        generate_html(args.brand, args.industry, args.images, args.output, args.style)
+    except (OSError, RuntimeError, ValueError):
+        print("INCOMPLETE: CIP input or output did not meet the local boundary", file=sys.stderr)
+        return 2
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

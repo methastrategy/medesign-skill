@@ -1,179 +1,94 @@
-## 9. Multi-Skill Design Optimization Engine (11-Skill Unified Synthesis)
+# Quality gate and rule authority
 
-เมื่อเรียกใช้ `/medesign` (ทั้งในโหมดสร้างหน้าใหม่, โหมดรีดีไซน์, และโหมด Auto-Blueprint `FINAL-01..04`) ระบบจะบังคับใช้ **กฎวิศวกรรมดีไซน์และเกณฑ์ตรวจสอบคุณภาพจาก 11 สกิลหลัก** โดยอัตโนมัติ:
+This reference is the current quality policy for meDesign. The `RUL` and `RC` identifiers retain CP05.2 lineage. They describe policy and evidence. `MD` identifiers identify existing static detectors. Existing static results, exit codes, severity and the legacy Q diagnostic continue to follow the result-floor contract. Rendered quality claims require their own measured evidence.
 
-### 9.1 🎛️ Design Dials & Spatial Topology (`taste-skill`)
-- **3-Axis Design Dials (Locked Calibration):**
-  - `DESIGN_VARIANCE = 8–9/10` (Asymmetric Grids: `3:6:3` Newspaper Command, `8:4` Bento Split, `45:55` Master-Detail, หรือ Expandable Executive Stream — **ห้ามใช้ 3-Card Equal Generic Row ติดกันโดยไม่มีจังหวะลำดับขั้น**)
-  - `MOTION_INTENSITY = 6/10` (Spring Physics `cubic-bezier(0.22, 1, 0.36, 1)` สำหรับ Hover/Drawer + 0ms Instant State Sync สำหรับการสลับเหรียญ/กรองตาราง + เคารพ `@media (prefers-reduced-motion: reduce)`)
-  - `VISUAL_DENSITY = 7–8/10` (High-Craft Telemetry Density: ใช้ `font-variant-numeric: tabular-nums` ทุกตัวเลขราคา/พิกัด/เวลา, ช่องว่างภายในสัมพันธ์กับรัศมีขอบ)
-- **Gapless Bento & Viewport Budget:**
-  - กริดแบบ Bento ให้จัดวางด้วย `grid-auto-flow: row;` ร่วมกับ Named Grid Areas หรือวางคอลัมน์ให้เต็มพอดี (ห้ามใช้ `grid-auto-flow: dense;` เด็ดขาด เพื่อป้องกัน DOM/Tab Order สลับตำแหน่งตามกฎ MD101)
-  - ใช้ `min-height: 100dvh;` แทน `100vh` และล็อก `overflow-x: hidden;` บน `body`
-  - **Viewport Budget:** ใน 1 หน้าจอแรก (Above the Fold) ห้ามมีกลุ่มองค์ประกอบแยกกันเกิน 3 โซนหลัก และต้องมีพื้นที่ว่าง (Whitespace / Surface Canvas) อย่างน้อย 25%
+## Apply the relevant criterion
 
-### 9.2 📐 Concentric Surface Physics & Tactile Telemetry (`soft-skill` + `minimalist-skill` + `brutalist-skill`)
-- **Safe Concentric Border Radius Formula:**
-  - บังคับใช้: `border-radius: max(0px, calc(var(--r-outer) - var(--border-w, 0px) - var(--pad)));` เพื่อป้องกันค่าติดลบจน Browser ทิ้งคำสั่ง และชดเชยความหนาของ Border อย่างถูกต้อง
-  - สำหรับปุ่มหรือแคปซูลที่มีการ Animate ขยาย/ยุบรูปทรง (Morphing) ให้ใช้ `calc(infinity * 1px)` หรือ `calc(var(--el-height) / 2)` แทน `9999px` เพื่อไม่ให้มุมโค้งกระตุกค้างช่วงท้าย
-- **Doppelrand & Tactile Framing:**
-  - ผสมผสานความละมุนของ `soft-skill` (`box-shadow: inset 0 1px 0 rgba(255,255,255,0.06)` Doppelrand inner highlight) เข้ากับความคมชัดของ `minimalist-skill` & `brutalist-skill` (`1px solid` structural hairline + `3px solid` top category accent bar + `border-dashed` ticket perforation + `<kbd>` shortcut tags เช่น `T`)
-- **Custom Browser Surfaces:**
-  - ต้องกำหนดสี `::selection` ให้เข้ากับธีม, แต่ง `::-webkit-scrollbar` ให้บางคม (`6px`), ล็อก `scrollbar-gutter: stable;`, และกำหนด `color-scheme: light dark;` บน `:root` เสมอ
+Declare the subject, enabled features, target standard and level, interaction state, platform and fit for the user's task. Record whether each proposed check applies and which evidence supports the decision. Cite the criterion and fact for any exception. If applicability or required evidence remains uncertain, record an incomplete outcome with the reason. Use `FAIL` for a confirmed required violation. Use a reasoned `N/A` for an affirmatively out-of-scope criterion. A conformance claim needs evidence across the declared scope. Static detections, screenshots and stylistic observations each retain their own evidence limits.
 
-### 9.3 🪙 2.5-Tier Semantic Token Contract & Polarity Discipline (`stitch-skill` + `ui-styling` + `redesign-skill`)
-- **2.5-Tier Token Architecture (Zero Cascade Waterfall):**
-  - *Tier 1 (Primitive) & Tier 2 (Semantic):* กำหนดที่ `:root` ผ่านฟังก์ชัน `light-dark()` เพื่อให้ไฟล์ CSS กระชับและสลับธีมได้ทันที
-  - *Tier 3 (Component):* ห้ามประกาศเป็น Global Tokens เด็ดขาด ให้ใช้เฉพาะ **Private Scoped Aliases** ที่ขึ้นต้นด้วย Underscore (`--_bg`, `--_border`, `--_text`) ภายใน Class ของ Component นั้นๆ เพื่อป้องกัน Style Recalculation ซ้ำซ้อนบนตารางหมื่นเซลล์
-- **Contrast-Safe CTA Foreground (`--accent-on-primary`):**
-  - **กฎเหล็กป้องกันบั๊กสีกลืนในโหมดมืด:** ห้ามเขียน `color: #ffffff` ตายตัวบนปุ่มที่ใช้พื้นหลัง `var(--accent-primary)` เด็ดขาด เพราะเมื่อสลับเป็นโหมดมืด (`velvet-obsidian` ที่ใช้สีเขียวสว่าง `#34d399`) ตัวหนังสือสีขาวจะมี Contrast เพียง `1.92:1` (อ่านไม่ออก/ตกเกณฑ์ WCAG)
-  - ต้องใช้ `color: var(--accent-on-primary)` เสมอ โดยในโหมดสว่าง (`editorial-paper` พื้นเขียวเข้ม `#0f6b32`) กำหนด `--accent-on-primary: #ffffff` (`6.66:1` AA/AAA) และในโหมดมืด (`velvet-obsidian` พื้นเขียวมิ้นต์ `#34d399`) กำหนด `--accent-on-primary: #042f1e` (`10.8:1` AAA)
-- **Non-Text SVG Contrast:**
-  - เส้นกราฟหลักและวงแหวนเกจวัด (SVG `stroke`) ห้ามฮาร์ดโค้ดสีสว่างที่จมบนพื้นขาว ต้องผูกกับ `stroke="var(--accent-primary)"` เพื่อให้ผ่านเกณฑ์ WCAG Non-Text Contrast (`> 3:1`) ทั้งในโหมดกระดาษครีมและโหมดมืด
+- **Contrast and visual cues** WCAG 2.2 AA SC 1.4.3 requires an unrounded ratio of at least 4.5:1 for regular text and 3:1 for large text. Large text is generally at least 18 pt regular or 14 pt bold, equivalent to 24 CSS px or roughly 18.67 CSS px respectively. Apply incidental and logotype exceptions and comparable sizes for other scripts. Measure actual foreground and background in applicable states and themes. If gradient, image or alpha composition cannot be resolved, record unverified coverage. Apply SC 1.4.11 independently for visual information needed to identify components, states or graphical objects. Check at least 3:1 against adjacent colors and document inactive controls, unchanged user-agent visuals or essential graphics where exempt. Convey information in a way that does not depend on color alone for SC 1.4.1 (`RC01.02`, `RC07.02`, `RC13.01`–`RC13.02`). [Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum) · [Large scale](https://www.w3.org/TR/WCAG22/#dfn-large-scale) · [Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast) · [Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color)
+- **Keyboard and targets** Exercise keyboard functionality, meaningful reading and focus order, visible focus, and whether author-created content entirely hides the focused item. Native focus can supply the evidence. WCAG 2.2 AA SC 2.5.8 uses 24 × 24 CSS px and recognizes spacing, equivalent control, inline, user-agent control and essential exceptions. For spacing, center a circle of 24 CSS px diameter on each undersized target. It must avoid intersecting any other target or the circle of any other undersized target. Check single-pointer alternatives for applicable dragging interactions. A 44 × 44 CSS px target is an internal enhancement where appropriate and the size threshold of AAA SC 2.5.5 (`RC13.03`, `RC19.01`, `RC23.01`, `RC25.01`, `RC26.02`). [Keyboard](https://www.w3.org/TR/WCAG22/#keyboard) · [Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence) · [Focus Order](https://www.w3.org/TR/WCAG22/#focus-order) · [Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible) · [Focus Not Obscured (Minimum)](https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum) · [Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements) · [Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum) · [Target Size (Enhanced)](https://www.w3.org/TR/WCAG22/#target-size-enhanced)
+- **Resize and reflow** Exercise an actual 200% text resize and check for loss of content or functionality, allowing the criterion's captions and images-of-text exceptions. Test vertically scrolling content at an equivalent width of 320 CSS px and horizontally scrolling content at an equivalent height of 256 CSS px. Scope two-dimensional exceptions to content that needs that layout for meaning or use. Check nested clipping, language-specific glyph coverage and RTL independently. [Resize Text](https://www.w3.org/TR/WCAG22/#resize-text) · [Reflow](https://www.w3.org/TR/WCAG22/#reflow)
+- **Motion** Verify applicable pause, stop or hide behavior for automatically moving or updating content and the criterion's time and essential-content conditions. Check flash against the applicable criterion. For interaction animation, honor reduced motion as an internal default and cite AAA SC 2.3.3 only when that claim is in scope. Verify interruption and completion in the affected interaction. [Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide) · [Three Flashes or Below Threshold](https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold) · [Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions)
+- **Spacing and status** Exercise applicable WCAG text spacing overrides at line height 1.5, paragraph spacing 2, letter spacing 0.12 and word spacing 0.16 times the font size. Confirm content and actions remain available, considering script-specific spacing properties. Verify relevant status messages can be programmatically announced without shifting focus (`RC09.03`, `RC11.02`, `RC14.03`). [Text Spacing](https://www.w3.org/TR/WCAG22/#text-spacing) · [Status Messages](https://www.w3.org/TR/WCAG22/#status-messages)
 
-### 9.4 🛡️ 4-Tier Quality Governance & Pre-Flight Gate
+## Contextual review rubric
 
-เปลี่ยนผ่านจากการเป็นเพียง CSS Style Enforcer สู่ **Design Decision Engine** ด้วยการแบ่งระดับการตรวจสอบออกเป็น 4 ชั้นชัดเจน:
+Judge typography by actual language coverage, readable scale, brand and rationale. Validate Thai glyphs, measured line boxes and clipping with the chosen font. Judge numeric comparison by aligned decimal or figure columns using measured geometry. Proportional tabular figures can meet that need. Let equivalent content share dimensions and hierarchy. Allow intentional contrast in material or palettes when requirements still hold. Ground motion, feedback and state design in actual triggers and user tasks. Capture the observed behavior and rendered evidence before making a quality claim.
 
-| ระดับการตรวจสอบ | เกณฑ์ประเมิน | ตัวอย่างข้อกำหนด | กลไกการตรวจรับ (Gate) |
-|---|---|---|---|
-| **Tier 1: Hard Invariants** | ไม่มีการประนีประนอม (Pass/Fail) | WCAG Dual-Theme Contrast, Keyboard Focus Visible, 44px Touch Targets, Reduced-Motion Compliance, 10-State Machine Matrix, Universal Pre-Ship Audit Suite (Trio + Break-It-First) | Automated Unit & Contrast Test |
-| **Tier 2: Soft Heuristics** | ปรับตามบริบทและขนาดหน้าจอ | Safe Concentric Radius, Boundary Clearance & Optical Inset (MD106), Motion Timing, Accent Budget ($\le 15\%$), Whitespace Budget ($\ge 25\%$) | Design Review & Optical Comparison |
-| **Tier 3: Progressive Enhancements** | เสริมความลื่นไหลเมื่อเบราว์เซอร์รองรับ | CSS Anchor Positioning, Scroll-Driven Animations, View Transitions L2, `@starting-style` | Feature Detection (`@supports` / JS Fallback) |
-| **Tier 4: Domain Rules** | สอดคล้องกับงานเฉพาะทางของผู้ใช้ | High-Density Telemetry, Map Canvas 100dvh, 0W Idle WebGL `frameloop="demand"` | Domain User Workflow Audit |
-
-#### 1. Complete 10-State Machine Matrix (Hard Invariant):
-ทุก Interactive Component และ Data Region ต้องผ่านการออกแบบและมี CSS/State Handling ครบทั้ง **10 มิติของ State Machine**:
-
-$$\text{default} \to \text{hover} \to \text{pressed} \to \text{focus-visible} \to \text{loading-skeleton} \to \text{empty (3 forms)} \to \text{error} \to \text{disabled} \to \text{partial-swr} \to \text{overflow}$$
-
-1. **Default (Rest):** สถานะปกติ ชัดเจน เป็นระเบียบ Hierarchy ทางสายตาถูกต้องตามสเปก
-2. **Hover:** การตอบสนองด้วยเคอร์เซอร์ (`160–200ms cubic-bezier(0.16, 1, 0.3, 1)` tone shift หรือ subtle catch-light)
-3. **Pressed (Active):** การยุบตัวทางสายตาด้วย Area-Proportional Scaling (`scale(0.97–0.994)`) โดยแยก Hit-Target Container 44px ให้คงที่
-4. **Focus-visible:** เส้นขอบโฟกัสทางกายภาพคมชัด (`outline: 2px solid Highlight / var(--border-focus); outline-offset: 2px;`) พร้อมทำงานในโหมด Windows High Contrast (`forced-colors: active`)
-5. **Loading-Skeleton (พร้อม Delay 200ms Guardrail):** Skeleton มีขนาดและ Aspect Ratio ตรงกับคอนเทนต์จริงเพื่อป้องกัน Layout Shift (CLS = 0) พร้อม **200ms Delay Gate** (หาก Network โหลดเสร็จภายใน 200ms จะไม่แสดง Skeleton แวบกวนสายตา)
-6. **Empty State (3 รูปแบบสมบูรณ์):**
-   - *Onboarding / First-run Empty:* ต้อนรับผู้ใช้ใหม่ แนะนำประโยชน์ และมีปุ่ม Primary Action ชัดเจน
-   - *No Search / Filter Results:* แจ้งว่าไม่พบผลลัพธ์ พร้อมแนะนำคำค้นทางเลือกและปุ่ม "ล้างตัวกรอง" (Clear Filters)
-   - *Cleared / Completed:* แสดงความยินดีเมื่องานเสร็จสิ้นทั้งหมด (เช่น Inbox Zero, All tasks completed)
-7. **Error State (Service Recovery Paradox & Actionable Failure):** ห้ามปล่อยให้เกิด Dead End หรือข้อความกล่องแดงแบนๆ เด็ดขาด ต้องประกอบด้วย 3 องค์ประกอบเสมอ: *(1) อธิบายสาเหตุภาษามนุษย์ ไม่ใช้รหัสคลุมเครือ + (2) ยืนยันความปลอดภัยของข้อมูลปัจจุบัน (เช่น "ข้อมูลที่กรอกไว้ยังอยู่ครบ") + (3) Actionable Exit ในคลิกเดียว (ปุ่ม Retry, ปุ่ม Undo, หรือปุ่ม Contact Support)* เพื่อเปลี่ยนจุดวิกฤตเป็นความประทับใจ
-   - *Action Undo & Reversibility (Anti-Design-Theater):* ทุก Destructive หรือ Mutation Action (ลบ, สลับโหมด, ย้ายตำแหน่ง, ส่งคำขอ) ต้องมี Micro-Feedback ตอบสนองทันที ($\le 100$ms) พร้อม Graceful Undo window (Toast/Action Capsule กู้คืนได้ภายใน 5–10 วินาที)
-8. **Disabled / Read-Only:** ปรับ Opacity ลดลงเหลือ `0.45–0.50`, ใส่ `cursor: not-allowed;`, ยกเลิก Interactive Events แต่ต้องคง Contrast ให้อ่านได้ว่าคืออะไร
-9. **Partial SWR (Stale-While-Revalidate):** ขณะ Background Revalidation ดึงข้อมูลใหม่ ให้แสดงข้อมูลเดิมต่อไปพร้อม Visual Indicator เล็กๆ (เช่น Subtle Pulsing Dot หรือ 10% Dimming) ห้ามล้างหน้าจอเป็นหน้าขาวหรือสลับไปหน้าโหลดเต็มจอ
-10. **Overflow / Truncation (`min-width: 0` Invariant):** กล่องข้อความยาวใน Flex/Grid ต้องล็อก `min-width: 0;` เสมอ เพื่อให้ `text-overflow: ellipsis; white-space: nowrap; overflow: hidden;` ตัดคำได้จริงโดยไม่ดัน Layout พัง พร้อม Tooltip แสดงข้อความเต็มเมื่อ Hover/Focus
-
-#### 2. Universal Pre-Ship Audit Suite (เกณฑ์ตรวจสอบ 4 ด่านสากลก่อนส่งมอบ):
-ก่อนส่งมอบโค้ด UI ใดๆ ให้ผ่านการทดสอบ Visual & Functional Sanity ทั้ง 4 ด่าน:
-1. **The Squint Test (ทดสอบการหรี่ตา):**
-   - *วิธีทำ:* หรี่ตามองหน้าจอจนภาพเบลอ เหลือเพียงกลุ่มก้อนความสว่าง (Luminance Mass) และรูปทรงเรขาคณิต
-   - *เกณฑ์ผ่าน:* สายตาต้องถูกดึงดูดไปยัง **Primary Focal Point / Hero Action** ภายใน 1 วินาที ลำดับขั้นสายตา 3 ระดับ (Primary $\to$ Secondary $\to$ Ambient) ต้องชัดเจน หากเห็นการ์ดทุกใบเทากลืนเท่ากันหมด (Flat Gray Soup) แปลว่า **ไม่ผ่าน**
-2. **The Grayscale Test (ทดสอบขาว-ดำ):**
-   - *วิธีทำ:* ใส่ `filter: grayscale(100%);` บนหน้ารวมชั่วคราว
-   - *เกณฑ์ผ่าน:* ลำดับความสำคัญและข้อมูลยังคงอ่านออกและแยกแยะได้ครบถ้วนโดยไม่พึ่งพาสี (No Color-Only Information Transfer) อัตราส่วนความสว่าง (Luminance Contrast) ต้องผ่านเกณฑ์ WCAG AA/AAA เสมอ
-3. **The Delete-the-Border Test (ทดสอบลบเส้นขอบ):**
-   - *วิธีทำ:* ปิดเส้นขอบทั้งหมดชั่วคราว (`* { border: none !important; outline: none !important; box-shadow: none !important; }`)
-   - *เกณฑ์ผ่าน:* โครงสร้าง Layout และการจัดกลุ่มข้อมูลยังคงแยกแยะได้ด้วย Spacing (Proximity Ratio $\ge 2:1$), Alignment, และการยกพื้นผิว Background Tone (+2–4% L) หากลบเส้นขอบแล้วหน้าจอเละ กลืนกันหมด แสดงว่าพึ่งพาเส้นตีกรอบมากเกินไป (Border Crutch)
-4. **The Break-It-First Test (ทดสอบจงใจทำพังระดับพรีเมียม):**
-   - *วิธีทำ:* จำลอง 3 สภาวะวิกฤตของผู้ใช้จริงก่อนส่งมอบ:
-     - *(a) Zero-Data / LocalStorage เปล่า:* มี Onboarding นำทางและปุ่ม Action ชัดเจน ไม่ปล่อยให้เกิดจอว่างเปล่าไร้ทิศทาง
-     - *(b) Offline / Mid-Flow Network Drop:* ปิดเน็ตกลางคัน ระบบต้องแสดงสถานะ Reconnecting/Offline นุ่มนวล ไม่เด้ง Uncaught Error
-     - *(c) Mid-Flow Interrupt & Undo:* มีกลไก Reversible สำหรับทุก Action การเปลี่ยนแปลงสำคัญ (สามารถกดยกเลิกหรือย้อนกลับได้)
-     - *(d) 200% Text Scaling (Accessibility Font Stress):* ขยายขนาดฟอนต์หลักเป็น `200%` บนหน้าจอ `390x844` ต้องไม่มีตัวหนังสือหรือสระบน/ล่างภาษาไทยถูกตัดขาด (clipping) และไม่เกิด Horizontal Overflow (`medesign audit <file> --stress`)
-     - *(e) Extreme Locale & RTL (`dir="rtl"`):* ทดสอบข้อความยาวพิเศษ (Pseudo-localization) และทิศทางขวาไปซ้าย (`dir="rtl"`) ข้อความต้องตัดคำด้วย `min-width: 0` + `ellipsis` และ Layout ไม่ซ้อนทับกัน
-
-#### 3. Dual-Theme Contrast & Polarity Discipline (Hard Invariant):
-- ข้อความหลัก (`--text-1`) $> 12:1$ (AAA)
-- ข้อความรอง (`--text-2`) $> 7:1$ (AAA)
-- ข้อความกำกับ/หน่วย (`--text-3`) $> 4.5:1$ (AA)
-- ปุ่มหลัก (`--accent-on-primary` บน `--accent-primary`) $> 4.5:1$ ทั้ง Light (`editorial-paper`) และ Dark (`velvet-obsidian`)
-- เส้นกราฟ/ไอคอน (Non-text) $> 3:1$ เทียบกับพื้นผิว
-
-#### 4. Information Architecture & Anti-Slop Heuristics (Soft Heuristic):
-- **Layout Follows Information Relationships:** บังคับให้ AI ระบุ Primary Task, Primary Data, Supporting Context, และ Secondary Actions ก่อนสร้าง Layout
-- **ห้าม Generic Card Uniformity:** ห้ามเปลี่ยนตารางข้อมูลหรือฟังก์ชันที่มีความสำคัญต่างกันให้กลายเป็นการ์ดเรียง 3 ใบที่มีขนาดและ Effect เท่ากันหมด
-- **Surface Effect Budget:** ทุก Drop-shadow, Blur, และ Glow ต้องมีหน้าที่ชัดเจน (แยกชั้นความลึก หรือบอกสถานะ) ไม่ใส่ฟุ้งกระจายจนขาดลำดับขั้น
-
-#### 5. Interactive Self-Audit Score:
-ในหน้า Prototype สามารถแสดงแถบ **`🛡️ 4-Tier Audit Score`** เพื่อแสดงผลตรวจ Contrast, Focus Visibility, และ State Contract สดบนหน้าเว็บได้ทันที
-
-### 9.5 🎨 Perceptual Color, Motion Profiles & Micro-Craft Standards
-
-- **Perceptual Intent Color Engine:**
-  - เลือกใช้ `in oklch shorter hue` เมื่อต้องการรักษาความสดฉ่ำของ Hue ข้ามช่วง
-  - เลือกใช้ `in oklab` เมื่อต้องการเกลี่ยความสว่างนุ่มนวลหรือไล่สีเข้าหา Neutral/White/Black เพื่อขจัดรอยตัดขอบ
-  - ตรวจสอบ Midpoint ที่ตำแหน่ง 25%, 50%, 75% เพื่อป้องกันแถบสีหม่น
-  - สร้างสถานะด้วย `color-mix(in oklch, var(--surface-base) 88%, white)` แทนการฮาร์ดโค้ด Hex
-- **Dark Mode Functional Tokens:**
-  - บริหารผ่าน `--surface-canvas` (OLED Pure Black `#000000` + Chroma $C \in [0.004, 0.012]$), `--surface-raised`, `--surface-inset`, `--border-subtle`, `--border-focus`
-- **4 Motion Profiles & Timing Math:**
-  - สัดส่วนเวลาปิดต่อเวลาเปิด: $T_{\text{exit}} = 0.65 \times T_{\text{entry}}$ (280ms เข้า / 180ms ออก)
-  - กำหนด Motion ตามลักษณะงาน: `precision` (0-100ms no overshoot สำหรับงานข้อมูล/แผนที่), `soft-settle` (240-280ms สำหรับ Popover), `spring-settle` (สำหรับ Morphing ข้ามรูปทรง), และ `instant` (0ms)
-- **Typography & Script Calibration:**
-  - UI Chrome: `line-height: 1.25` (EN) / `1.38` (TH) + สำรอง Headroom สำหรับสระบน/วรรณยุกต์ไทย 2-4px
-  - Reading Prose: `line-height: 1.60` (EN) / `1.70-1.75` (TH)
-  - ปรับจูน Fallback Font ด้วย `size-adjust` ภายใน `@font-face` เพื่อป้องกัน Layout Shift (CLS = 0)
-- **Spatial 3D & WebGL Resource Gating:**
-  - สถาปัตยกรรม **`frameloop="demand"`**: ตัด Render Loop ทันทีเมื่อความเร็ว $\lvert v \rvert < 0.0001$ (GPU 0W idle)
-  - VRAM Footprint $\le 32\text{MB}$ ผ่าน Meshopt Compression และ KTX2 Basis Universal Textures
-
----
-
-### 9.6 👁️ Task-Driven Attention Models & Information Saliency
-
-ห้ามบังคับใช้ F-Pattern กับทุก Archetype ให้เลือก **Attention Model** ให้ตรงกับภารกิจหลัก:
-
-| Attention Model | เหมาะสำหรับ | เกณฑ์การจัดวางและการวัดผล |
+| Review case | Evidence to assess | Policy decision |
 |---|---|---|
-| **F-Pattern** | บทความ, Documentation, คู่มือการใช้งาน | ลำดับการอ่านหัวข้อ และตำแหน่งเริ่มต้นอ่านแนวนอนสู่แนวตั้ง |
-| **Z-Pattern** | Marketing Landing Page ความหนาแน่นต่ำ | เส้นทางสายตาจาก Brand สู่ Value Proposition และ Primary CTA |
-| **Task-First** | Dashboard, ซอฟต์แวร์วิศวกรรม, CAD | ผู้ใช้พบปุ่ม Action หลักหรือสถานะปัจจุบันของระบบได้เร็วที่สุด |
-| **Spatial Attention** | GIS, แผนที่, CAD Workbench, 3D Canvas | Canvas คือจุดโฟกัสหลัก โดยมีแผงเครื่องมือและข้อมูลแวดล้อมเกาะขอบ |
-| **Alert-First** | Mission Control HMI, Telemetry Console | ค่าผิดปกติ (Critical Alarm) ต้องถูกแยกออกจากสถานะปกติอย่างเด็ดขาด |
-| **Reading Hierarchy** | ตารางสแกนข้อมูล, รายงานการคำนวณ | สแกนค่าตามแถว คอลัมน์สรุปผล และค่าพิกัดความคลาดเคลื่อนได้อย่างแม่นยำ |
+| Equal cards for equally weighted options | Comparison task, label hierarchy and keyboard order | Eligible as a deliberate design |
+| Luxury serif or Inter brand typography | Brand authority, legibility and actual script coverage | Eligible when the evidence supports the task |
+| Dense GIS table | Aligned comparable values, usable controls and scoped overflow exception | Eligible where density aids the workflow |
+| Frequent interaction with no animation | Prompt state feedback and a reliable keyboard path | Eligible as a deliberate design |
+| Brand asks for lower contrast on required text | Applicable criterion and measured ratio | Required violation fails regardless of preference |
+| Stale policy or uncertain applicability | Version and missing evidence recorded | Incomplete pending authoritative evidence |
 
-#### Gestalt Proximity & Saliency Formulation:
-- **Gestalt Proximity:** องค์ประกอบที่เกี่ยวข้องกันทางตรรกะ ต้องอยู่ใกล้กันทางสายตา:
-  $$d_{ij} = \frac{\sqrt{(x_i - x_j)^2 + (y_i - y_j)^2}}{\sqrt{W^2 + H^2}}, \quad P_{ij} = \exp\left(-\frac{d_{ij}^2}{2\sigma^2}\right)$$
-- **Information Saliency Score ($S_i$):**
-  $$S_i = 0.30 R_i + 0.18 C_i + 0.16 T_i + 0.12 A_i + 0.10 P_i + 0.08 I_i + 0.06 E_i$$
-  โดย $R$ (Task Relevance), $C$ (Contrast), $T$ (Typography Saliency), $A$ (Area), $P$ (Position), $I$ (Isolation), $E$ (Enclosure)
+## CP05.2 lineage and evidence ownership
 
----
+| Policy | Original groups | Current authority and evidence | Static detector linkage |
+|---|---|---|---|
+| RC01 | RUL-01, RUL-20, RUL-21, RUL-22, RUL-35 | Contextual color, type, material and brand review | None |
+| RC02 | RUL-02, RUL-06 | Geometry and token review using task/platform context | MD103 advisory |
+| RC03 | RUL-03, RUL-31 | Actual font metrics, glyphs and rendered legibility | None |
+| RC04 | RUL-04 | Alignment by rendered comparison, using proportional or monospaced figures as appropriate | None |
+| RC05 | RUL-05, RUL-17, RUL-18, RUL-19, RUL-34 | Layout, density, scale and copy dials are optional starting points | None |
+| RC06 | RUL-07 | Evaluate theme and scrollbar behavior on supported platforms | None |
+| RC07 | RUL-08 | Measure actual semantic foreground/background pairs under the applicable standard | None |
+| RC08 | RUL-09 | Trace measured style invalidation before performance conclusions | None |
+| RC09 | RUL-10, RUL-12, RUL-38 | Reachable states, actual actions and honest confirmation of persistence or recovery | MD004 static signal |
+| RC10 | RUL-11 | Evaluate loading for the observed latency and geometry | None |
+| RC11 | RUL-13 | Verify content access with real overflow or disclosure | MD104 related static signal |
+| RC12 | RUL-14 | Qualitative review techniques and optional comparative analysis | None |
+| RC13 | RUL-15 | Apply the criterion-specific contrast and target rules above | MD001/003/005 related static signals |
+| RC14 | RUL-16 | Verify resize and reflow in the declared rendered states | MD104 related static signal |
+| RC15 | RUL-23, RUL-24, RUL-25, RUL-26 | Check provenance and source fidelity. Use labeled synthetic data and contextual editorial guidance | MD201 advisory and rule-local |
+| RC16 | RUL-27 | Judge hierarchy based on the user's task, including equivalent priorities and meaningful tables | MD101/105 advisory |
+| RC17 | RUL-28 | Apply motion policy and test the affected interaction | MD002 static signal |
+| RC18 | RUL-29 | Require a device-bound trace for measured performance | None |
+| RC19 | RUL-30 | Verify physical hit region and interaction behavior | MD003/106 static signals |
+| RC20 | RUL-32, RUL-33 | Evaluate feature support, fallbacks and safe-area behavior in the target environment | MD104/106 related signals |
+| RC21 | RUL-36 | Resolve project identity and compatible APIs through canonical routing | None |
+| RC22 | RUL-37 | Choose polish scope from project constraints and observed priorities | None |
+| RC23 | — | Verify focus with actual keyboard and forced-color evidence where applicable | MD001/005 static patterns |
+| RC24 | — | Verify behavior of the relevant motion, not only a media query in source | MD002 static pattern |
+| RC25 | — | Verify action and target outcomes via paired assertion | MD003/004 static patterns |
+| RC26 | — | Review syntax heuristics in context and probe actual behavior | MD102/104/105 advisories |
+| RC27 | — | Separate static, rendered and human evidence. Q is a static diagnostic | Existing result floor and browser evidence |
+| RC28 | — | Verify token format and standards claims using their named versions and applicable checks | Exporter outside this work package |
 
-### 9.7 🍱 Bento Allocation & CLS Near-Zero Invariants
+## Atomic policy locators
 
-1. **Task-Weighted Area Allocation:**
-   คำนวณขนาดของ Module ตามน้ำหนักภารกิจ ไม่ใช่ความชอบส่วนตัวของนักออกแบบ:
-   $$w_i = 0.35 T_i + 0.25 F_i + 0.20 D_i + 0.20 K_i$$
-   ($T$: ความสำคัญต่อภารกิจ, $F$: ความถี่ในการคลิก/ควบคุม, $D$: ความหนาแน่นของข้อมูล, $K$: ความวิกฤตเมื่อเกิดข้อผิดพลาด)
-2. **Aspect Ratio Starting Constraints:**
-   - **GIS Map Canvas:** ประมาณ 16:10 ถึง 4:3 (หรือ 100dvh full-bleed)
-   - **Telemetry Timeline:** 2.2:1 ถึง 3:1 (แนวนอนกว้างเพื่อให้เห็นแนวโน้มกาลเวลา)
-   - **Data Table:** Flexible height พร้อม Internal Scrolling (`overflow-y: auto`)
-   - **Inspector / Controls:** Flexible height พร้อมล็อก `min-width: 20rem` (320px) ป้องกันข้อมูลถูกบีบ
-3. **Grid Dense Warning:**
-   - บังคับใช้ `grid-auto-flow: row` ควบคู่กับ **Named Grid Areas** (`grid-template-areas`) เป็นค่าเริ่มต้นเสมอ
-   - ห้ามใช้ `grid-auto-flow: dense` กับ Dashboard ข้อมูล เพราะจะทำให้ลำดับ DOM และ Tab Order ของคีย์บอร์ดสลับตำแหน่ง
-4. **CLS Near-Zero Invariants:**
-   - **Reserved Geometry:** จองพื้นที่ว่างและ Aspect Ratio ให้กับ Map Canvas, กราฟ และภาพก่อนโหลดข้อมูลเสมอ
-   - **Stable Data Regions:** การอัปเดตข้อมูลต้องเกิดขึ้นภายใน Scroll Container ที่กำหนดขอบเขตไว้ ไม่ดันโครงสร้างหลักขยับ
-   - **Overlay for Transient Feedback:** แจ้งเตือน Toast และ Popover ต้องอยู่บน Top Layer ไม่แทรกเข้าไปใน DOM Flow
+Use these locators with the owner-held CP05.2 Rule Governance Matrix, §2, BL-002. The letter and force preserve the planning source distinctions. An internal conditional target becomes binding only within explicitly adopted scope.
 
----
-
-### 9.8 📊 Automated Heuristic Scoring Pipeline & Release Gate
-
-ประเมินคุณภาพของโค้ด UI ผ่านสมการคะแนนรวม:
-$$Q = 0.30 H + 0.25 I + 0.20 G + 0.15 R + 0.10 V$$
-- $H$ (Hierarchy & Task Saliency)
-- $I$ (Information Architecture & State Completeness)
-- $G$ (Geometry, Concentric Radii & Touch Targets)
-- $R$ (Responsive Stability & CLS = 0)
-- $V$ (Visual Craft, OKLCH Gamut & Anti-Slop)
-
-#### Zero-Compromise Gating Policy:
-- **90–100:** PASS — พร้อมส่งมอบระดับ Production
-- **75–89:** REVIEW REQUIRED — ใช้งานเป็น Candidate ได้แต่ต้องตรวจสอบคำเตือน
-- **< 75:** REJECT — สถาปัตยกรรมข้อมูลไม่ผ่านเกณฑ์ ต้องปรับแก้ก่อนเรนเดอร์
-- **Hard Invariant Violation:** REJECT ทันที (หากตกเกณฑ์ Contrast AA/AAA, ขาด Focus Ring, หรือไม่มี Reduced-Motion Gate แม้คะแนนรวมจะได้ 95 ก็ถือว่าตกเกณฑ์)
-
+| Policy | Clause type and force |
+|---|---|
+| RC01 | RC01.01 V MAY/advisory, RC01.02 S MUST/required |
+| RC02 | RC02.01 P SHOULD/advisory, RC02.02 H SHOULD/advisory |
+| RC03 | RC03.01 P SHOULD/advisory, RC03.02 H SHOULD/advisory |
+| RC04 | RC04.01 H SHOULD/advisory |
+| RC05 | RC05.01 V MAY/advisory, RC05.02 P SHOULD/advisory |
+| RC06 | RC06.01 V MAY/advisory, RC06.02 P SHOULD/advisory |
+| RC07 | RC07.01 P SHOULD/advisory, RC07.02 S MUST/required |
+| RC08 | RC08.01 H SHOULD/advisory |
+| RC09 | RC09.01 P SHOULD/advisory, RC09.02 I MUST/blocking, RC09.03 S MUST/required, RC09.04 H SHOULD/advisory |
+| RC10 | RC10.01 H SHOULD/advisory, RC10.02 T SHOULD/conditional |
+| RC11 | RC11.01 P SHOULD/advisory, RC11.02 S MUST/required |
+| RC12 | RC12.01 H SHOULD/advisory |
+| RC13 | RC13.01 S MUST/required, RC13.02 S MUST/required, RC13.03 S MUST/required, RC13.04 T SHOULD/conditional, RC13.05 T SHOULD/conditional |
+| RC14 | RC14.01 S MUST/required, RC14.02 S MUST/required, RC14.03 S MUST/required, RC14.04 P SHOULD/advisory |
+| RC15 | RC15.01 I MUST/blocking, RC15.02 V MAY/advisory |
+| RC16 | RC16.01 P SHOULD/advisory |
+| RC17 | RC17.01 P SHOULD/advisory, RC17.02 T SHOULD/conditional, RC17.03 S MUST/required, RC17.04 S MUST/required |
+| RC18 | RC18.01 H SHOULD/advisory |
+| RC19 | RC19.01 S MUST/required, RC19.02 H SHOULD/advisory |
+| RC20 | RC20.01 P SHOULD/advisory, RC20.02 H SHOULD/advisory |
+| RC21 | RC21.01 P SHOULD/advisory, RC21.02 I MUST/blocking |
+| RC22 | RC22.01 P SHOULD/advisory, RC22.02 V MAY/advisory |
+| RC23 | RC23.01 S MUST/required, RC23.02 H SHOULD/advisory |
+| RC24 | RC24.01 H SHOULD/advisory |
+| RC25 | RC25.01 S MUST/required, RC25.02 I MUST/blocking, RC25.03 H SHOULD/advisory |
+| RC26 | RC26.01 H SHOULD/advisory, RC26.02 S MUST/required |
+| RC27 | RC27.01 I MUST/blocking, RC27.02 I MUST/blocking |
+| RC28 | RC28.01 T MUST/conditional |

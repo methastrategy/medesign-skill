@@ -2,23 +2,23 @@
 
 This document classifies all **68 files** inside `references/` (65 knowledge & specification files + 2 structured JSON catalogs + this routing guide), mapping product contexts, intents, and engineering tasks to exact reference modules.
 
-Quick CLI lookup: `npx medesign refs [query] [--tier 1|2|3]` or `npx medesign search "<domain>" --json`
+Use the installed skill root and its local CLI path from SKILL.md for optional lookups. Without it, select relevant entries from this index.
 
 ---
 
 ## 1. Reference Classification (Four-Tier Architecture)
 
-### Tier 1: Core Engineering Knowledge (Load on Every UI Workflow)
-Non-negotiable foundations for brief alignment, layout geometry, Thai-Latin typography, accessibility, anti-AI polish, and delivery verification:
+### Tier 1: Core engineering reference candidates
+Load the entries indicated by the actual task, route and risk.
 
 | Reference | Domain & Purpose | Trigger Condition |
 |---|---|---|
 | `references/brief-intake.md` | Mode detection (`new` / `revamp` / `like`), ambiguity resolution (v2.3) | Substantial or ambiguous work (Deep Path) |
-| `references/design-core.md` | Non-blanding rules, 8-pt closed spacing scale, surface themes & spatial layouts | Spatial layout, spacing, containers |
-| `references/modern-craft-invariants.md` | 11 Apple/HIG invariants, OKLCH `color-mix()`, 44px touch targets, Anchor/Popover | Accessibility, optical geometry, CSS primitives |
-| `references/typography-thai-latin.md` | Latin-first stacks, Thai `letter-spacing: 0`, `line-height >= 1.7`, `@font-face` calibration | Typography, bilingual UI, diacritic headroom |
-| `references/ai-tells.md` | Catalog of 44 forbidden LLM design & copywriting tells (incl. em-dash ban) | Anti-generic polish, every UI build/critique |
-| `references/quality-gate.md` | 4-Tier governance, 10-State Machine, Squint/Grayscale/Delete-Border/Break-It-First tests | Delivery review, code completion |
+| `references/design-core.md` | Contextual geometry, surface themes and layouts | Spatial layout, spacing, containers |
+| `references/modern-craft-invariants.md` | Optional geometry and feature examples | Accessibility, optical geometry, CSS primitives |
+| `references/typography-thai-latin.md` | Writing-system coverage and measured font calibration | Typography, bilingual UI, diacritic headroom |
+| `references/ai-tells.md` | Contextual design and editorial critique | Anti-generic polish, every UI build/critique |
+| `references/quality-gate.md` | Applicable standards, policy lineage, evidence and contextual review | Delivery review, code completion |
 
 ---
 

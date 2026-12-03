@@ -3,9 +3,14 @@
 /**
  * ME-DESIGN Test Suite Runner
  * Runs the deterministic static linter across all valid and invalid fixtures,
- * asserting that valid fixtures pass (exit code 0), invalid fixtures report expected rule IDs,
- * and browser matrix verification passes/fails according to exact expectations.
+ * asserting that valid fixtures pass and invalid fixtures report expected rule IDs.
  */
+
+if (process.argv.slice(2).includes('--browser')) {
+  const { runBrowserContainment } = require('./browser-audit.js');
+  process.exitCode = runBrowserContainment('test', process.argv.slice(2));
+  return;
+}
 
 const fs = require('fs');
 const path = require('path');
@@ -20,29 +25,26 @@ const ANSI_YELLOW = '\x1b[33m';
 const ANSI_GRAY = '\x1b[90m';
 
 const linterPath = path.join(__dirname, 'linter.js');
-const browserAuditPath = path.join(__dirname, 'browser-audit.js');
 const validDir = path.join(__dirname, 'fixtures', 'valid');
 const invalidDir = path.join(__dirname, 'fixtures', 'invalid');
-
-const runBrowser = process.argv.includes('--browser');
 
 // Explicit Fixture Assertions & Expected Rule IDs
 const fixtureExpectations = {
   // Valid Fixtures (Static: PASS, Browser: PASS)
-  'apple-hardware-showcase.html': { staticPass: true, browserPass: true },
-  'metha-cadastre-dashboard.html': { staticPass: true, browserPass: true },
-  'tesla-telemetry-panel.html': { staticPass: true, browserPass: true },
-  'tailwind-ring-transparent-outline.html': { staticPass: true, browserPass: true },
-  'visual-testbed.html': { staticPass: true, browserPass: true },
+  'apple-hardware-showcase.html': { staticPass: true },
+  'metha-cadastre-dashboard.html': { staticPass: true },
+  'tesla-telemetry-panel.html': { staticPass: true },
+  'tailwind-ring-transparent-outline.html': { staticPass: true },
+  'visual-testbed.html': { staticPass: true },
 
   // Hard Invariant Failures (Static: FAIL with Rule IDs, Browser: FAIL)
-  'accessibility-contrast-fail.html': { staticPass: false, browserPass: false, expectedRules: ['MD001', 'MD002', 'MD003', 'MD005'] },
-  'dense-bento-ordering-fail.html': { staticPass: false, browserPass: false, expectedRules: ['MD004', 'MD101', 'MD102'] },
-  'md005-box-shadow-focus-fail.html': { staticPass: false, browserPass: false, expectedRules: ['MD005'] },
+  'accessibility-contrast-fail.html': { staticPass: false, expectedRules: ['MD001', 'MD002', 'MD003', 'MD005'] },
+  'dense-bento-ordering-fail.html': { staticPass: false, expectedRules: ['MD004', 'MD101', 'MD102'] },
+  'md005-box-shadow-focus-fail.html': { staticPass: false, expectedRules: ['MD005'] },
 
   // Soft Heuristic Warning Fixtures (Static: Reports Warning Rule ID)
-  'md104-raw-100vh-fail.html': { staticPass: true, browserPass: true, expectedRules: ['MD104'] },
-  'md105-order-reverse-fail.html': { staticPass: true, browserPass: true, expectedRules: ['MD105'] }
+  'md104-raw-100vh-fail.html': { staticPass: true, expectedRules: ['MD104'] },
+  'md105-order-reverse-fail.html': { staticPass: true, expectedRules: ['MD105'] }
 };
 
 const testCases = [];
@@ -52,7 +54,7 @@ if (fs.existsSync(validDir)) {
     testCases.push({
       name: file,
       path: path.join(validDir, file),
-      exp: fixtureExpectations[file] || { staticPass: true, browserPass: true }
+      exp: fixtureExpectations[file] || { staticPass: true }
     });
   });
 }
@@ -62,7 +64,7 @@ if (fs.existsSync(invalidDir)) {
     testCases.push({
       name: file,
       path: path.join(invalidDir, file),
-      exp: fixtureExpectations[file] || { staticPass: false, browserPass: false }
+      exp: fixtureExpectations[file] || { staticPass: false }
     });
   });
 }
@@ -72,15 +74,62 @@ if (fs.existsSync(visualTestbed)) {
   testCases.push({
     name: 'visual-testbed.html',
     path: visualTestbed,
-    exp: fixtureExpectations['visual-testbed.html'] || { staticPass: true, browserPass: true }
+    exp: fixtureExpectations['visual-testbed.html'] || { staticPass: true }
   });
 }
 
 console.log(`\n${ANSI_BOLD}ME-DESIGN Deterministic Test Suite Runner${ANSI_RESET}`);
 console.log(`${ANSI_GRAY}Running ${testCases.length} fixtures across static pattern rules & rule assertions...${ANSI_RESET}\n`);
 
+const requiredStaticRules = ['MD001', 'MD002', 'MD003', 'MD004', 'MD005'];
+
+function validStaticReport(report) {
+  if (report.executionStatus !== 'COMPLETED' ||
+      report.verdict !== (report.passed ? 'PASS' : 'FAIL') ||
+      !Number.isFinite(report.qScore) || !Number.isFinite(report.legacyQThreshold) ||
+      !Array.isArray(report.hardFailures) || !Array.isArray(report.diagnostics) ||
+      !report.diagnostics.every(item => typeof item?.ruleId === 'string') ||
+      !Array.isArray(report.hardChecks) || report.hardChecks.length !== requiredStaticRules.length) return false;
+
+  const checks = new Map(report.hardChecks.map(check => [check?.ruleId, check]));
+  const requiredFailures = new Set(report.hardFailures.map(finding => finding?.ruleId));
+  if (requiredFailures.size !== report.hardFailures.length ||
+      [...requiredFailures].some(ruleId => !requiredStaticRules.includes(ruleId))) return false;
+
+  for (const ruleId of requiredStaticRules) {
+    const check = checks.get(ruleId);
+    if (!check) return false;
+    const failed = check.status === 'FAIL';
+    const applicable = check.applicability === 'APPLICABLE';
+    const validStatus = applicable ? failed || check.status === 'PASS' :
+      check.applicability === 'NOT_APPLICABLE' && check.status === 'NOT_APPLICABLE';
+    const diagnostic = report.diagnostics.some(item =>
+      item.ruleId === ruleId && item.hardInvariant === true && item.severity === 'error');
+    if (!validStatus || failed !== requiredFailures.has(ruleId) || failed !== diagnostic) return false;
+  }
+
+  return report.passed === (requiredFailures.size === 0 && report.qScore >= report.legacyQThreshold);
+}
+
+function completedResult(child, validReport) {
+  if (child.error || child.signal || ![0, 1].includes(child.status)) return null;
+  try {
+    const report = JSON.parse(child.stdout);
+    return report && typeof report.passed === 'boolean' &&
+      report.passed === (child.status === 0) && validReport(report) ? report : null;
+  } catch {
+    return null;
+  }
+}
+
 let passedCount = 0;
 let failedCount = 0;
+const missingFixtures = Object.keys(fixtureExpectations)
+  .filter(name => !testCases.some(testCase => testCase.name === name));
+if (missingFixtures.length || !testCases.length) {
+  console.error('INCOMPLETE: missing required fixtures: ' + (missingFixtures.join(', ') || 'no fixtures discovered'));
+  process.exit(1);
+}
 
 testCases.forEach(tc => {
   const res = spawnSync(process.execPath, [linterPath, tc.path, '--json'], {
@@ -90,20 +139,16 @@ testCases.forEach(tc => {
     windowsHide: true
   });
 
-  const exitCode = res.status !== null ? res.status : 1;
-  const stdout = res.stdout || '';
-
-  const actuallyPassed = exitCode === 0;
+  const report = completedResult(res, validStaticReport);
+  if (!report) {
+    console.error('INCOMPLETE: ' + tc.name + ' has no usable static linter result.');
+    failedCount++;
+    return;
+  }
+  const actuallyPassed = report.passed;
   const isPassMatch = actuallyPassed === tc.exp.staticPass;
 
-  let report = null;
-  try {
-    report = JSON.parse(stdout);
-  } catch (e) {
-    report = { qScore: 0, hardFailures: [], diagnostics: [] };
-  }
-
-  const reportedRuleIds = (report.diagnostics || []).map(d => d.ruleId);
+  const reportedRuleIds = report.diagnostics.map(d => d.ruleId);
   let rulesMatch = true;
   const missingRules = [];
   if (tc.exp.expectedRules) {
@@ -135,25 +180,6 @@ testCases.forEach(tc => {
     }
   }
 });
-
-// Run browser matrix verification if --browser flag is provided
-if (runBrowser) {
-  console.log(`\n${ANSI_BOLD}Headless Browser Matrix Audits (Mobile / Tablet / Desktop × Dark / Light / High Contrast)${ANSI_RESET}`);
-  testCases.forEach(tc => {
-    const bRes = spawnSync(process.execPath, [browserAuditPath, tc.path, '--json'], {
-      encoding: 'utf8',
-      timeout: 30000,
-      maxBuffer: 10 * 1024 * 1024,
-      windowsHide: true
-    });
-    const browserExit = bRes.status !== null ? bRes.status : 1;
-    const bPassed = browserExit === 0;
-    const bMatch = bPassed === tc.exp.browserPass;
-    const bLabel = bMatch ? `${ANSI_GREEN}PASS${ANSI_RESET}` : `${ANSI_RED}FAIL${ANSI_RESET}`;
-    console.log(`  [${bLabel}] BROWSER: ${tc.name.padEnd(32)} | Expected: ${tc.exp.browserPass ? 'PASS' : 'FAIL'} -> Actual: ${bPassed ? 'PASS' : 'FAIL'}`);
-    if (!bMatch) failedCount++;
-  });
-}
 
 console.log(`\n${ANSI_GRAY}────────────────────────────────────────${ANSI_RESET}`);
 console.log(`Summary: ${ANSI_GREEN}${passedCount} passed${ANSI_RESET}, ${failedCount > 0 ? ANSI_RED : ANSI_GRAY}${failedCount} failed${ANSI_RESET}.\n`);

@@ -12,7 +12,7 @@ const pkg = require('../package.json');
 
 const args = process.argv.slice(2);
 
-if (args.includes('--help') || args.includes('-h')) {
+if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
   console.log(`
 \x1b[1mME-DESIGN Linter (v${pkg.version})\x1b[0m
 \x1b[90mStatic pattern and heuristic auditing for HTML/CSS/JSX\x1b[0m
@@ -24,109 +24,306 @@ if (args.includes('--help') || args.includes('-h')) {
 \x1b[1mOptions:\x1b[0m
   --format <text|json|sarif>   Output format (default: text)
   --preset <apple|tesla|metha> Target design preset
-  --config <path>              Custom medesign.config.js path
+  --config <path>              Unsupported in trust-floor mode
+
+Advisory MD201 supports standalone HTML comments outside raw elements, or CSS
+comments within one style block or a CSS file. Use medesign-disable-next-line,
+or paired medesign-disable / medesign-enable comments in the same context.
+Literal/raw elements and uncertain foreign markup cannot authorize directives.
+Suppression never changes the raw findings or verdict.
 `);
   process.exit(0);
 }
 let targetFile = null;
 let presetName = 'default';
-let format = 'text'; // 'text' | 'json' | 'sarif'
-let configPath = null;
+let format = 'text';
+const explicitConfigRequested = args.includes('--config');
+let usageError = null;
 
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--json') {
-    format = 'json';
-  } else if (args[i] === '--sarif') {
-    format = 'sarif';
-  } else if (args[i] === '--format' && args[i + 1]) {
-    format = args[++i].toLowerCase();
-  } else if (args[i] === '--preset' && args[i + 1]) {
-    presetName = args[++i];
-  } else if (args[i] === '--config' && args[i + 1]) {
-    configPath = args[++i];
-  } else if (!targetFile && !args[i].startsWith('--')) {
-    targetFile = args[i];
+  const arg = args[i];
+  if (arg === '--json' || arg === '--sarif') {
+    format = arg.slice(2);
+  } else if (['--format', '--preset', '--config'].includes(arg)) {
+    const value = args[i + 1];
+    if (!value?.trim() || value.startsWith('-')) {
+      usageError ??= 'Missing value for ' + arg + '.';
+      continue;
+    }
+    i++;
+    if (arg === '--format') {
+      const requested = value.toLowerCase();
+      if (['text', 'json', 'sarif'].includes(requested)) format = requested;
+      else usageError ??= 'Unknown output format.';
+    } else if (arg === '--preset') {
+      presetName = value;
+    }
+  } else if (!arg.startsWith('-') && arg.trim() && targetFile === null) {
+    targetFile = arg;
+  } else {
+    usageError ??= 'Unknown option or unexpected positional argument.';
   }
 }
 
 targetFile = targetFile || path.join(__dirname, 'visual-testbed.html');
 
-if (!fs.existsSync(targetFile)) {
-  console.error(`Error: File not found: ${targetFile}`);
+function incomplete(reason) {
+  const report = {
+    file: targetFile, preset: presetName, analysisType: 'static-pattern-heuristic',
+    scoreType: 'static-heuristic', qScore: null, passed: false, scores: null,
+    hardFailures: [], diagnostics: [], executionStatus: 'ERROR', verdict: 'INCOMPLETE', reason
+  };
+  if (format === 'json') {
+    console.log(JSON.stringify(report, null, 2));
+  } else if (format === 'sarif') {
+    emitSarif(report);
+  }
+  console.error('Lint INCOMPLETE: ' + reason);
   process.exit(2);
 }
 
-// Load medesign.config.js if available
-let config = {
+if (explicitConfigRequested) incomplete('Explicit config is unsupported in trust-floor mode.');
+if (usageError) incomplete(usageError);
+
+let content;
+try {
+  content = fs.readFileSync(targetFile, 'utf8');
+} catch (error) {
+  incomplete('Unable to read the target (' + (error.code || 'read error') + ').');
+}
+const config = {
   weights: { H: 0.30, I: 0.25, G: 0.20, R: 0.15, V: 0.10 },
   minQScore: 75.0,
   rules: {}
 };
 
-const candidateConfigs = [
-  configPath,
-  path.join(process.cwd(), 'medesign.config.js'),
-  path.join(__dirname, '..', 'medesign.config.js')
-].filter(Boolean);
-
-for (const cfg of candidateConfigs) {
-  if (fs.existsSync(cfg)) {
-    try {
-      const loaded = require(path.resolve(cfg));
-      config = {
-        ...config,
-        ...loaded,
-        weights: { ...config.weights, ...(loaded.weights || {}) },
-        rules: { ...config.rules, ...(loaded.rules || {}) }
-      };
-      break;
-    } catch (e) {
-      // ignore config load errors
-    }
-  }
-}
-
-const content = fs.readFileSync(targetFile, 'utf8');
-
 // Hard invariants are policy gates: user config and inline suppression cannot disable them.
+// Static rule identities and severity remain part of the result-floor contract.
+// See references/quality-gate.md for rendered applicability and evidence.
 const HARD_INVARIANT_RULES = new Set(['MD001', 'MD002', 'MD003', 'MD004', 'MD005']);
 
-// Support inline suppression for advisory rules only.
-let preprocessedCode = content
-  .replace(/\/\*\s*medesign-disable-next-line\s+([A-Za-z0-9_]+)\s*\*\/[\r\n]+[^\r\n]+/g, (match, ruleId) =>
-    HARD_INVARIANT_RULES.has(ruleId.toUpperCase()) ? match : '/* medesign-suppressed */')
-  .replace(/\/\*\s*medesign-disable\s+([A-Za-z0-9_]+)\s*\*\/([\s\S]*?)\/\*\s*medesign-enable\s+\1\s*\*\//g, (match, ruleId, body) =>
-    HARD_INVARIANT_RULES.has(ruleId.toUpperCase())
-      ? body
-      : '/* medesign-suppressed */');
+// Mask lexical comments for detectors without deleting any source positions.
+function spaces(text) {
+  return text.replace(/[^\r\n]/g, ' ');
+}
 
-// Strip remaining comments so commentary does not trigger false positives or bypasses
-const cleanCode = preprocessedCode
-  .replace(/\/\*[\s\S]*?\*\//g, '')
-  .replace(/<!--[\s\S]*?-->/g, '');
+const lineStarts = [0];
+for (const match of content.matchAll(/\r\n|[\r\n]/g)) lineStarts.push(match.index + match[0].length);
+
+function lineAt(offset) {
+  let low = 0;
+  let high = lineStarts.length;
+  while (low + 1 < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (lineStarts[middle] <= offset) low = middle;
+    else high = middle;
+  }
+  return low;
+}
+
+function positionAt(offset) {
+  if (offset < 0) return { line: null, column: null };
+  const line = lineAt(offset);
+  return { line: line + 1, column: offset - lineStarts[line] + 1 };
+}
+
+const comments = [];
+const markup = /\.(?:html?|xhtml)$/i.test(targetFile);
+const css = /\.css$/i.test(targetFile);
+const commentOrLiteral = /"([^"\\\r\n]|\\[\s\S])*"|'([^'\\\r\n]|\\[\s\S])*'|\x60([^\x60\\]|\\[\s\S])*\x60|<\/?[A-Za-z][\w:-]*(?:"[^"]*"|'[^']*'|[^'">])*>|<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g;
+const structure = content.replace(commentOrLiteral, (token, _a, _b, _c, offset) => {
+  const html = token.startsWith('<!--');
+  if (!html && !token.startsWith('/*')) return token;
+  comments.push({ token, offset, html });
+  return spaces(token);
+});
+// Pair only well-nested foreign markup. Ambiguous constructs stay opaque.
+function selfClosingForeignTag(tag) {
+  return /(?:^<[\w:-]+|[\s'"])\/>$/.test(tag);
+}
+
+function foreignClose(source, opening, start) {
+  if (selfClosingForeignTag(opening[0])) return { index: start, 0: '' };
+  const stack = [opening[1].toLowerCase()];
+  const tags = /<!\[CDATA\[[\s\S]*?\]\]>|<(\/?)([A-Za-z][\w:-]*)(?=[\t\r\n\f />])(?:"[^"]*"|'[^']*'|[^'"<>])*>|</g;
+  tags.lastIndex = start;
+  for (let tag; (tag = tags.exec(source));) {
+    if (tag[0].startsWith('<![CDATA[')) continue;
+    if (!tag[2]) return null;
+    const name = tag[2].toLowerCase();
+    if (['foreignobject', 'annotation-xml', 'script', 'style'].includes(name)) return null;
+    if (!tag[1] && ['title', 'desc'].includes(name) && !selfClosingForeignTag(tag[0])) {
+      const plainTextEnd = new RegExp('[^<]*</' + name + '\\s*>', 'iy');
+      plainTextEnd.lastIndex = tags.lastIndex;
+      if (!plainTextEnd.test(source)) return null;
+      tags.lastIndex = plainTextEnd.lastIndex;
+    } else if (tag[1]) {
+      if (!/^<\/[\w:-]+\s*>$/.test(tag[0]) || stack.pop() !== name) return null;
+      if (!stack.length) return tag;
+    } else if (!selfClosingForeignTag(tag[0])) {
+      stack.push(name);
+    }
+  }
+  return null;
+}
+
+function opaqueMarkupRanges(source) {
+  const ranges = [];
+  const openers = /<(script|style|textarea|title|xmp|iframe|noembed|noframes|noscript|plaintext|svg|math)(?=[\t\r\n\f />])(?:"[^"]*"|'[^']*'|[^'">])*>|<!\[CDATA\[/gi;
+  for (let open; (open = openers.exec(source));) {
+    const kind = open[1]?.toLowerCase() ?? 'cdata';
+    const foreign = kind === 'svg' || kind === 'math';
+    let close = null;
+    if (foreign) {
+      close = foreignClose(source, open, openers.lastIndex);
+    } else if (kind !== 'plaintext' && kind !== 'cdata') {
+      const closer = new RegExp('</' + kind + '\\s*>', 'gi');
+      closer.lastIndex = openers.lastIndex;
+      close = closer.exec(source);
+      // HTML script escape states can make an apparent closing tag ambiguous.
+      if (kind === 'script' && close && /<!--|<script\b/i.test(content.slice(openers.lastIndex, close.index))) close = null;
+    }
+    const end = close ? close.index + close[0].length : source.length;
+    ranges.push({ index: open.index, end, kind, closeStart: close?.index ?? null });
+    openers.lastIndex = end;
+  }
+  return ranges;
+}
+
+const rawElements = markup ? opaqueMarkupRanges(structure) : [];
+const foreignBoundary = rawElements.find(element => ['svg', 'math'].includes(element.kind))?.index ?? Infinity;
+let elementIndex = 0;
+let cursor = 0;
+const parts = [];
+for (const comment of comments) {
+  const { token, offset, html } = comment;
+  while (rawElements[elementIndex] && rawElements[elementIndex].end <= offset) elementIndex++;
+  const element = rawElements[elementIndex];
+  const inside = element?.index < offset;
+  const style = inside && element.kind === 'style';
+  const script = inside && element.kind === 'script';
+  let lexicalComment;
+  if (markup) {
+    lexicalComment = html ? !inside : (style || script);
+    // Detector masking and authority to suppress findings are separate.
+    if (html && !inside && offset < foreignBoundary) {
+      comment.context = 'markup';
+      comment.scopeEnd = content.length;
+    } else if (!html && style && offset < foreignBoundary && element.closeStart !== null) {
+      comment.context = element;
+      comment.scopeEnd = element.closeStart;
+    }
+  } else {
+    lexicalComment = !html;
+    if (css && !html) {
+      comment.context = 'css';
+      comment.scopeEnd = content.length;
+    }
+  }
+  parts.push(content.slice(cursor, offset), lexicalComment ? spaces(token) : token);
+  cursor = offset + token.length;
+}
+parts.push(content.slice(cursor));
+const cleanCode = parts.join('');
+
+if (!cleanCode.trim()) incomplete('The target has no static evidence.');
 
 function findLocation(source, pattern) {
-  let idx = -1;
-  if (pattern instanceof RegExp) {
-    const m = pattern.exec(source);
-    if (m) idx = m.index;
-  } else if (typeof pattern === 'string') {
-    idx = source.indexOf(pattern);
-  }
-  if (idx < 0) return { line: 1, column: 1 };
-  const upTo = source.substring(0, idx);
-  const lines = upTo.split('\n');
-  const line = lines.length;
-  const column = lines[lines.length - 1].length + 1;
-  return { line, column };
+  return positionAt(pattern instanceof RegExp ? (pattern.exec(source)?.index ?? -1) : source.indexOf(pattern));
 }
+
+function collectSuppressionRanges() {
+  const directives = [];
+  const ranges = [];
+  const pending = [];
+  const uncertain = [];
+  const reject = (entry, reason) => Object.assign(entry, { status: 'REJECTED', reason });
+
+  for (const { token, offset, html, context, scopeEnd } of comments) {
+    const body = token.slice(html ? 4 : 2, html ? -3 : -2).trim();
+    if (!/^medesign-/i.test(body)) continue;
+    const pos = positionAt(offset);
+    const marker = /^medesign-(disable-next-line|disable|enable)[ \t]+(MD[0-9]+)$/i.exec(body);
+    const entry = { ...pos, ruleId: marker?.[2].toUpperCase() ?? null, action: marker?.[1].toLowerCase() ?? null };
+    directives.push(entry);
+    const lineStart = lineStarts[pos.line - 1];
+    const afterLine = lineStarts[pos.line] ?? content.length;
+    const standalone = !/[\r\n]/.test(token) && !content.slice(lineStart, offset).trim() &&
+      !content.slice(offset + token.length, afterLine).trim();
+    if (!context) {
+      reject(entry, 'Delimiter is not an authorized comment in this source context.');
+    } else if (!marker || !standalone) {
+      uncertain.push({ start: offset, end: offset + token.length });
+      reject(entry, 'Malformed directive or comment is not on its own line.');
+    } else if (entry.ruleId !== 'MD201') {
+      reject(entry, HARD_INVARIANT_RULES.has(entry.ruleId) ?
+        'Required checks cannot be suppressed.' : 'Rule is outside the advisory suppression allowlist.');
+    } else if (entry.action === 'disable-next-line') {
+      const end = lineStarts[pos.line + 1] ?? content.length;
+      if (end > scopeEnd) reject(entry, 'Next-line scope crosses a source-context boundary.');
+      else ranges.push({ start: afterLine, end, entries: [entry] });
+    } else if (entry.action === 'disable') {
+      pending.push({ afterLine, context, scopeEnd, entry });
+    } else {
+      const open = pending.pop();
+      if (!open || open.context !== context) {
+        if (open) reject(open.entry, 'Closing delimiter does not match.');
+        reject(entry, 'Closing directive has no matching opening.');
+      } else {
+        ranges.push({ start: open.afterLine, end: lineStart, entries: [open.entry, entry] });
+      }
+    }
+  }
+  for (const { entry, afterLine, scopeEnd } of pending) {
+    reject(entry, 'Unclosed suppression block.');
+    uncertain.push({ start: afterLine, end: scopeEnd });
+  }
+
+  ranges.sort((a, b) => a.start - b.start);
+  let leader = null;
+  for (const range of ranges) {
+    if (range.start >= range.end) {
+      range.invalid = true;
+      for (const entry of range.entries) reject(entry, 'Suppression range is empty.');
+      continue;
+    }
+    if (leader && range.start < leader.end) {
+      range.overlap = leader.overlap = true;
+      if (range.end > leader.end) leader = range;
+    } else {
+      leader = range;
+    }
+  }
+  for (const range of ranges.filter(item => item.overlap)) {
+    for (const entry of range.entries) reject(entry, 'Suppression ranges overlap.');
+  }
+  const usable = ranges.filter(range => {
+    if (range.invalid || range.overlap) return false;
+    if (uncertain.some(item => item.start < range.end && item.end > range.start)) {
+      for (const entry of range.entries) reject(entry, 'Scope intersects a malformed or unclosed directive.');
+      return false;
+    }
+    return true;
+  });
+  for (const range of usable) {
+    for (const entry of range.entries) {
+      entry.status = 'NO_MATCH';
+      entry.reason = 'No advisory finding matched this exact range.';
+      entry.range = { start: positionAt(range.start), endExclusive: positionAt(range.end) };
+    }
+  }
+  return { directives, ranges: usable };
+}
+
+const suppression = collectSuppressionRanges();
+
 
 const diagnostics = [];
 
 // 1. RULE MD001: Focus Visibility (:focus-visible) - Hard Invariant
 const hasFocusVisible = /:focus-visible/i.test(cleanCode) || /focus:outline/i.test(cleanCode) || /focus-visible:/i.test(cleanCode) || /outline:\s*2px/i.test(cleanCode);
 if (!hasFocusVisible) {
-  const loc = findLocation(content, /:focus\b|<button\b/i);
+  const loc = findLocation(cleanCode, /:focus\b|<button\b/i);
   diagnostics.push({
     ruleId: 'MD001',
     ruleName: 'FocusVisibility',
@@ -148,7 +345,7 @@ if (!hasFocusVisible) {
 const hasAnimations = /animation:|transition:/i.test(cleanCode) && !/transition:\s*none/i.test(cleanCode);
 const hasReducedMotion = /prefers-reduced-motion/i.test(cleanCode);
 if (hasAnimations && !hasReducedMotion) {
-  const loc = findLocation(content, /animation:|transition:/i);
+  const loc = findLocation(cleanCode, /animation:|transition:/i);
   diagnostics.push({
     ruleId: 'MD002',
     ruleName: 'ReducedMotionCompliance',
@@ -169,7 +366,7 @@ if (hasAnimations && !hasReducedMotion) {
 // 3. RULE MD003: Uncontrolled Button Scale / Hit Target Crush - Hard Invariant
 const hasUncontrolledScale = /active:scale-9[0-5]/i.test(cleanCode) || /:active\s*\{\s*transform:\s*scale\(0\.9[0-5]\)/i.test(cleanCode);
 if (hasUncontrolledScale) {
-  const loc = findLocation(content, /active:scale-9[0-5]|transform:\s*scale\(0\.9[0-5]\)/i);
+  const loc = findLocation(cleanCode, /active:scale-9[0-5]|transform:\s*scale\(0\.9[0-5]\)/i);
   diagnostics.push({
     ruleId: 'MD003',
     ruleName: 'IsolatedHitTarget',
@@ -191,7 +388,7 @@ if (hasUncontrolledScale) {
 const hasButtons = /<button/i.test(cleanCode) || /class="[^"]*btn[^"]*"/i.test(cleanCode);
 const hasInteractiveStates = /:hover/i.test(cleanCode) || /:active/i.test(cleanCode);
 if (hasButtons && !hasInteractiveStates) {
-  const loc = findLocation(content, /<button|class="[^"]*btn[^"]*"/i);
+  const loc = findLocation(cleanCode, /<button|class="[^"]*btn[^"]*"/i);
   diagnostics.push({
     ruleId: 'MD004',
     ruleName: 'InteractiveStateContract',
@@ -225,7 +422,7 @@ for (const block of focusBlocks) {
   }
 }
 if (hasBoxShadowOnlyFocus) {
-  const loc = findLocation(content, offendingFocusBlock || /:focus/i);
+  const loc = findLocation(cleanCode, offendingFocusBlock || /:focus/i);
   diagnostics.push({
     ruleId: 'MD005',
     ruleName: 'HighContrastFocusRing',
@@ -246,7 +443,7 @@ if (hasBoxShadowOnlyFocus) {
 // 6. RULE MD101: Dense Grid on Data Dashboards - Soft Heuristic (Warning)
 const hasDenseGrid = /grid-auto-flow:\s*dense/i.test(cleanCode);
 if (hasDenseGrid) {
-  const loc = findLocation(content, /grid-auto-flow:\s*dense/i);
+  const loc = findLocation(cleanCode, /grid-auto-flow:\s*dense/i);
   diagnostics.push({
     ruleId: 'MD101',
     ruleName: 'DenseGridTabSequence',
@@ -268,7 +465,7 @@ if (hasDenseGrid) {
 const hasGradient = /linear-gradient\(/i.test(cleanCode);
 const hasOklchOklab = /linear-gradient\([^)]*\bin\s+(oklch|oklab)/i.test(cleanCode);
 if (hasGradient && !hasOklchOklab) {
-  const loc = findLocation(content, /linear-gradient\(/i);
+  const loc = findLocation(cleanCode, /linear-gradient\(/i);
   diagnostics.push({
     ruleId: 'MD102',
     ruleName: 'PerceptualColorInterpolation',
@@ -290,7 +487,7 @@ if (hasGradient && !hasOklchOklab) {
 const hasOuterRadius = /border-radius:\s*\d+px/i.test(cleanCode);
 const hasInnerConcentric = /max\(\s*0px/i.test(cleanCode) || /calc\(infinity/i.test(cleanCode) || /--corner-r/i.test(cleanCode);
 if (hasOuterRadius && !hasInnerConcentric) {
-  const loc = findLocation(content, /border-radius:\s*\d+px/i);
+  const loc = findLocation(cleanCode, /border-radius:\s*\d+px/i);
   diagnostics.push({
     ruleId: 'MD103',
     ruleName: 'ConcentricRadiusMath',
@@ -312,7 +509,7 @@ if (hasOuterRadius && !hasInnerConcentric) {
 const hasRaw100vh = /(?:height|min-height|max-height)\s*:\s*100vh/i.test(cleanCode);
 const hasDvhSvh = /100[ds]vh/i.test(cleanCode);
 if (hasRaw100vh && !hasDvhSvh) {
-  const loc = findLocation(content, /(?:height|min-height|max-height)\s*:\s*100vh/i);
+  const loc = findLocation(cleanCode, /(?:height|min-height|max-height)\s*:\s*100vh/i);
   diagnostics.push({
     ruleId: 'MD104',
     ruleName: 'MobileViewportStability',
@@ -333,7 +530,7 @@ if (hasRaw100vh && !hasDvhSvh) {
 // 10. RULE MD105: Visual/DOM Order Scrambling - Soft Heuristic (Warning)
 const hasOrderReverse = /flex-direction\s*:\s*(row|column)-reverse/i.test(cleanCode) || /\border\s*:\s*(-?[1-9]\d*)/i.test(cleanCode);
 if (hasOrderReverse) {
-  const loc = findLocation(content, /flex-direction\s*:\s*(row|column)-reverse|\border\s*:\s*(-?[1-9]\d*)/i);
+  const loc = findLocation(cleanCode, /flex-direction\s*:\s*(row|column)-reverse|\border\s*:\s*(-?[1-9]\d*)/i);
   diagnostics.push({
     ruleId: 'MD105',
     ruleName: 'VisualDomSequenceScramble',
@@ -368,7 +565,7 @@ for (const block of sliderPillBlocks) {
   }
 }
 if (hasBoundaryCollision) {
-  const loc = findLocation(content, offendingSliderBlock || /(?:slider|progress|scrubber|pill-track)\s*\{/i);
+  const loc = findLocation(cleanCode, offendingSliderBlock || /(?:slider|progress|scrubber|pill-track)\s*\{/i);
   diagnostics.push({
     ruleId: 'MD106',
     ruleName: 'ContainerBoundaryClearance',
@@ -387,10 +584,24 @@ if (hasBoundaryCollision) {
 }
 
 // 12. RULE MD201: Editorial Style: Em-Dash Punctuation - Soft Heuristic (Info)
-const visibleTextMatch = content.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
-const hasEmDash = /[—–]/.test(visibleTextMatch);
-if (hasEmDash) {
-  const loc = findLocation(content, /[—–]/);
+// Locate each editorial advisory independently on an offset-preserving view.
+const editorialCode = cleanCode
+  .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, spaces)
+  .replace(/<\/?[a-z][\w:-]*(?:"[^"]*"|'[^']*'|[^'">])*>/gi, spaces);
+let rangeIndex = 0;
+for (const { index: offset } of editorialCode.matchAll(/[—–]/g)) {
+  while (suppression.ranges[rangeIndex]?.end <= offset) rangeIndex++;
+  const range = suppression.ranges[rangeIndex];
+  let suppressedBy;
+  if (range && range.start <= offset && offset < range.end) {
+    for (const entry of range.entries) {
+      entry.status = 'APPLIED';
+      entry.reason = 'Only MD201 findings inside this range were filtered.';
+    }
+    const opening = range.entries[0];
+    suppressedBy = { line: opening.line, column: opening.column, action: opening.action, range: opening.range };
+  }
+  const loc = positionAt(offset);
   diagnostics.push({
     ruleId: 'MD201',
     ruleName: 'EditorialPunctuationHyphen',
@@ -401,12 +612,16 @@ if (hasEmDash) {
     confidence: 'high',
     line: loc.line,
     column: loc.column,
-    message: 'Detected em-dash (—) or en-dash (–) in rendered copy.',
+    ...(suppressedBy ? { suppressedBy } : {}),
+    message: 'Detected em-dash (—) or en-dash (–) in static copy.',
     explanation: 'Em-dash punctuation is an editorial tell from LLM prose generators; clean UI copy prefers hyphens or colons.',
     suggestedFix: 'Consider replacing with hyphen (-) or colon for concise UI copywriting.',
     remediation: 'Consider replacing with hyphen (-) or colon for concise UI copywriting.'
   });
 }
+
+// Filter only advisory visibility. Gate and legacy score always use the raw evidence.
+const activeDiagnostics = diagnostics.filter(item => !item.suppressedBy);
 
 // Calculate Scores
 const hardFailures = diagnostics.filter(d => d.hardInvariant && d.severity === 'error');
@@ -419,7 +634,7 @@ let H = 95.0;
 let I = 95.0 - (diagnostics.filter(d => d.category === 'I').length * 15);
 let G = 95.0 - (diagnostics.filter(d => d.category === 'G').length * 10);
 let R = 95.0 - (diagnostics.filter(d => d.category === 'R').length * 15);
-let V = 95.0 - (diagnostics.filter(d => d.category === 'V').length * 5);
+let V = 95.0 - (new Set(diagnostics.filter(d => d.category === 'V').map(d => d.ruleId)).size * 5);
 
 H = Math.max(0, Math.min(100, H));
 I = Math.max(0, Math.min(100, I));
@@ -428,8 +643,39 @@ R = Math.max(0, Math.min(100, R));
 V = Math.max(0, Math.min(100, V));
 
 const w = config.weights;
+if (![w.H, w.I, w.G, w.R, w.V, config.minQScore].every(Number.isFinite)) {
+  incomplete('Invalid numeric linter configuration.');
+}
 const qScore = Math.round((w.H * H + w.I * I + w.G * G + w.R * R + w.V * V) * 10) / 10;
+if (!Number.isFinite(qScore)) incomplete('The static score is unavailable.');
 const isPassed = hardFailures.length === 0 && qScore >= config.minQScore;
+const hardChecks = [
+  ['MD001', 'Keyboard Focus Ring Visibility (:focus-visible)', true, hasFocusVisible],
+  ['MD002', 'Reduced Motion Compliance', hasAnimations, hasReducedMotion],
+  ['MD003', 'Isolated Hit-Target Area', true, !hasUncontrolledScale],
+  ['MD004', 'Interactive State Contract', hasButtons, hasInteractiveStates],
+  ['MD005', 'High Contrast Focus Visibility', focusBlocks.length > 0, !hasBoxShadowOnlyFocus]
+].map(([ruleId, label, applicable, passed]) => ({
+  ruleId, label, applicability: applicable ? 'APPLICABLE' : 'NOT_APPLICABLE',
+  status: !applicable ? 'NOT_APPLICABLE' : passed ? 'PASS' : 'FAIL'
+}));
+const report = {
+  file: targetFile,
+  preset: presetName,
+  analysisType: 'static-pattern-heuristic',
+  scoreType: 'static-heuristic',
+  qScore,
+  legacyQThreshold: config.minQScore,
+  passed: isPassed,
+  scores: { H, I, G, R, V },
+  hardFailures,
+  diagnostics: activeDiagnostics,
+  rawDiagnostics: diagnostics,
+  suppressions: suppression.directives,
+  executionStatus: 'COMPLETED',
+  verdict: isPassed ? 'PASS' : 'FAIL',
+  hardChecks
+};
 
 // Helper: SARIF Level
 function toSarifLevel(severity) {
@@ -439,7 +685,7 @@ function toSarifLevel(severity) {
 }
 
 // 1. Output: SARIF v2.1.0
-if (format === 'sarif') {
+function emitSarif(report) {
   const allRules = [
     { id: 'MD001', name: 'FocusVisibility', desc: 'Keyboard focus ring visibility (:focus-visible)', level: 'error' },
     { id: 'MD002', name: 'ReducedMotionCompliance', desc: 'Reduced motion compliance (@media prefers-reduced-motion)', level: 'error' },
@@ -455,7 +701,8 @@ if (format === 'sarif') {
     { id: 'MD201', name: 'EditorialPunctuationHyphen', desc: 'Editorial style punctuation (hyphen vs em-dash)', level: 'note' }
   ];
 
-  const uri = path.relative(process.cwd(), targetFile).replace(/\\/g, '/');
+  const relative = path.relative(process.cwd(), path.resolve(report.file));
+  const uri = path.isAbsolute(relative) ? null : relative.split(path.sep).map(encodeURIComponent).join('/');
 
   const sarifLog = {
     $schema: 'https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json',
@@ -475,47 +722,37 @@ if (format === 'sarif') {
             }))
           }
         },
-        results: diagnostics.map(d => ({
+        invocations: [{
+          executionSuccessful: report.executionStatus === 'COMPLETED',
+          ...(report.reason ? { toolExecutionNotifications: [{ level: 'error', message: { text: report.reason } }] } : {})
+        }],
+        properties: { verdict: report.verdict, ...(report.suppressions?.length ? { directives: report.suppressions } : {}) },
+        results: (report.rawDiagnostics || report.diagnostics).map(d => ({
           ruleId: d.ruleId,
           level: toSarifLevel(d.severity),
           message: { text: d.message },
-          locations: [
-            {
+          ...(d.suppressedBy ? { suppressions: [{ kind: 'inSource', status: 'accepted', justification: 'Scoped MD201 advisory directive at line ' + d.suppressedBy.line }] } : {}),
+          ...(uri && d.line && d.column ? {
+            locations: [{
               physicalLocation: {
-                artifactLocation: {
-                  uri: uri,
-                  uriBaseId: '%SRCROOT%'
-                },
-                region: {
-                  startLine: d.line || 1,
-                  startColumn: d.column || 1
-                }
+                artifactLocation: { uri, uriBaseId: '%SRCROOT%' },
+                region: { startLine: d.line, startColumn: d.column }
               }
-            }
-          ]
+            }]
+          } : {})
         }))
       }
     ]
   };
 
   console.log(JSON.stringify(sarifLog, null, 2));
-  process.exit(isPassed ? 0 : 1);
 }
 
-// 2. Output: JSON
-if (format === 'json') {
-  console.log(JSON.stringify({
-    file: targetFile,
-    preset: presetName,
-    analysisType: 'static-pattern-heuristic',
-    scoreType: 'static-heuristic',
-    qScore,
-    passed: isPassed,
-    scores: { H, I, G, R, V },
-    hardFailures,
-    diagnostics
-  }, null, 2));
-  process.exit(isPassed ? 0 : 1);
+if (format === 'sarif' || format === 'json') {
+  if (format === 'sarif') emitSarif(report);
+  else console.log(JSON.stringify(report, null, 2));
+  process.exitCode = report.passed ? 0 : 1;
+  return;
 }
 
 // 3. Output: Terminal Summary Card
@@ -542,22 +779,25 @@ console.log(`  Geometry (G)        ${G.toFixed(1)} / 100`);
 console.log(`  Responsive (R)      ${R.toFixed(1)} / 100`);
 console.log(`  Visual Craft (V)    ${V.toFixed(1)} / 100\n`);
 
-const qScoreColor = isPassed ? ANSI_GREEN : ANSI_RED;
-console.log(`  ${ANSI_BOLD}Q-SCORE             ${qScoreColor}${qScore.toFixed(1)} / 100${ANSI_RESET}  [${isPassed ? 'PASS' : 'FAIL'}]`);
-console.log(`  ${ANSI_GRAY}(Note: Q-Score is a static pattern heuristic, not a direct measurement of rendered layout)${ANSI_RESET}\n`);
+console.log(`  Q-SCORE             ${report.qScore.toFixed(1)} / 100`);
+console.log(`  ${ANSI_GRAY}Static heuristic score. Rendered quality and release readiness remain unverified.${ANSI_RESET}\n`);
 
 console.log(`${ANSI_BOLD}HARD INVARIANTS CHECKLIST${ANSI_RESET}`);
-console.log(`  ${hasFocusVisible ? ANSI_GREEN + 'PASS' : ANSI_RED + 'FAIL'}${ANSI_RESET}  MD001: Keyboard Focus Ring Visibility (:focus-visible)`);
-console.log(`  ${!hasAnimations || hasReducedMotion ? ANSI_GREEN + 'PASS' : ANSI_RED + 'FAIL'}${ANSI_RESET}  MD002: Reduced Motion Compliance (@media prefers-reduced-motion)`);
-console.log(`  ${!hasUncontrolledScale ? ANSI_GREEN + 'PASS' : ANSI_RED + 'FAIL'}${ANSI_RESET}  MD003: Isolated Hit-Target Area (No raw scale-95 crushing)`);
-console.log(`  ${!hasButtons || hasInteractiveStates ? ANSI_GREEN + 'PASS' : ANSI_RED + 'FAIL'}${ANSI_RESET}  MD004: Interactive State Contract (No dead buttons)`);
-console.log(`  ${!hasBoxShadowOnlyFocus ? ANSI_GREEN + 'PASS' : ANSI_RED + 'FAIL'}${ANSI_RESET}  MD005: High Contrast Focus Visibility (forced-colors: active outline)\n`);
+for (const check of report.hardChecks) {
+  console.log(`  ${check.status}  ${check.ruleId}: ${check.label}`);
+}
+console.log('');
 
-if (diagnostics.length > 0) {
-  console.log(`${ANSI_BOLD}FINDINGS (${diagnostics.length})${ANSI_RESET}`);
-  diagnostics.forEach(d => {
+for (const directive of report.suppressions) {
+  console.log('Suppression [' + directive.line + ':' + directive.column + '] ' + (directive.ruleId || 'unknown rule') + ' ' + directive.status + ': ' + directive.reason);
+}
+
+if (report.diagnostics.length > 0) {
+  console.log(`${ANSI_BOLD}FINDINGS (${report.diagnostics.length})${ANSI_RESET}`);
+  report.diagnostics.forEach(d => {
     const sevColor = d.severity === 'error' ? ANSI_RED : (d.severity === 'warning' ? ANSI_YELLOW : ANSI_CYAN);
-    console.log(`  ${sevColor}${d.severity.padEnd(7)}${ANSI_RESET} [${d.line}:${d.column}] ${d.ruleId} (${d.ruleClass})  ${d.message}`);
+    const position = d.line && d.column ? `[${d.line}:${d.column}] ` : '';
+    console.log(`  ${sevColor}${d.severity.padEnd(7)}${ANSI_RESET} ${position}${d.ruleId} (${d.ruleClass})  ${d.message}`);
     if (d.remediation) {
       console.log(`          ${ANSI_GRAY}-> Remediation: ${d.remediation}${ANSI_RESET}`);
     }
@@ -566,10 +806,10 @@ if (diagnostics.length > 0) {
 }
 
 console.log(`${ANSI_GRAY}────────────────────────────────────────${ANSI_RESET}`);
-if (isPassed) {
-  console.log(`${ANSI_GREEN}${ANSI_BOLD}RESULT: PASS (Exit Code: 0)${ANSI_RESET}`);
+if (report.passed) {
+  console.log(`${ANSI_GREEN}${ANSI_BOLD}RESULT: PASS (static checks, Exit Code: 0)${ANSI_RESET}`);
   process.exit(0);
 } else {
   console.log(`${ANSI_RED}${ANSI_BOLD}RESULT: FAIL (${hardFailures.length} hard invariant failures, Exit Code: 1)${ANSI_RESET}`);
-  process.exit(1);
+  process.exitCode = 1;
 }

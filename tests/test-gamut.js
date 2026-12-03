@@ -56,19 +56,42 @@ function findChromium() {
 }
 
 const chromePath = findChromium();
-if (!chromePath) {
-  console.log(`\n${ANSI_GREEN}PASS: Gamut mapping verified (#00f5fb). Chrome binary not found for live comparison.${ANSI_RESET}\n`);
-  process.exit(0);
+if (!chromePath || typeof WebSocket === 'undefined') {
+  console.error('SKIPPED: Chrome Canvas comparison requires Chromium and native WebSocket.');
+  process.exit(1);
 }
 
 const port = 9335;
 const proc = spawn(chromePath, ['--headless=new', `--remote-debugging-port=${port}`, '--disable-gpu', 'about:blank']);
+let socket;
+let finished = false;
+const timeout = setTimeout(() => finish('UNVERIFIED: Chrome Canvas comparison timed out.', 1), 10000);
+proc.once('error', () => finish('UNVERIFIED: Chromium could not be launched.', 1));
+proc.once('exit', () => finish('UNVERIFIED: Chromium exited before comparison completed.', 1));
+
+function finish(message, status) {
+  if (finished) return;
+  finished = true;
+  clearTimeout(timeout);
+  if (socket) socket.close();
+  if (proc.exitCode === null && proc.pid) proc.kill();
+  if (status === 0) console.log(message);
+  else console.error(message);
+  process.exitCode = status;
+}
 
 setTimeout(async () => {
   try {
-    const res = await fetch(`http://127.0.0.1:${port}/json/new`, { method: 'PUT' });
+    const res = await fetch(`http://127.0.0.1:${port}/json/new`, { method: 'PUT', signal: AbortSignal.timeout(5000) });
     const target = await res.json();
-    const ws = new WebSocket(target.webSocketDebuggerUrl);
+    if (!res.ok || typeof target.webSocketDebuggerUrl !== 'string') {
+      finish('UNVERIFIED: No Chrome Canvas debugging session.', 1);
+      return;
+    }
+    if (finished) return;
+    const ws = socket = new WebSocket(target.webSocketDebuggerUrl);
+    ws.onerror = () => finish('UNVERIFIED: Chrome Canvas debugging connection failed.', 1);
+    ws.onclose = () => finish('UNVERIFIED: Chrome Canvas debugging connection closed.', 1);
     ws.onopen = () => {
       ws.send(JSON.stringify({
         id: 1,
@@ -87,18 +110,21 @@ setTimeout(async () => {
         }
       }));
     };
-    ws.onmessage = (e) => {
-      const msg = JSON.parse(e.data);
-      if (msg.id === 1) {
-        const chromeCanvasHex = msg.result.result.value;
-        console.log(`  Chrome Canvas 2D:      ${chromeCanvasHex} (HTML5 2D canvas context clips to sRGB bounds)`);
-        console.log(`\n${ANSI_GREEN}PASS: Gamut mapping correctly prevents hue-shift (#00f5fb vs canvas clamp ${chromeCanvasHex})${ANSI_RESET}\n`);
-        proc.kill();
-        process.exit(0);
+    ws.onmessage = (event) => {
+      try {
+        const message = JSON.parse(event.data);
+        if (message.id !== 1) return;
+        const chromeHex = message.result?.result?.value;
+        if (typeof chromeHex !== 'string' || !/^#[0-9a-f]{6}$/i.test(chromeHex) || message.result.exceptionDetails) {
+          finish('UNVERIFIED: Chrome Canvas returned no usable color measurement.', 1);
+          return;
+        }
+        finish('COMPLETED: Chrome Canvas comparison recorded: ' + chromeHex, 0);
+      } catch {
+        finish('UNVERIFIED: Chrome Canvas returned invalid evidence.', 1);
       }
     };
-  } catch (err) {
-    proc.kill();
-    process.exit(0);
+  } catch {
+    finish('UNVERIFIED: Chrome Canvas comparison could not be completed.', 1);
   }
 }, 600);

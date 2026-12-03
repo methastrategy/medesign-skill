@@ -4,6 +4,8 @@
 
 ---
 
+Identify whether the image is user-provided evidence, a real product capture or a labeled mockup. Use the [fact and state preservation oracle](eng-states-theme.md) for preservation and evidentiary status.
+
 ## 1. วงจรการแปลง 4 ขั้นตอน (4-Stage Conversion Flow)
 
 ```mermaid
@@ -23,7 +25,7 @@ flowchart LR
 - **Surface & Elevation:** ตรวจสอบความทึบของพื้นผิว (Solid, Frosted Glass `backdrop-blur`, Border Radius, Drop Shadows)
 
 ### ขั้นที่ 2: การสกัด Token และประสานกับ User DNA
-- แมปคู่สีที่พบในภาพเข้ากับ Palette ใน `user-profile.json` หรือ [design-core.md](design-core.md)
+- Match confirmed image colors to project tokens first. Use a user profile only with explicit authorization.
 - แปลงค่าสีให้เป็นตัวแปร Tailwind หรือ CSS Variables (เช่น `bg-background`, `border-border`, `text-foreground`)
 - เลือกใช้คู่ฟอนต์ตามระบบ: Heading (Serif หรือ Display มีสไตล์) + Body (Clean Sans) + Monospace สำหรับตัวเลข
 

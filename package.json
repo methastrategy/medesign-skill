@@ -18,10 +18,6 @@
     "references",
     "integrations",
     "SKILL.md",
-    "docs/audit",
-    "docs/benchmark",
-    "docs/architecture",
-    "docs/roadmap/FRONTEND-DESIGN-SKILL-ROADMAP.md",
     "data",
     "scripts/export-tokens.js",
     "scripts/logo",
@@ -31,9 +27,7 @@
     "tests/browser-audit.js",
     "tests/snapshot.js",
     "tests/schemas",
-    "tests/visual-testbed.html",
-    "examples",
-    "medesign.config.js"
+    "tests/visual-testbed.html"
   ],
   "scripts": {
     "test": "node tests/runner.js && node tests/test-hard-invariants.js && node tests/validate-sarif.js && node tests/test-tokens.js && node tests/test-cli.js && node tests/test-gamut.js && node tests/test-behavioral-matrix.js",

@@ -1,5 +1,7 @@
 # Brand Design System Intelligence (Awesome DESIGN.md)
 
+> Catalog version and per-record source status are in [catalog.json](catalog.json). A shipped preset is an observed local record. Exact external brand tokens and redistribution permission require their own evidence. Treat unknown values as unknown and use verified project tokens where available.
+
 คลังมาตรฐานสถาปัตยกรรมและโทเค็นการออกแบบจาก **74 แบรนด์ระดับโลก & Presets มาตรฐาน** สำหรับใช้ร่วมกับโหมด `/medesign like <แบรนด์>` หรือ `/medesign <แบรนด์>`
 
 ## Available Brands (74 Brands)

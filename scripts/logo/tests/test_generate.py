@@ -1,288 +1,149 @@
 import importlib.util
-import tempfile
-import unittest
+from hashlib import sha256
 from pathlib import Path
-from unittest.mock import call, patch
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
 
-MODULE_PATH = Path(__file__).parents[1] / "generate.py"
-SPEC = importlib.util.spec_from_file_location("logo_generate", MODULE_PATH)
-logo_generate = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(logo_generate)
+module_path = Path(__file__).resolve().parents[1] / "generate.py"
+spec = importlib.util.spec_from_file_location("offline_provider", module_path)
+provider = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(provider)
 
-
-class AtlasGenerationTests(unittest.TestCase):
-    @patch.object(logo_generate, "_download_atlas_image")
-    @patch.object(logo_generate.time, "sleep")
-    @patch.object(logo_generate, "_json_request")
-    def test_atlas_submits_once_and_polls_until_completed(
-        self, json_request, sleep, download
-    ):
-        json_request.side_effect = [
-            {"code": 200, "data": {"id": "pred-123", "status": "created"}},
-            {"code": 200, "data": {"id": "pred-123", "status": "processing"}},
-            {
-                "code": 200,
-                "data": {
-                    "id": "pred-123",
-                    "status": "completed",
-                    "outputs": ["https://media.example.com/logo.png"],
-                },
-            },
-        ]
-
-        logo_generate._generate_with_atlas(
-            "logo prompt", "logo.png", "1:1", "atlas-key", "atlas/model"
-        )
-
-        self.assertEqual(json_request.call_count, 3)
-        self.assertEqual(
-            json_request.call_args_list[0],
-            call(
-                f"{logo_generate.ATLAS_API_BASE}/model/generateImage",
-                "atlas-key",
-                method="POST",
-                payload={
-                    "model": "atlas/model",
-                    "prompt": "logo prompt",
-                    "aspect_ratio": "1:1",
-                },
-            ),
-        )
-        self.assertEqual(
-            json_request.call_args_list[1:],
-            [
-                call(
-                    f"{logo_generate.ATLAS_API_BASE}/model/prediction/pred-123",
-                    "atlas-key",
-                ),
-                call(
-                    f"{logo_generate.ATLAS_API_BASE}/model/prediction/pred-123",
-                    "atlas-key",
-                ),
-            ],
-        )
-        self.assertEqual(sleep.call_count, 2)
-        download.assert_called_once_with(
-            "https://media.example.com/logo.png", "logo.png"
-        )
-
-    @patch.object(logo_generate, "_json_request")
-    def test_atlas_does_not_retry_generation_post(self, json_request):
-        json_request.side_effect = RuntimeError("network error")
-
-        with self.assertRaisesRegex(RuntimeError, "network error"):
-            logo_generate._generate_with_atlas(
-                "logo prompt", "logo.png", "1:1", "atlas-key", "atlas/model"
-            )
-
-        json_request.assert_called_once()
-
-    @patch.object(logo_generate, "_validate_public_https_url")
-    @patch.object(logo_generate, "build_opener")
-    def test_media_download_never_forwards_api_key(self, build_opener, validate):
-        class Headers:
-            @staticmethod
-            def get_content_type():
-                return "image/png"
-
-        class Response:
-            headers = Headers()
-
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *args):
-                return None
-
-            @staticmethod
-            def read():
-                return b"png-bytes"
-
-        build_opener.return_value.open.return_value = Response()
-
-        with tempfile.TemporaryDirectory() as temp_dir:
-            output = Path(temp_dir) / "logo.png"
-            logo_generate._download_atlas_image(
-                "https://media.example.com/logo.png", output
-            )
-            self.assertEqual(output.read_bytes(), b"png-bytes")
-
-        request = build_opener.return_value.open.call_args.args[0]
-        headers = {key.lower(): value for key, value in request.header_items()}
-        self.assertNotIn("authorization", headers)
-        self.assertEqual(headers["accept"], "image/*")
-        self.assertEqual(headers["user-agent"], logo_generate.HTTP_USER_AGENT)
-        validate.assert_called_once_with("https://media.example.com/logo.png")
-
-    def test_atlas_requires_api_key(self):
-        with self.assertRaisesRegex(RuntimeError, "ATLASCLOUD_API_KEY not set"):
-            logo_generate._generate_with_atlas(
-                "logo prompt", "logo.png", "1:1", None, "atlas/model"
-            )
-
-    def test_media_url_rejects_private_addresses(self):
-        with self.assertRaisesRegex(ValueError, "non-public address"):
-            logo_generate._validate_public_https_url("https://127.0.0.1/logo.png")
-
-        with self.assertRaisesRegex(ValueError, "local hostname"):
-            logo_generate._validate_public_https_url("https://assets.local/logo.png")
+SVG = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#123456"/></svg>'
+ORIGIN = "https://provider.example"
+ASSETS = "https://assets.example"
+NAME = "icon.svg"
 
 
-class MuapiGenerationTests(unittest.TestCase):
-    @patch.object(logo_generate, "_download_muapi_image")
-    @patch.object(logo_generate.time, "sleep")
-    @patch.object(logo_generate, "_json_request")
-    def test_muapi_submits_once_and_polls_until_completed(
-        self, json_request, sleep, download
-    ):
-        json_request.side_effect = [
-            {
-                "id": "req-123",
-                "status": "created",
-                "output": {
-                    "urls": {
-                        "get": "https://api.muapi.ai/api/v1/results/req-123"
-                    }
-                },
-            },
-            {"id": "req-123", "status": "processing"},
-            {
-                "id": "req-123",
-                "status": "completed",
-                "output": {"outputs": ["https://media.example.com/logo.png"]},
-            },
-        ]
+class Response:
+    def __init__(self, body=SVG, status=200, location=None, media="image/svg+xml", length=None, failure=False):
+        self.body, self.status, self.location, self.media_type = body, status, location, media
+        self.length = len(body) if length is None else length
+        self.failure = failure
+        self.closed = False
 
-        logo_generate._generate_with_muapi(
-            "logo prompt", "logo.png", "1:1", "muapi-key", "nano-banana"
-        )
+    def __enter__(self):
+        return self
 
-        self.assertEqual(json_request.call_count, 3)
-        self.assertEqual(
-            json_request.call_args_list[0],
-            call(
-                f"{logo_generate.MUAPI_API_BASE}/nano-banana",
-                "muapi-key",
-                method="POST",
-                payload={"prompt": "logo prompt", "aspect_ratio": "1:1"},
-                api_key_header="x-api-key",
-            ),
-        )
-        self.assertEqual(
-            json_request.call_args_list[1:],
-            [
-                call(
-                    "https://api.muapi.ai/api/v1/results/req-123",
-                    "muapi-key",
-                    api_key_header="x-api-key",
-                ),
-                call(
-                    "https://api.muapi.ai/api/v1/results/req-123",
-                    "muapi-key",
-                    api_key_header="x-api-key",
-                ),
-            ],
-        )
-        self.assertEqual(sleep.call_count, 2)
-        download.assert_called_once_with(
-            "https://media.example.com/logo.png", "logo.png"
-        )
+    def __exit__(self, *_):
+        self.closed = True
 
-    @patch.object(logo_generate, "_json_request")
-    def test_muapi_does_not_retry_generation_post(self, json_request):
-        json_request.side_effect = RuntimeError("network error")
+    def chunks(self):
+        yield self.body[:10]
+        if self.failure:
+            raise TimeoutError()
+        if len(self.body) > 10:
+            yield self.body[10:]
 
-        with self.assertRaisesRegex(RuntimeError, "network error"):
-            logo_generate._generate_with_muapi(
-                "logo prompt", "logo.png", "1:1", "muapi-key", "nano-banana"
-            )
 
-        json_request.assert_called_once()
+class Client:
+    offline_fixture = True
 
-    def test_muapi_requires_key_and_known_model(self):
-        with self.assertRaisesRegex(RuntimeError, "MUAPI_API_KEY not set"):
-            logo_generate._generate_with_muapi(
-                "logo prompt", "logo.png", "1:1", None, "nano-banana"
-            )
+    def __init__(self, *responses, addresses=("1.1.1.1",)):
+        self.responses = list(responses)
+        self.requests = []
+        self.resolve_calls = []
+        self.address_list = addresses
 
-        with self.assertRaisesRegex(RuntimeError, "Unsupported MuAPI logo model"):
-            logo_generate._generate_with_muapi(
-                "logo prompt", "logo.png", "1:1", "muapi-key", "unknown-model"
-            )
+    def addresses(self, host):
+        self.resolve_calls.append(host)
+        return self.address_list
 
-    @patch.object(logo_generate, "build_opener")
-    def test_muapi_uses_x_api_key_header(self, build_opener):
-        class Response:
-            def __enter__(self):
-                return self
+    def request(self, url, *, address, headers, timeout):
+        self.requests.append((url, address, headers, timeout))
+        return self.responses.pop(0)
 
-            def __exit__(self, *args):
-                return None
 
-            @staticmethod
-            def read():
-                return b"{}"
+class BoundaryTests(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name).resolve()
 
-        build_opener.return_value.open.return_value = Response()
+    def run_asset(self, client, url=ORIGIN + "/asset", name=NAME, approved=True, credential="offline-fixture"):
+        return provider.fetch_offline_asset(client, url, self.root, name, approved=approved, dummy_credential=credential)
 
-        logo_generate._json_request(
-            "https://api.muapi.ai/api/v1/nano-banana",
-            "muapi-key",
-            method="POST",
-            payload={"prompt": "logo"},
-            api_key_header="x-api-key",
-        )
+    def deny(self, client, pattern, **kwargs):
+        with self.assertRaisesRegex(provider.BoundaryError, pattern):
+            self.run_asset(client, **kwargs)
+        self.assertEqual(list(self.root.iterdir()), [])
 
-        request = build_opener.return_value.open.call_args.args[0]
-        headers = {key.lower(): value for key, value in request.header_items()}
-        self.assertEqual(headers["x-api-key"], "muapi-key")
-        self.assertNotIn("authorization", headers)
+    def test_approved_asset_and_redirect_strip_dummy_authorization(self):
+        redirect = Response(status=302, location=ASSETS + "/result")
+        response = Response()
+        client = Client(redirect, response)
+        record = self.run_asset(client)
+        self.assertEqual((self.root / NAME).read_bytes(), SVG)
+        self.assertEqual(record["sha256"], sha256(SVG).hexdigest())
+        self.assertEqual(record["mode"], "OFFLINE_FIXTURE")
+        self.assertEqual([row["credentialAttached"] for row in record["origins"]], [True, False])
+        self.assertEqual(client.requests[0][2], {"Authorization": "Bearer offline-fixture"})
+        self.assertEqual(client.requests[1][2], {})
+        self.assertTrue(redirect.closed and response.closed)
+        self.assertEqual(len(list(self.root.iterdir())), 1)
 
-    @patch.object(logo_generate, "_json_request")
-    def test_muapi_reports_failed_prediction(self, json_request):
-        json_request.side_effect = [
-            {
-                "request_id": "req-123",
-                "output": {
-                    "urls": {
-                        "get": "https://api.muapi.ai/api/v1/results/req-123"
-                    }
-                },
-            },
-            {"status": "failed", "error": "invalid prompt"},
-        ]
+    def test_user_authority_required(self):
+        client = Client(Response())
+        self.deny(client, "approval", approved=False)
+        self.assertEqual(client.requests, [])
+        self.assertEqual(client.resolve_calls, [])
 
-        with self.assertRaisesRegex(RuntimeError, "invalid prompt"):
-            logo_generate._generate_with_muapi(
-                "logo prompt", "logo.png", "1:1", "muapi-key", "nano-banana"
-            )
+    def test_other_credentials_denied(self):
+        self.deny(Client(Response()), "fixed offline credential", credential="dummy-other")
 
-    @patch.object(logo_generate, "_json_request")
-    def test_muapi_requires_creation_result_url(self, json_request):
-        json_request.return_value = {"request_id": "req-123", "status": "created"}
+    def test_unapproved_redirect_denied_before_next_request(self):
+        redirect = Response(status=302, location="https://outside.example/asset")
+        client = Client(redirect)
+        self.deny(client, "origin")
+        self.assertEqual(len(client.requests), 1)
+        self.assertTrue(redirect.closed)
 
-        with self.assertRaisesRegex(RuntimeError, "valid HTTPS result URL"):
-            logo_generate._generate_with_muapi(
-                "logo prompt", "logo.png", "1:1", "muapi-key", "nano-banana"
-            )
+    def test_private_addresses_deny_before_request(self):
+        client = Client(Response(), addresses=("127.0.0.1",))
+        self.deny(client, "address")
+        self.assertEqual(client.requests, [])
 
-        json_request.assert_called_once()
+    def test_redirect_limit(self):
+        client = Client(*[Response(status=302, location="/another") for _ in range(3)])
+        self.deny(client, "redirect limit")
+        self.assertEqual(len(client.requests), 3)
 
-    @patch.object(logo_generate, "_json_request")
-    def test_muapi_rejects_invalid_creation_result_url(self, json_request):
-        json_request.return_value = {
-            "request_id": "req-123",
-            "status": "created",
-            "output": {"urls": {"get": "http://api.muapi.ai/results/req-123"}},
-        }
+    def test_invalid_destination(self):
+        self.deny(Client(Response()), "filename|asset name", name="../outside.svg")
 
-        with self.assertRaisesRegex(RuntimeError, "valid HTTPS result URL"):
-            logo_generate._generate_with_muapi(
-                "logo prompt", "logo.png", "1:1", "muapi-key", "nano-banana"
-            )
+    def test_no_overwrite(self):
+        output = self.root / NAME
+        output.write_bytes(b"existing")
+        with self.assertRaisesRegex(provider.BoundaryError, "overwrite"):
+            self.run_asset(Client(Response()))
+        self.assertEqual(output.read_bytes(), b"existing")
+        self.assertEqual(list(self.root.iterdir()), [output])
 
-        json_request.assert_called_once()
+    def test_unexpected_type(self):
+        self.deny(Client(Response(media="text/plain")), "media type")
+
+    def test_oversize(self):
+        self.deny(Client(Response(length=provider.MAX_BODY_BYTES+1)), "size")
+
+    def test_unsupported_markup(self):
+        self.deny(Client(Response(body=b'<svg xmlns="http://www.w3.org/2000/svg"><unsupported /></svg>')), "element")
+
+    def test_malformed_asset(self):
+        self.deny(Client(Response(body=b"<svg")), "SVG payload")
+
+    def test_partial_response(self):
+        self.deny(Client(Response(length=len(SVG)+1)), "Incomplete provider body")
+
+    def test_timeout_discards_partial_asset(self):
+        response = Response(failure=True)
+        self.deny(Client(response), "deadline")
+        self.assertTrue(response.closed)
+
+    def test_write_failure_removes_stage(self):
+        with patch.object(provider.os, "link", side_effect=PermissionError):
+            self.deny(Client(Response()), "unable to publish|Unable to publish")
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(verbosity=2)

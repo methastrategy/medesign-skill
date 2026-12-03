@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 /**
- * ME-DESIGN SARIF v2.1.0 Schema Validator
- * Validates the output of `medesign lint --format sarif` against the official OASIS SARIF 2.1.0 JSON Schema.
+ * ME-DESIGN SARIF v2.1.0 Compatibility Checks
+ * Checks the fields and verdicts that meDesign emits for its current single-run SARIF contract.
  */
 
 const fs = require('fs');
@@ -30,28 +30,34 @@ const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
 
 // Test fixtures to validate
 const fixtures = [
-  path.join(__dirname, 'fixtures', 'valid', 'apple-hardware-showcase.html'),
-  path.join(__dirname, 'fixtures', 'invalid', 'accessibility-contrast-fail.html'),
-  path.join(__dirname, 'fixtures', 'invalid', 'md005-box-shadow-focus-fail.html')
+  { file: path.join(__dirname, 'fixtures', 'valid', 'apple-hardware-showcase.html'), verdict: 'PASS' },
+  { file: path.join(__dirname, 'fixtures', 'invalid', 'accessibility-contrast-fail.html'), verdict: 'FAIL' },
+  { file: path.join(__dirname, 'fixtures', 'invalid', 'md005-box-shadow-focus-fail.html'), verdict: 'FAIL' }
 ];
 
-console.log(`\n${ANSI_BOLD}OASIS SARIF v2.1.0 Schema Compliance Validator${ANSI_RESET}`);
-console.log(`${ANSI_GRAY}Validating linter output against SARIF 2.1.0 JSON Schema (${schema.title})...${ANSI_RESET}\n`);
+console.log(`\n${ANSI_BOLD}meDesign SARIF v2.1.0 Compatibility Checks${ANSI_RESET}`);
+console.log(`${ANSI_GRAY}Checking selected SARIF 2.1.0 structure and outcomes (${schema.title})...${ANSI_RESET}\n`);
 
 let allPassed = true;
 
-fixtures.forEach(fixture => {
+fixtures.forEach(({ file: fixture, verdict }) => {
   const res = spawnSync(process.execPath, [linterPath, fixture, '--format', 'sarif'], {
     encoding: 'utf8',
     timeout: 15000,
     maxBuffer: 10 * 1024 * 1024,
     windowsHide: true
   });
+  if (res.error || res.signal || res.status !== (verdict === 'PASS' ? 0 : 1)) {
+    console.error('INCOMPLETE: ' + path.basename(fixture) + ' did not produce the expected linter exit status.');
+    allPassed = false;
+    return;
+  }
   const stdout = res.stdout || '';
 
   let sarif = null;
   try {
     sarif = JSON.parse(stdout);
+    if (!sarif || typeof sarif !== 'object' || Array.isArray(sarif)) throw new Error('Missing SARIF object');
   } catch (e) {
     console.error(`  ${ANSI_RED}FAIL${ANSI_RESET} ${path.basename(fixture)}: Invalid JSON output`);
     allPassed = false;
@@ -62,18 +68,22 @@ fixtures.forEach(fixture => {
 
   // 1. Schema & Version Verification
   if (sarif.version !== '2.1.0') {
-    errors.push(`Version mismatch: expected '2.1.0', got '${sarif.version}'`);
+    errors.push('Version mismatch: expected SARIF 2.1.0.');
   }
-  if (!sarif.$schema || !sarif.$schema.includes('sarif')) {
-    errors.push(`Missing or invalid $schema URI: '${sarif.$schema}'`);
+  if (typeof sarif.$schema !== 'string' || !sarif.$schema.includes('sarif')) {
+    errors.push('Missing or invalid SARIF schema URI.');
   }
 
   // 2. Runs Array Verification
-  if (!Array.isArray(sarif.runs) || sarif.runs.length === 0) {
-    errors.push('runs must be a non-empty array');
+  if (!Array.isArray(sarif.runs) || sarif.runs.length !== 1) {
+    errors.push('Expected exactly one meDesign SARIF run.');
   } else {
     const run = sarif.runs[0];
-    if (!run.tool || !run.tool.driver) {
+    if (!Array.isArray(run?.invocations) || !run.invocations.length || run.invocations.some(invocation => invocation?.executionSuccessful !== true) ||
+        run.properties?.verdict !== verdict) {
+      errors.push('Missing completed invocation or unexpected static verdict.');
+    }
+    if (!run?.tool?.driver) {
       errors.push('run.tool.driver is required');
     } else {
       const driver = run.tool.driver;
@@ -87,35 +97,54 @@ fixtures.forEach(fixture => {
       } else {
         const declaredRuleIds = new Set();
         driver.rules.forEach(r => {
-          if (!r.id) errors.push(`Rule missing id: ${JSON.stringify(r)}`);
-          if (!r.shortDescription || !r.shortDescription.text) errors.push(`Rule ${r.id} missing shortDescription.text`);
-          if (!r.defaultConfiguration || !r.defaultConfiguration.level) errors.push(`Rule ${r.id} missing defaultConfiguration.level`);
-          declaredRuleIds.add(r.id);
+          if (typeof r?.id !== 'string' || !r.id.trim() || declaredRuleIds.has(r.id)) {
+            errors.push(`Rule missing, invalid or duplicate id: ${JSON.stringify(r?.id)}`);
+            return;
+          }
+          if (!r?.shortDescription?.text) errors.push(`Rule ${r.id} missing shortDescription.text`);
+          if (!r?.defaultConfiguration?.level) errors.push(`Rule ${r.id} missing defaultConfiguration.level`);
+          if (r?.id) declaredRuleIds.add(r.id);
         });
 
         // Results array verification
         if (!Array.isArray(run.results)) {
           errors.push('run.results must be an array');
         } else {
+          if (verdict === 'FAIL' && run.results.length === 0) errors.push('Expected findings for the failing fixture.');
+          if (verdict === 'PASS' && run.results.some(result =>
+            result?.level === 'error' && typeof result.ruleId === 'string' && /^MD00[1-5]$/.test(result.ruleId))) {
+            errors.push('A required finding contradicts the passing static verdict.');
+          }
           run.results.forEach((res, idx) => {
-            if (!res.ruleId || !declaredRuleIds.has(res.ruleId)) {
-              errors.push(`Result [${idx}] references undeclared ruleId: '${res.ruleId}'`);
+            if (!res?.ruleId || !declaredRuleIds.has(res.ruleId)) {
+              errors.push(`Result [${idx}] has a missing, invalid or undeclared ruleId`);
             }
-            if (!['error', 'warning', 'note', 'none'].includes(res.level)) {
-              errors.push(`Result [${idx}] has invalid level: '${res.level}'`);
+            if (!['error', 'warning', 'note', 'none'].includes(res?.level)) {
+              errors.push(`Result [${idx}] has invalid level`);
             }
-            if (!res.message || typeof res.message.text !== 'string' || res.message.text.length === 0) {
+            if (!res?.message || typeof res.message.text !== 'string' || res.message.text.length === 0) {
               errors.push(`Result [${idx}] has invalid message.text`);
             }
-            if (!Array.isArray(res.locations) || res.locations.length === 0) {
-              errors.push(`Result [${idx}] missing locations array`);
-            } else {
-              const loc = res.locations[0];
-              const uri = loc.physicalLocation && loc.physicalLocation.artifactLocation && loc.physicalLocation.artifactLocation.uri;
-              if (!uri) {
-                errors.push(`Result [${idx}] missing physicalLocation.artifactLocation.uri`);
-              } else if (uri.includes('\\')) {
-                errors.push(`Result [${idx}] uri contains Windows backslash (must be POSIX forward slash relative path): '${uri}'`);
+            if (res?.suppressions !== undefined && (res.ruleId !== 'MD201' || res.level !== 'note' ||
+                !Array.isArray(res.suppressions) || !res.suppressions.length || res.suppressions.some(item =>
+                  item?.kind !== 'inSource' || item.status !== 'accepted' || typeof item.justification !== 'string'))) {
+              errors.push('Suppression does not match the scoped MD201 advisory contract.');
+            }
+            if (res?.locations !== undefined) {
+              if (!Array.isArray(res.locations) || res.locations.length === 0) {
+                errors.push(`Result [${idx}] invalid locations array`);
+              } else {
+                for (const loc of res.locations) {
+                  const physical = loc?.physicalLocation;
+                  const uri = physical?.artifactLocation?.uri;
+                  if (typeof uri !== 'string' || !uri || path.posix.isAbsolute(uri) || path.win32.isAbsolute(uri) || uri.includes('\\')) {
+                    errors.push(`Result [${idx}] invalid relative URI`);
+                  }
+                  if (!Number.isInteger(physical?.region?.startLine) || physical.region.startLine < 1 ||
+                      !Number.isInteger(physical?.region?.startColumn) || physical.region.startColumn < 1) {
+                    errors.push(`Result [${idx}] invalid source region`);
+                  }
+                }
               }
             }
           });
@@ -125,7 +154,7 @@ fixtures.forEach(fixture => {
   }
 
   if (errors.length === 0) {
-    console.log(`  ${ANSI_GREEN}PASS${ANSI_RESET} ${path.basename(fixture).padEnd(35)} | Compliant with SARIF 2.1.0 (${sarif.runs[0].results.length} findings, ${sarif.runs[0].tool.driver.rules.length} rules registered)`);
+    console.log(`  ${ANSI_GREEN}PASS${ANSI_RESET} ${path.basename(fixture).padEnd(35)} | SARIF structure and outcome checked (${sarif.runs[0].results.length} findings, ${sarif.runs[0].tool.driver.rules.length} rules registered)`);
   } else {
     console.error(`  ${ANSI_RED}FAIL${ANSI_RESET} ${path.basename(fixture).padEnd(35)}:`);
     errors.forEach(e => console.error(`       - ${e}`));
@@ -135,9 +164,9 @@ fixtures.forEach(fixture => {
 
 console.log(`\n${ANSI_GRAY}────────────────────────────────────────${ANSI_RESET}`);
 if (allPassed) {
-  console.log(`${ANSI_GREEN}${ANSI_BOLD}ALL SARIF FIXTURES STRICTLY VALIDATED (Exit Code: 0)${ANSI_RESET}\n`);
+  console.log(`${ANSI_GREEN}${ANSI_BOLD}ALL SARIF FIXTURES PASSED SELECTED CHECKS (Exit Code: 0)${ANSI_RESET}\n`);
   process.exit(0);
 } else {
-  console.log(`${ANSI_RED}${ANSI_BOLD}SARIF VALIDATION FAILED (Exit Code: 1)${ANSI_RESET}\n`);
+  console.error(`${ANSI_RED}${ANSI_BOLD}SARIF VALIDATION FAILED (Exit Code: 1)${ANSI_RESET}\n`);
   process.exit(1);
 }

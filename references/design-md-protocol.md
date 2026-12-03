@@ -1,3 +1,5 @@
+> Apply the criterion and evidence rules in [Quality Gate](quality-gate.md). Use DESIGN.md for project identity and design data. Match actual installed components and preserve the applicable authority and evidence requirements.
+
 # DESIGN.md Protocol (Google Stitch Standard)
 
 `DESIGN.md` คือไฟล์ข้อกำหนดดีไซน์ระดับโปรเจกต์ (Plain-Text Design System) วางไว้ที่ Root ของโปรเจกต์ควบคู่กับ `AGENTS.md`:
@@ -23,9 +25,9 @@
 - **Mood & Tone:** Professional, fast, low-friction, high-density survey data presentation.
 - **Visual Personality:** Sharp 1px borders, subtle frosted backdrops, negative heading tracking.
 
-## 2. Color Palette & WCAG Compliance
+## 2. Example Color Palette and Contrast Evidence
 - **Surfaces:**
-  - Background Base: `#09090b` (Dark) / `#fafafa` (Light) — ห้ามใช้ pure #000000 หรือ #ffffff แบนราบ
+  - Background Base: `#09090b` (Dark) / `#fafafa` (Light) (illustrative palette)
   - Surface Elevated: `#141416` (Dark) / `#ffffff` (Light)
   - Surface Border: `rgba(255, 255, 255, 0.08)` (Dark) / `rgba(0, 0, 0, 0.08)` (Light)
 - **Accents:**
@@ -33,7 +35,7 @@
   - Success: `#10b981` (Emerald)
   - Warning: `#f59e0b` (Amber)
   - Danger: `#ef4444` (Rose Red)
-- **Contrast Proof:** ทุกคู่ข้อความและพื้นหลังต้องผ่านเกณฑ์ WCAG AAA (Contrast ratio >= 7:1 สำหรับ Normal text)
+- **Contrast evidence:** Record chosen criterion and level, evaluated color pairs, state, measured ratio and justified exceptions. The examples below do not imply a conformance level.
 
 ## 3. Typography Hierarchy
 - **Font Stacks:**
@@ -70,6 +72,8 @@
 ---
 
 ## 3. Workflow การประยุกต์ใช้กับ AI Agent
+
+ตรวจ package, lockfile, installed versions และ component imports ของโปรเจกต์จริงก่อนใช้ตัวอย่าง คง project tokens และลำดับสิทธิ์ตาม SKILL.md.
 1. **เมื่อเริ่มโปรเจกต์ใหม่:** รัน `/medesign` เพื่อสังเคราะห์ `DESIGN.md` วางไว้ที่ Root ของโปรเจกต์
 2. **เมื่อแก้ไขหรือเพิ่ม Component:** ตรวจสอบค่าสี, Spacing, และ Font จาก `DESIGN.md` เสมอ
 3. **เมื่อรีวิวโค้ด UI (`review`):** นำ Checklists ใน `DESIGN.md` มาเป็นเกณฑ์ตรวจรับงาน

@@ -1,504 +1,630 @@
 #!/usr/bin/env node
+'use strict';
 
-/**
- * ME-DESIGN Phase 2 — Rendered DOM & Headless Browser Verification Engine
- * Direct Chrome DevTools Protocol (CDP) client over native WebSocket.
- * Zero external npm dependencies.
- * 
- * Verifies:
- * 1. Real Computed Contrast Ratio across backgrounds
- * 2. Real Keyboard Tab Navigation & Focus Ring rendering (:focus-visible)
- * 3. Windows High Contrast Mode (forced-colors: active) physical outline persistence
- * 4. Hit-Target Bounding Dimensions (44px min touch standard)
- * 5. Responsive Viewports (Mobile 390px, Tablet 820px, Desktop 1440px)
- * 6. Theme Modes (Dark & Light)
- * 
- * Usage: node tests/browser-audit.js <filepath> [--json]
- */
+const reason = 'Browser execution is unavailable until isolation and lifecycle safeguards are verified.';
+const help = {
+  audit: 'ME-DESIGN Browser Audit Engine\nUsage: medesign audit <file> [--json] [--stress]',
+  snapshot: 'ME-DESIGN Snapshot Engine\nUsage: medesign snapshot <file> [--out <dir>] [--og] [--viewports <list>]'
+};
 
-const fs = require('fs');
-const path = require('path');
-const { spawn } = require('child_process');
-
-const ANSI_RESET = '\x1b[0m';
-const ANSI_BOLD = '\x1b[1m';
-const ANSI_GREEN = '\x1b[32m';
-const ANSI_RED = '\x1b[31m';
-const ANSI_YELLOW = '\x1b[33m';
-const ANSI_CYAN = '\x1b[36m';
-const ANSI_GRAY = '\x1b[90m';
-
-const args = process.argv.slice(2);
-
-if (args.includes('--help') || args.includes('-h')) {
-  console.log(`
-\x1b[1mME-DESIGN Browser Audit Engine\x1b[0m
-\x1b[90mHeadless Chrome DevTools Protocol verification matrix (7 conditions)\x1b[0m
-
-\x1b[1mUsage:\x1b[0m
-  medesign audit <file> [options]
-
-\x1b[1mOptions:\x1b[0m
-  --json    Output results in JSON format
-  --stress  Append Mobile 200% text-scale and dir="rtl" stress checks
-`);
-  process.exit(0);
-}
-let targetFile = null;
-let isJson = false;
-let isStress = false;
-
-for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--json') {
-    isJson = true;
-  } else if (args[i] === '--stress') {
-    isStress = true;
-  } else if (!targetFile && !args[i].startsWith('--')) {
-    targetFile = args[i];
+function runBrowserContainment(operation, args) {
+  if (Object.hasOwn(help, operation) && args.length === 1 && ['--help', '-h'].includes(args[0])) {
+    console.log(help[operation] + '\n' + reason);
+    return 0;
   }
+  if (operation === 'audit' && args.includes('--json')) {
+    console.log(JSON.stringify({ executionStatus: 'UNSUPPORTED', verdict: 'INCOMPLETE', passed: false, reason }));
+  }
+  console.error('UNSUPPORTED: ' + reason);
+  return 2;
 }
 
-targetFile = targetFile || path.join(__dirname, 'fixtures', 'valid', 'metha-cadastre-dashboard.html');
+const { spawn } = require('node:child_process');
+const { mkdtempSync, mkdirSync, rmSync, existsSync, readdirSync } = require('node:fs');
+const { setTimeout: delay } = require('node:timers/promises');
 
-if (!fs.existsSync(targetFile)) {
-  console.error(`Error: File not found: ${targetFile}`);
-  process.exit(2);
-}
-
-if (typeof WebSocket === 'undefined') {
-  console.error(`${ANSI_RED}Error:${ANSI_RESET} Headless browser audit requires native WebSocket support (Node.js >= 20.10.0 or Node.js >= 22). Current: ${process.version}`);
-  process.exit(2);
-}
-
-const resolvedPath = path.resolve(targetFile);
-const fileUrl = 'file:///' + resolvedPath.replace(/\\/g, '/');
-
-// Locate Chromium executable across Windows, Linux, and macOS
-function findChromium() {
-  const envPath = process.env.CHROME_PATH || process.env.CHROME_BIN;
-  if (envPath && fs.existsSync(envPath)) return envPath;
-
-  const localApp = process.env.LOCALAPPDATA || '';
-  const pwDir = path.join(localApp, 'ms-playwright');
-  if (fs.existsSync(pwDir)) {
-    try {
-      const entries = fs.readdirSync(pwDir);
-      const chromiumDirs = entries.filter(e => e.startsWith('chromium-')).sort().reverse();
-      for (const cDir of chromiumDirs) {
-        const p = path.join(pwDir, cDir, 'chrome-win64', 'chrome.exe');
-        if (fs.existsSync(p)) return p;
+function connectPipe(child, deadline) {
+  const input = child.stdio[3];
+  const output = child.stdio[4];
+  const pending = new Map();
+  let nextId = 0;
+  let buffer = '';
+  let failure;
+  function disconnect(error) {
+    failure ??= error;
+    for (const request of pending.values()) request.reject(failure);
+    pending.clear();
+  }
+  child.once('error', disconnect);
+  child.once('exit', () => disconnect(new Error('Chromium exited')));
+  input.on('error', disconnect);
+  output.on('error', disconnect);
+  output.once('end', () => disconnect(new Error('Chromium pipe disconnected')));
+  output.setEncoding('utf8');
+  output.on('data', chunk => {
+    buffer += chunk;
+    if (buffer.length > 16 * 1024 * 1024) {
+      disconnect(new Error('Chromium response exceeded limit'));
+      return;
+    }
+    let end;
+    while ((end = buffer.indexOf('\0')) >= 0) {
+      const text = buffer.slice(0, end);
+      buffer = buffer.slice(end + 1);
+      let message;
+      try { message = JSON.parse(text); } catch (error) { disconnect(error); return; }
+      if (message === null || typeof message !== 'object' || Array.isArray(message)) {
+        disconnect(new Error('Invalid Chromium pipe frame'));
+        return;
       }
-    } catch (e) {}
+      const request = pending.get(message.id);
+      if (!request) continue;
+      pending.delete(message.id);
+      if (message.error) request.reject(new Error(`CDP error ${message.error.code}`));
+      else request.resolve(message.result);
+    }
+  });
+
+  async function send(method, params = {}, sessionId) {
+    if (failure) throw failure;
+    const budget = Math.min(4000, deadline - performance.now());
+    if (budget <= 0) throw new Error('Chromium operation deadline exceeded');
+    const id = ++nextId;
+    let timeout;
+    try {
+      return await new Promise((resolve, reject) => {
+        timeout = setTimeout(() => reject(new Error(`${method} timed out`)), budget);
+        pending.set(id, { resolve, reject });
+        input.write(JSON.stringify({ id, method, params, sessionId }) + '\0');
+      });
+    } finally {
+      clearTimeout(timeout);
+      pending.delete(id);
+    }
   }
 
-  const programFiles = process.env['ProgramFiles'] || 'C:\\Program Files';
-  const programFilesX86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
+  function close(error = new Error('Chromium pipe closed')) {
+    disconnect(error);
+    input.destroy();
+    output.destroy();
+  }
+  return { send, close };
+}
 
-  const alternatives = [
-    path.join(programFiles, 'Google', 'Chrome', 'Application', 'chrome.exe'),
-    path.join(programFilesX86, 'Google', 'Chrome', 'Application', 'chrome.exe'),
-    path.join(programFiles, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-    path.join(programFilesX86, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-    '/usr/bin/google-chrome',
-    '/usr/bin/google-chrome-stable',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-    '/snap/bin/chromium',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/Applications/Chromium.app/Contents/MacOS/Chromium'
-  ];
+function groupExists(pid) {
+  if (!pid) return false;
+  try { process.kill(-pid, 0); return true; } catch (error) {
+    if (error.code === 'ESRCH') return false;
+    throw error;
+  }
+}
 
-  for (const p of alternatives) {
-    if (fs.existsSync(p)) return p;
+async function stopGroup(pid) {
+  for (const signal of ['SIGTERM', 'SIGKILL']) {
+    if (!groupExists(pid)) return;
+    try { process.kill(-pid, signal); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+    for (let check = 0; check < 15; check++) {
+      if (!groupExists(pid)) return;
+      await delay(100);
+    }
+  }
+  if (groupExists(pid)) throw new Error('Chromium process group remains');
+}
+
+async function proveSandbox(client) {
+  const { product } = await client.send('Browser.getVersion');
+  const { targetId } = await client.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await client.send('Target.attachToTarget', { targetId, flatten: true });
+  const navigation = await client.send('Page.navigate', { url: 'chrome://sandbox/' }, sessionId);
+  if (navigation.errorText) throw new Error('Chromium internal sandbox page navigation failed');
+  for (let check = 0; check < 15; check++) {
+    const { result } = await client.send('Runtime.evaluate', {
+      expression: `(() => {
+        if (location.href !== 'chrome://sandbox/' || !document.querySelector('#evaluation')?.innerText) return null;
+        return { evaluation: document.querySelector('#evaluation').innerText,
+          rows: Object.fromEntries(Array.from(document.querySelectorAll('tr'), row => Array.from(row.cells, cell => cell.innerText.trim()))) };
+      })()`,
+      returnByValue: true
+    }, sessionId);
+    if (!result?.value) { await delay(100); continue; }
+    const { evaluation, rows } = result.value;
+    const verified = /adequately sandboxed\.$/.test(evaluation) && !evaluation.includes('NOT') &&
+      (rows['Layer 1 Sandbox'] === 'Namespace' || rows['Namespace Sandbox'] === 'Yes') &&
+      rows['PID namespaces'] === 'Yes' && rows['Network namespaces'] === 'Yes' && rows['Seccomp-BPF sandbox'] === 'Yes';
+    if (!verified) throw new Error('Chromium sandbox protections not verified');
+    return { product, sandbox: rows };
+  }
+  throw new Error('Sandbox status was not rendered');
+}
+
+async function withSandboxedBrowser(observe) {
+  const scratch = mkdtempSync('/tmp/medesign-sandbox-');
+  const profile = `${scratch}/profile`;
+  let child;
+  let client;
+  let result;
+  let interrupted = false;
+  const deadline = performance.now() + 18_000;
+  const interrupt = () => { interrupted = true; client?.close(new Error('Browser operation interrupted')); };
+  process.on('SIGTERM', interrupt);
+  process.on('SIGINT', interrupt);
+  try {
+    mkdirSync(profile, { mode: 0o700 });
+    child = spawn(approvedChrome, [
+      '--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
+      '--disable-component-update', '--disable-crash-reporter', '--disable-crashpad-for-testing',
+      '--password-store=basic', `--user-data-dir=${profile}`, '--remote-debugging-pipe', 'about:blank'
+    ], {
+      detached: true,
+      env: { HOME: scratch, XDG_CACHE_HOME: `${scratch}/cache`, XDG_CONFIG_HOME: `${scratch}/config`, LANG: 'C.UTF-8' },
+      stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe']
+    });
+    client = connectPipe(child, deadline);
+    const sandbox = await proveSandbox(client).catch(error => { throw new Error('Sandbox proof failed: ' + error.message); });
+    result = { ...sandbox, ...await observe(client) };
+    await client.send('Browser.close');
+  } finally {
+    client?.close();
+    try {
+      try { await stopGroup(child?.pid); } finally { rmSync(scratch, { recursive: true, force: true }); }
+      if (existsSync(scratch)) throw new Error('Temporary profile remains');
+      await verifyNoBrowserProcesses();
+    } catch (error) {
+      throw new Error('RECOVERY_REQUIRED: ' + error.message);
+    } finally {
+      process.removeListener('SIGTERM', interrupt);
+      process.removeListener('SIGINT', interrupt);
+    }
+  }
+  if (interrupted) throw new Error('Browser operation interrupted');
+  return result;
+}
+
+async function verifyNoBrowserProcesses() {
+  for (let attempt = 0; attempt < 15; attempt++) {
+    const running = readdirSync('/proc').filter(pid => /^\d+$/.test(pid)).some(pid => {
+      try { return /^(chrome|chrome_crashpad)$/.test(readFileSync('/proc/' + pid + '/comm', 'utf8').trim()); }
+      catch (error) { if (error.code === 'ENOENT' || error.code === 'ESRCH') return false; throw error; }
+    });
+    if (!running) return;
+    await delay(100);
+  }
+  throw new Error('Chromium helpers remain after cleanup');
+}
+
+const { createHash } = require('node:crypto');
+const { linkSync, readFileSync, realpathSync, statSync, writeFileSync } = require('node:fs');
+
+const approvedChrome = '/ms-playwright/chromium-1248/chrome-linux64/chrome';
+const approvedChromeSHA = '1bcad71ad1bff85955db13c6d8dd9f32374934d5a5cb079b526c46fb51f9bd97';
+const approvedFixture = '/medesign-input/Browser-Fixture.html';
+const approvedFixtureSHA = 'ae1dc69984a503e73151238d4aa19230e9a6d3cef316b12dca234f72b7055927';
+const approvedOutput = '/tmp/medesign-output';
+const renderedFixtures = [
+  {
+    "id": "positive",
+    "basename": "wp13-positive.html",
+    "sha256": "8e9b43b60f3fad14590d7c88503692349bf6b2fa336948cad4cc396d69597511",
+    "checks": [
+      "readiness",
+      "contrast",
+      "keyboard",
+      "targets",
+      "text-resize",
+      "reflow",
+      "writing-systems",
+      "motion"
+    ]
+  },
+  {
+    "id": "seeded",
+    "basename": "wp13-seeded.html",
+    "sha256": "81b98d021adbde15eba899d8c38f153c10478d825736aabb5fd5ad03b4b93b99",
+    "checks": [
+      "readiness",
+      "contrast",
+      "keyboard",
+      "targets",
+      "text-resize",
+      "reflow",
+      "writing-systems",
+      "motion"
+    ]
+  },
+  {
+    "id": "complex",
+    "basename": "wp13-complex.html",
+    "sha256": "56fbd4d04979cf392aa1c988a058b908807889e1109b2b258eed0bd8dfaf98dc",
+    "checks": [
+      "readiness",
+      "contrast",
+      "keyboard",
+      "targets",
+      "text-resize",
+      "reflow",
+      "writing-systems",
+      "motion"
+    ]
+  },
+  {
+    "id": "blank",
+    "basename": "wp13-blank.html",
+    "sha256": "db7db5206e1843dfac89040c1905fd96b35273b2a8f6b38f8af47c3db157ba0b",
+    "checks": [
+      "readiness",
+      "contrast",
+      "keyboard",
+      "targets",
+      "text-resize",
+      "reflow",
+      "writing-systems",
+      "motion"
+    ]
+  },
+  {
+    "id": "asset-fault",
+    "basename": "wp13-asset-fault.html",
+    "sha256": "1863471cd0a1f8543d9f5f0f45be4a71e6c13f9902c7744caa6517a1fe257fdd",
+    "checks": [
+      "readiness",
+      "contrast",
+      "keyboard",
+      "targets",
+      "text-resize",
+      "reflow",
+      "writing-systems",
+      "motion"
+    ]
+  },
+  {
+    "id": "zero-targets",
+    "basename": "wp13-zero-targets.html",
+    "sha256": "ed41bcede3c1a246cc81d39cef28c0868ed100ab21e20fe8e913b12786d4a46a",
+    "checks": [
+      "readiness",
+      "contrast",
+      "keyboard",
+      "targets",
+      "text-resize",
+      "reflow",
+      "writing-systems",
+      "motion"
+    ]
+  }
+];
+const renderedFixturePath = name => '/medesign-input/' + name;
+const fixtureSuiteSHA = "8fc52e24282c16525ca1e3c30a50cf589ed174d6fffe59c0942e31ce49de3832";
+
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+
+function isIsolatedRuntime(target) {
+  if (process.platform !== 'linux' || process.getuid() === 0 || typeof fetch !== 'function' || typeof WebSocket !== 'function') return false;
+  try {
+    const status = readFileSync('/proc/self/status', 'utf8');
+    const interfaces = readFileSync('/proc/net/dev', 'utf8').trim().split('\n').slice(2);
+    const mounts = readFileSync('/proc/self/mountinfo', 'utf8').split('\n').map(line => line.split(' '));
+    const isReadOnly = mount => mounts.some(fields => fields[4] === mount && fields[5].split(',').includes('ro'));
+    return existsSync('/.dockerenv') && /^NoNewPrivs:\s+1$/m.test(status) && /^Seccomp:\s+2$/m.test(status) && /^CapEff:\s+0+$/m.test(status) &&
+      interfaces.length === 1 && /^\s*lo:/.test(interfaces[0]) && readFileSync('/proc/net/route', 'utf8').trim().split('\n').length === 1 &&
+      isReadOnly('/') && isReadOnly(target) && mounts.some(fields => fields[4] === '/tmp' && fields.join(' ').includes(' - tmpfs ')) &&
+      !existsSync('/var/run/docker.sock') && !existsSync('/run/docker.sock');
+  } catch {
+    return false;
+  }
+}
+
+function isApprovedInvocation(operation, args) {
+  const validAudit = args.length === 1 || (args.length === 2 && args[1] === '--json');
+  const validSnapshot = args.length === 3 && args[1] === '--out' && args[2] === approvedOutput;
+  return ((operation === 'audit' && validAudit) || (operation === 'snapshot' && validSnapshot));
+}
+
+function readApprovedFixture(operation, target, expectedSHA) {
+  if (realpathSync(target) !== target || realpathSync(approvedChrome) !== approvedChrome ||
+      !statSync(target).isFile() || statSync(target).size > 24576 ||
+      digest(readFileSync(approvedChrome)) !== approvedChromeSHA) return null;
+  const fixture = readFileSync(target);
+  if (digest(fixture) !== expectedSHA) return null;
+  if (operation === 'snapshot') {
+    const output = statSync(approvedOutput);
+    if (realpathSync(approvedOutput) !== approvedOutput || !output.isDirectory() ||
+        output.uid !== process.getuid() || (output.mode & 0o077) !== 0) return null;
+  }
+  return fixture;
+}
+
+const renderModes = ['PASS', 'FAIL', 'INCOMPLETE', 'NOT_APPLICABLE'];
+
+function renderedCheck(id, status, observed, reason) {
+  if (!renderModes.includes(status)) throw new Error('Invalid rendered check status');
+  return { id, applicability: status === 'NOT_APPLICABLE' ? 'NOT_APPLICABLE' : 'APPLICABLE', status, observed, reason };
+}
+
+function colorValues(text) {
+  const parts = text.match(/^rgba?\(\s*([^)]*)\)$/);
+  if (parts) {
+    const [r,g,b,a=1] = parts[1].split(',').map(Number);
+    return [r/255,g/255,b/255,a];
+  }
+  const srgb = text.match(/^color\(srgb\s+([^)]*)\)$/);
+  if (srgb) {
+    const [r,g,b,a=1] = srgb[1].replace('/', ' ').trim().split(/\s+/).map(Number);
+    return [r,g,b,a];
   }
   return null;
 }
 
-const chromePath = findChromium();
-if (!chromePath) {
-  console.error('Error: Chromium/Chrome binary not found on system.');
-  process.exit(2);
+function over(source, background) {
+  return source.slice(0,3).map((value,index)=>value*source[3]+background[index]*(1-source[3]));
 }
 
-// Minimal JSON-RPC CDP Client over Node's native global WebSocket
-class CDPClient {
-  constructor(port) {
-    this.port = port;
-    this.ws = null;
-    this.msgId = 0;
-    this.callbacks = new Map();
-  }
+function contrastRatio(a,b) {
+  const linear = c => c <= 0.04045 ? c/12.92 : ((c+0.055)/1.055)**2.4;
+  const luminance = rgb => linear(rgb[0])*0.2126+linear(rgb[1])*0.7152+linear(rgb[2])*0.0722;
+  const x=luminance(a), y=luminance(b);
+  return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);
+}
 
-  async connect(targetUrl) {
-    const res = await fetch(`http://127.0.0.1:${this.port}/json/new`, { method: 'PUT' });
-    const target = await res.json();
-    this.targetId = target.id;
-    this.ws = new WebSocket(target.webSocketDebuggerUrl);
-
-    await new Promise((resolve, reject) => {
-      this.ws.onopen = resolve;
-      this.ws.onerror = reject;
-    });
-
-    this.ws.onmessage = (event) => {
-      const msg = JSON.parse(event.data);
-      if (msg.id && this.callbacks.has(msg.id)) {
-        const { resolve, reject } = this.callbacks.get(msg.id);
-        this.callbacks.delete(msg.id);
-        if (msg.error) reject(msg.error);
-        else resolve(msg.result);
-      }
-    };
-  }
-
-  send(method, params = {}) {
-    return new Promise((resolve, reject) => {
-      const id = ++this.msgId;
-      this.callbacks.set(id, { resolve, reject });
-      this.ws.send(JSON.stringify({ id, method, params }));
-    });
-  }
-
-  async close() {
-    if (this.ws) {
-      try { this.ws.close(); } catch (e) {}
+function measureContrast(samples) {
+  const colors = text => {
+    const parsed=colorValues(text);
+    return parsed?.every(n=>Number.isFinite(n)&&n>=0&&n<=1)?parsed:null;
+  };
+  const observed=samples.map(sample=>{
+    const foreground=colors(sample.color);
+    const backgrounds=sample.layers.map(layer=>colors(layer.background));
+    if(!foreground || backgrounds.some(value=>!value) || sample.layers.some(layer=>
+      layer.image!=='none' || layer.opacity!=='1' || layer.filter!=='none' || layer.blend!=='normal')) {
+      return {subject:sample.subject,status:'INCOMPLETE',reason:'Complex or unresolved rendered background'};
     }
-    try {
-      await fetch(`http://127.0.0.1:${this.port}/json/close/${this.targetId}`, { method: 'PUT' });
-    } catch (e) {}
-  }
+    if(!Number.isFinite(sample.size)||!Number.isFinite(sample.weight)) return {subject:sample.subject,status:'INCOMPLETE',reason:'Unresolved text metrics'};
+    const background=backgrounds.reduceRight((behind,front)=>over(front,behind),[1,1,1]);
+    const ratio=contrastRatio(over(foreground,background),background);
+    const threshold=sample.size>=24 || (sample.size>=14*96/72 && sample.weight>=700)?3:4.5;
+    return {subject:sample.subject,ratio,threshold,status:ratio>=threshold?'PASS':'FAIL'};
+  });
+  const complete=observed.length===22 && !observed.some(row=>row.status==='INCOMPLETE');
+  const status=observed.some(row=>row.status==='FAIL')?'FAIL':complete?'PASS':'INCOMPLETE';
+  return renderedCheck('contrast',status,observed,'Unrounded computed colors for 21 ordered subjects and one large-text subject');
 }
 
-async function runAudit() {
-  const cdpPort = 9444 + Math.floor(Math.random() * 200);
-  const chromeProcess = spawn(chromePath, [
-    '--headless=new',
-    `--remote-debugging-port=${cdpPort}`,
-    '--no-first-run',
-    '--disable-gpu',
-    '--no-sandbox',
-    '--disable-extensions',
-    '--mute-audio',
-    '--hide-scrollbars'
-  ]);
+function measureTargets(targets) {
+  const tooSmall=target=>target.width<24 || target.height<24;
+  const observed=targets.map(target=>{
+    if(!tooSmall(target)) return {...target,criterion:'24x24',status:'PASS'};
+    const x=target.left+target.width/2, y=target.top+target.height/2;
+    const neighbors=targets.filter(other=>other.id!==target.id);
+    const violation=neighbors.some(other=>{
+      if(tooSmall(other)) return Math.hypot(x-other.left-other.width/2,y-other.top-other.height/2)<24;
+      const dx=Math.max(other.left-x,0,x-other.right);
+      const dy=Math.max(other.top-y,0,y-other.bottom);
+      return Math.hypot(dx,dy)<12;
+    });
+    return {...target,criterion:'24px diameter spacing circles',status:violation?'FAIL':'PASS'};
+  });
+  if(!observed.length) return renderedCheck('targets','NOT_APPLICABLE',observed,'Declared no-target fixture');
+  return renderedCheck('targets',observed.some(row=>row.status==='FAIL')?'FAIL':'PASS',observed,'Effective target and spacing for fixture controls');
+}
 
-  // Wait for CDP readiness
-  let ready = false;
-  for (let i = 0; i < 25; i++) {
-    try {
-      const r = await fetch(`http://127.0.0.1:${cdpPort}/json/version`);
-      if (r.ok) { ready = true; break; }
-    } catch (e) {}
-    await new Promise(res => setTimeout(res, 100));
+async function auditRenderedFixture(client, session, fixture) {
+  const send=(method,params={})=>client.send(method,params,session);
+  const evaluate=async (expression,awaitPromise=false)=>{
+    const result=await send('Runtime.evaluate',{expression,awaitPromise,returnByValue:true});
+    if(result.exceptionDetails || !Object.hasOwn(result.result || {},'value')) throw new Error('Fixture evaluation unavailable');
+    return result.result.value;
+  };
+  const inspect=(fn)=>evaluate('('+fn.toString()+')()');
+  const checks=[];
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+  const ready=await evaluate('(async()=>{await document.fonts.ready;return '+String(function(){
+    const sheet=document.querySelector('#suite');
+    return {origin:location.href,title:document.title,loaded:document.readyState==='complete',
+      content:Boolean(sheet && sheet.querySelector('h1')?.innerText), scriptReady:document.documentElement.dataset.scriptReady==='true',
+      assets:[...document.images].map(img=>img.complete&&img.naturalWidth>0),
+      fonts:[...document.fonts].map(font=>({family:font.family,status:font.status}))};
+  })+'()})()',true);
+  const usable=ready.origin==='about:blank' && ready.title==='meDesign WP-13 '+fixture.id && ready.loaded && ready.content && ready.scriptReady &&
+    ready.assets.every(Boolean) && ready.fonts.every(font=>font.status!=='error');
+  checks.push(renderedCheck('readiness',usable?'PASS':'INCOMPLETE',ready,'Root, document, required fonts and assets'));
+  if(!usable){
+    for(const check of fixture.checks.slice(1)) checks.push(renderedCheck(check,'INCOMPLETE',null,'Fixture readiness was not established'));
+    return {checks,environment:{width:800,height:600,dpr:1}};
   }
 
-  if (!ready) {
-    chromeProcess.kill();
-    console.error('Failed to connect to headless Chromium instance.');
-    process.exit(1);
+  const collected=await inspect(function(){
+    const samples=[...document.querySelectorAll('[data-sample],#large')].slice(0,64).map(el=>{
+      const style=getComputedStyle(el),layers=[];
+      for(let node=el;node;node=node.parentElement){
+        const ancestor=getComputedStyle(node);
+        layers.push({background:ancestor.backgroundColor,image:ancestor.backgroundImage,
+          opacity:ancestor.opacity,filter:ancestor.filter,blend:ancestor.mixBlendMode});
+      }
+      return {subject:el.id||el.textContent.trim(),size:parseFloat(style.fontSize),weight:parseFloat(style.fontWeight),color:style.color,layers};
+    });
+    const targets=[...document.querySelectorAll('button')].map(el=>{
+      const {x:left,y:top,right,bottom,width,height}=el.getBoundingClientRect();
+      return {id:el.id,left,top,right,bottom,width,height};
+    });
+    return {samples,targets};
+  });
+  checks.push(measureContrast(collected.samples));
+  const key=async name=>{
+    const codes={Tab:9,Enter:13};
+    for(const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent',
+      {type,key:name,code:name,windowsVirtualKeyCode:codes[name],nativeVirtualKeyCode:codes[name],
+        ...(type==='keyDown' && name==='Enter'?{text:'\r',unmodifiedText:'\r'}:{})});
+  };
+
+  if(collected.targets.length){
+    await key('Tab');
+    const focus=await inspect(function(){
+      const el=document.activeElement, style=getComputedStyle(el), bounds=el.getBoundingClientRect();
+      const visible=[0.1,0.5,0.9].some(fx=>[0.1,0.5,0.9].some(fy=>
+        el.contains(document.elementFromPoint(bounds.x+bounds.width*fx,bounds.y+bounds.height*fy))));
+      return {target:el.id,style:style.outlineStyle,width:parseFloat(style.outlineWidth),unobscured:visible,visible:el.matches(':focus-visible')};
+    });
+    await key('Enter');
+    const action=await evaluate('document.querySelector("#action").getAttribute("aria-expanded") === "true"');
+    const status=focus.target==='action' && focus.visible && focus.width>0 && focus.style!=='none' && focus.unobscured && action?'PASS':'FAIL';
+    checks.push(renderedCheck('keyboard',status,{...focus,action},'Actual Tab and activation on the declared control'));
+  } else {
+    checks.push(renderedCheck('keyboard',fixture.id==='zero-targets'?'NOT_APPLICABLE':'INCOMPLETE',null,'No declared interactive control to exercise'));
   }
+  checks.push(!collected.targets.length&&fixture.id!=='zero-targets'?
+    renderedCheck('targets','INCOMPLETE',[],'Required controls missing'):measureTargets(collected.targets));
 
-  const client = new CDPClient(cdpPort);
-  await client.connect();
+  const geometry=()=>inspect(function(){
+    const element=document.querySelector('#resize');
+    return {size:parseFloat(getComputedStyle(element).fontSize),width:innerWidth,scroll:document.documentElement.scrollWidth,
+      nestedWidth:element.clientWidth,nestedScroll:element.scrollWidth,content:element.innerText.includes('browser preference')};
+  });
+  const original=await geometry();
+  await send('Page.setFontSizes',{fontSizes:{standard:original.size*2}});
+  const enlarged=await geometry();
+  const resized=enlarged.size>=original.size*2;
+  checks.push(renderedCheck('text-resize',!resized?'INCOMPLETE':enlarged.content&&enlarged.nestedScroll<=enlarged.nestedWidth?'PASS':'FAIL',
+    {original,enlarged},'Chromium default text-size change with measured CSS size and nested clipping'));
+  await send('Page.setFontSizes',{fontSizes:{standard:original.size}});
+  await send('Emulation.setDeviceMetricsOverride',{width:320,height:600,deviceScaleFactor:1,mobile:false});
+  const reflow=await geometry();
+  checks.push(renderedCheck('reflow',reflow.width!==320?'INCOMPLETE':reflow.scroll<=320&&reflow.nestedScroll<=reflow.nestedWidth?'PASS':'FAIL',
+    reflow,'320 CSS px viewport measured separately from text enlargement'));
+  await send('Emulation.setDeviceMetricsOverride',{width:800,height:600,deviceScaleFactor:1,mobile:false});
 
-  // Full 7-Condition Test Matrix:
-  // 3 Viewports (Mobile, Tablet, Desktop) × 2 Themes (Dark, Light) + Windows High Contrast (forced-colors: active)
-  const testMatrix = [
-    { viewport: { name: 'Mobile', width: 390, height: 844, isMobile: true }, theme: 'dark', forcedColors: false },
-    { viewport: { name: 'Mobile', width: 390, height: 844, isMobile: true }, theme: 'light', forcedColors: false },
-    { viewport: { name: 'Tablet', width: 820, height: 1180, isMobile: true }, theme: 'dark', forcedColors: false },
-    { viewport: { name: 'Tablet', width: 820, height: 1180, isMobile: true }, theme: 'light', forcedColors: false },
-    { viewport: { name: 'Desktop', width: 1440, height: 900, isMobile: false }, theme: 'dark', forcedColors: false },
-    { viewport: { name: 'Desktop', width: 1440, height: 900, isMobile: false }, theme: 'light', forcedColors: false },
-    // Condition 7: Windows High Contrast Emulation (forced-colors: active)
-    { viewport: { name: 'Desktop', width: 1440, height: 900, isMobile: false }, theme: 'forced-colors', forcedColors: true }
-  ];
-
-  if (isStress) {
-    testMatrix.push(
-      { viewport: { name: 'Mobile-200%', width: 390, height: 844, isMobile: true }, theme: 'light', forcedColors: false, stress: 'text-200' },
-      { viewport: { name: 'Mobile-RTL', width: 390, height: 844, isMobile: true }, theme: 'light', forcedColors: false, stress: 'rtl' }
-    );
+  await send('DOM.enable');
+  await send('CSS.enable');
+  const dom=await send('DOM.getDocument');
+  const fontEvidence=[];
+  for(const selector of ['#thai','#rtl']){
+    const {nodeId}=await send('DOM.querySelector',{nodeId:dom.root.nodeId,selector});
+    const {fonts}=await send('CSS.getPlatformFontsForNode',{nodeId});
+    fontEvidence.push({selector,fonts});
   }
+  const scripts=await inspect(function(){
+    return ['#thai','#rtl'].map(selector=>{
+      const el=document.querySelector(selector),style=getComputedStyle(el),range=document.createRange();
+      range.selectNodeContents(el);
+      return {lang:el.lang,direction:style.direction,textWidth:range.getBoundingClientRect().width,
+        height:el.getBoundingClientRect().height,clipped:el.scrollWidth>el.clientWidth};
+    });
+  });
+  const glyphs=fontEvidence.every((row,i)=>row.fonts.some(font=>font.glyphCount>0 && font.familyName===(i===0?'Loma':'FreeSerif')));
+  checks.push(renderedCheck('writing-systems',glyphs&&scripts[0].lang==='th'&&scripts[1].direction==='rtl'&&scripts.every(row=>row.textWidth>0&&!row.clipped)?'PASS':'INCOMPLETE',
+    {fonts:fontEvidence,scripts},'Measured Thai and RTL separately, including actual glyph-bearing platform fonts'));
 
-  const auditResults = [];
+  if(!collected.targets.length) {
+    checks.push(renderedCheck('motion',fixture.id==='zero-targets'?'NOT_APPLICABLE':'INCOMPLETE',null,'No declared interaction'));
+  } else {
+    const sample=()=>inspect(function(){
+      const panel=document.querySelector('#panel');
+      return {time:performance.now(),open:document.querySelector('#action').getAttribute('aria-expanded'),
+        animations:panel.getAnimations().length,duration:getComputedStyle(panel).transitionDuration,state:panel.innerText};
+    });
+    const before=await sample();
+    const frames=await evaluate('new Promise(resolve=>{const frames=[];const measure=time=>{frames.push(time);if(frames.length===6) resolve(frames);else requestAnimationFrame(measure);};requestAnimationFrame(measure);})',true);
+    await key('Enter');
+    const interrupted=await sample();
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+    await key('Enter');
+    const reduced=await sample();
+    const observed={before,frames,interrupted,reduced};
+    checks.push(renderedCheck('motion',before.open==='true'&&before.animations>0&&frames[1]>frames[0]&&
+      interrupted.open==='false'&&interrupted.state==='Panel closed'&&reduced.animations===0&&reduced.duration==='0s'&&
+      reduced.open==='true'&&reduced.state==='Panel open'?'PASS':'FAIL',observed,'Task transition, interruption and reduced-motion controls'));
+  }
+  return {checks,environment:{width:800,height:600,dpr:1,reflowWidth:320,locale:'en-US',input:'keyboard',motion:['no-preference','reduce']}};
+}
+
+
+async function inspectFixture(client, fixture, operation, subject) {
+  const { targetId } = await client.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await client.send('Target.attachToTarget', { targetId, flatten: true });
+  await client.send('Target.activateTarget', { targetId });
+  await client.send('Page.enable', {}, sessionId);
+  const { frameTree } = await client.send('Page.getFrameTree', {}, sessionId);
+  if (frameTree.frame.url !== 'about:blank') throw new Error('Unapproved fixture target origin');
+  if (subject) await client.send('Emulation.setLocaleOverride', { locale: 'en-US' }, sessionId);
+  await client.send('Page.setDocumentContent', { frameId: frameTree.frame.id, html: fixture.toString('utf8') }, sessionId);
+  await client.send('Emulation.setDeviceMetricsOverride', { width: 800, height: 600, deviceScaleFactor: 1, mobile: false }, sessionId);
+  if (subject && operation === 'audit') return auditRenderedFixture(client, sessionId, subject);
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const { result, exceptionDetails } = await client.send('Runtime.evaluate', {
+      expression: `(() => {
+        if (location.href !== 'about:blank' || document.readyState !== 'complete') return null;
+        const button = document.querySelector('button');
+        return { title: document.title, heading: document.querySelector('h1')?.innerText,
+          buttonLabel: button?.innerText, buttonHeight: button?.getBoundingClientRect().height };
+      })()`, returnByValue: true
+    }, sessionId);
+    if (exceptionDetails) throw new Error('Unable to read rendered fixture');
+    if (!result?.value) { await delay(100); continue; }
+    const ready = subject ? subject.id === 'positive' && result.value.title === 'meDesign WP-13 positive' &&
+      result.value.heading === 'Restricted rendered evidence fixture' : result.value.title === 'meDesign isolated browser evidence' &&
+      result.value.heading === 'Isolated browser evidence' && result.value.buttonLabel === 'Local fixture' && result.value.buttonHeight >= 44;
+    if (!ready) throw new Error('Rendered fixture evidence incomplete');
+    if (operation === 'audit') return { observation: result.value };
+    const { data } = await client.send('Page.captureScreenshot', { format: 'png' }, sessionId);
+    const png = Buffer.from(data, 'base64');
+    if (png.length < 33 || png.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' ||
+        png.toString('ascii', 12, 16) !== 'IHDR' || png.readUInt32BE(16) !== 800 || png.readUInt32BE(20) !== 600) {
+      throw new Error('Snapshot is not the expected PNG');
+    }
+    return { png };
+  }
+  throw new Error('Rendered fixture did not become ready');
+}
+
+async function runBrowserOperation(operation, args) {
+  const json = operation === 'audit' && args.includes('--json');
+  const target = args[0];
+  const subject = renderedFixtures.find(fixture => renderedFixturePath(fixture.basename) === target);
+  if (process.env.MEDESIGN_BROWSER_READY !== '1' || (!subject && target !== approvedFixture) ||
+      (subject && operation === 'snapshot' && subject.id !== 'positive') || !isApprovedInvocation(operation, args) || !isIsolatedRuntime(target)) {
+    return runBrowserContainment(operation, args);
+  }
+  let fixture;
+  try { fixture = readApprovedFixture(operation, target, subject?.sha256 ?? approvedFixtureSHA); } catch { /* An unavailable input is a denial. */ }
+  if (!fixture) return runBrowserContainment(operation, args);
 
   try {
-    await client.send('Page.enable');
-    await client.send('DOM.enable');
-    await client.send('Runtime.enable');
-
-    for (const testCase of testMatrix) {
-      const vp = testCase.viewport;
-      const th = testCase.theme;
-
-      // Set Device Metrics
-      await client.send('Emulation.setDeviceMetricsOverride', {
-        width: vp.width,
-        height: vp.height,
-        deviceScaleFactor: 2,
-        mobile: vp.isMobile
-      });
-
-      // Set Emulated Color Scheme and Forced Colors
-      const features = [
-        { name: 'prefers-color-scheme', value: testCase.forcedColors ? 'dark' : th }
-      ];
-      if (testCase.forcedColors) {
-        features.push({ name: 'forced-colors', value: 'active' });
-      } else {
-        features.push({ name: 'forced-colors', value: 'none' });
+    const result = await withSandboxedBrowser(client => inspectFixture(client, fixture, operation, subject));
+    const evidence = { browser: result.product, control: 'OWNED_PIPE', sandbox: result.sandbox, cleanup: 'VERIFIED' };
+    if (subject) Object.assign(evidence, { fixture: subject.id, fixtureSHA256: subject.sha256, suiteSHA256: fixtureSuiteSHA });
+    if (operation === 'snapshot') {
+      const stage = mkdtempSync(approvedOutput + '/.write-');
+      try {
+        const image = stage + '/fixture.png';
+        writeFileSync(image, result.png, { flag: 'wx', mode: 0o600 });
+        linkSync(image, approvedOutput + '/fixture.png');
+      } finally {
+        rmSync(stage, { recursive: true, force: true });
       }
-
-      await client.send('Emulation.setEmulatedMedia', {
-        media: 'screen',
-        features
-      });
-
-      // Navigate
-      await client.send('Page.navigate', { url: fileUrl });
-      await new Promise(res => setTimeout(res, 250)); // Wait for render and styles to settle
-
-      if (testCase.stress === 'text-200') {
-        await client.send('Runtime.evaluate', {
-          expression: `(() => { document.documentElement.style.fontSize = '200%'; })()`
-        });
-        await new Promise(res => setTimeout(res, 100));
-      } else if (testCase.stress === 'rtl') {
-        await client.send('Runtime.evaluate', {
-          expression: `(() => { document.documentElement.setAttribute('dir', 'rtl'); })()`
-        });
-        await new Promise(res => setTimeout(res, 100));
-      }
-
-      // Dispatch real keyboard Tab navigation event
-      await client.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
-      await client.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
-      await new Promise(res => setTimeout(res, 50));
-
-      // Perform in-page inspection
-      const inspectExpr = `
-        (() => {
-          // Relative luminance calculator
-          function getLuminance(r, g, b) {
-            const [rs, gs, bs] = [r, g, b].map(c => {
-              c = c / 255;
-              return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-            });
-            return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
-          }
-
-          // Shared 1x1 canvas for hardware-exact pixel color rasterization
-          const pixelCanvas = document.createElement('canvas');
-          pixelCanvas.width = 1;
-          pixelCanvas.height = 1;
-          const pixelCtx = pixelCanvas.getContext('2d', { willReadFrequently: true });
-
-          function parseRgba(colorStr) {
-            if (!colorStr) return [0, 0, 0, 1];
-            try {
-              pixelCtx.clearRect(0, 0, 1, 1);
-              pixelCtx.fillStyle = colorStr;
-              pixelCtx.fillRect(0, 0, 1, 1);
-              const d = pixelCtx.getImageData(0, 0, 1, 1).data;
-              return [d[0], d[1], d[2], d[3] / 255];
-            } catch (e) {
-              return [255, 255, 255, 1];
-            }
-          }
-
-          function getContrastRatio(fgRgb, bgRgb) {
-            const l1 = getLuminance(fgRgb[0], fgRgb[1], fgRgb[2]);
-            const l2 = getLuminance(bgRgb[0], bgRgb[1], bgRgb[2]);
-            const lighter = Math.max(l1, l2);
-            const darker = Math.min(l1, l2);
-            return (lighter + 0.05) / (darker + 0.05);
-          }
-
-          function isDemoAntiPattern(el) {
-            return el.closest('.con') || el.classList.contains('con') || el.closest('[data-anti-pattern]') || el.classList.contains('btn-slop') || el.closest('.cmp-col:has(.btn-slop)') || el.closest('.cmp-col:has(.thai-crop-bad)');
-          }
-
-          // Test 1: Hit-Target Dimensions (min 44x44px for touch)
-          const buttons = Array.from(document.querySelectorAll('button, [role="button"], a.btn, .action-btn, .pill-btn-container, .telemetry-btn, .btn-ring')).filter(b => !isDemoAntiPattern(b));
-          const hitTargetViolations = [];
-          buttons.forEach(b => {
-            const rect = b.getBoundingClientRect();
-            if (rect.width > 0 && rect.height > 0) {
-              if (rect.width < 43.5 || rect.height < 43.5) {
-                hitTargetViolations.push({
-                  tag: b.tagName.toLowerCase(),
-                  text: b.textContent.trim().slice(0, 20),
-                  width: Math.round(rect.width),
-                  height: Math.round(rect.height)
-                });
-              }
-            }
-          });
-
-          // Test 2: Real Computed Contrast Ratio against actual background
-          const texts = Array.from(document.querySelectorAll('h1, h2, h3, p, td, th, span, label, .visual-surface')).filter(el => {
-            return !isDemoAntiPattern(el) && el.children.length === 0 && el.textContent.trim().length > 0;
-          }).slice(0, 20);
-
-          let minContrast = 21.0;
-          const debugContrast = [];
-
-          texts.forEach(el => {
-            const cs = window.getComputedStyle(el);
-            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return;
-
-            const fg = parseRgba(cs.color);
-            let solidBg = [9, 9, 11];
-            const overlays = [];
-
-            let p = el;
-            while (p && p !== document) {
-              const bgStr = window.getComputedStyle(p).backgroundColor;
-              if (bgStr && bgStr !== 'transparent') {
-                const rgba = parseRgba(bgStr);
-                if (rgba[3] >= 0.90) {
-                  solidBg = [rgba[0], rgba[1], rgba[2]];
-                  break;
-                } else if (rgba[3] > 0) {
-                  overlays.unshift(rgba);
-                }
-              }
-              p = p.parentElement;
-            }
-
-            let compositeBg = [...solidBg];
-            overlays.forEach(([r, g, b, a]) => {
-              compositeBg[0] = Math.round(r * a + compositeBg[0] * (1 - a));
-              compositeBg[1] = Math.round(g * a + compositeBg[1] * (1 - a));
-              compositeBg[2] = Math.round(b * a + compositeBg[2] * (1 - a));
-            });
-            const cr = getContrastRatio(fg, compositeBg);
-            debugContrast.push({ tag: el.tagName, text: el.textContent.trim().slice(0, 20), fg: fg.slice(0,3), bg: compositeBg, cr: Math.round(cr * 10) / 10 });
-            if (cr < minContrast) minContrast = cr;
-          });
-
-          // Test 3: Active Element Tab Focus Outline
-          let focusVisibleRendered = false;
-          let highContrastOutlineRendered = false;
-          const targetEl = (document.activeElement && document.activeElement !== document.body)
-            ? document.activeElement
-            : buttons[0];
-
-          if (targetEl) {
-            targetEl.focus();
-            const fs = window.getComputedStyle(targetEl);
-            const hasOutline = fs.outlineStyle !== 'none' && parseFloat(fs.outlineWidth) > 0;
-            const hasShadow = fs.boxShadow && fs.boxShadow !== 'none';
-            focusVisibleRendered = hasOutline || hasShadow;
-            // Physical outline required for forced-colors: active
-            highContrastOutlineRendered = hasOutline;
-          }
-
-          // Test 4: Viewport Horizontal Overflow Detection
-          const docEl = document.documentElement;
-          const horizontalOverflow = (docEl.scrollWidth - window.innerWidth) > 2.0;
-
-          return {
-            buttonCount: buttons.length,
-            hitTargetViolations,
-            minContrastRatio: Math.round(minContrast * 10) / 10,
-            focusVisibleRendered,
-            highContrastOutlineRendered,
-            horizontalOverflow,
-            scrollWidth: docEl.scrollWidth,
-            viewportWidth: window.innerWidth,
-            debugContrast
-          };
-        })()
-      `;
-
-      const evalRes = await client.send('Runtime.evaluate', {
-        expression: inspectExpr,
-        returnByValue: true
-      });
-
-      const data = evalRes.result.value || {};
-      auditResults.push({
-        viewport: vp.name,
-        dimensions: `${vp.width}x${vp.height}`,
-        theme: th,
-        ...data
-      });
+      console.log(JSON.stringify({ executionStatus: 'COMPLETED', width: 800, height: 600,
+        artifact: 'fixture.png', sha256: digest(result.png), evidence }));
+      return 0;
     }
-  } finally {
-    await client.close();
-    chromeProcess.kill();
-  }
-
-  let overallPass = true;
-  auditResults.forEach(r => {
-    const isForced = r.theme === 'forced-colors';
-    const contrastPass = isForced ? true : r.minContrastRatio >= 4.5;
-    const hitTargetPass = r.hitTargetViolations.length === 0;
-    const focusPass = isForced
-      ? (r.highContrastOutlineRendered || r.buttonCount === 0)
-      : (r.focusVisibleRendered || r.buttonCount === 0);
-    const overflowPass = !r.horizontalOverflow;
-
-    if (!contrastPass || !hitTargetPass || !focusPass || !overflowPass) overallPass = false;
-  });
-
-  if (isJson) {
-    console.log(JSON.stringify({
-      target: targetFile,
-      passed: overallPass,
-      matrix: auditResults
-    }, null, 2));
-    process.exit(overallPass ? 0 : 1);
-  }
-
-  // Render Matrix Card
-  console.log(`\n${ANSI_BOLD}ME-DESIGN Phase 2 — Browser Verification Matrix${ANSI_RESET}`);
-  console.log(`${ANSI_CYAN}Headless Chromium Runtime Engine (CDP v156)${ANSI_RESET}`);
-  console.log(`${ANSI_GRAY}────────────────────────────────────────────────────────────────────────────────────────${ANSI_RESET}`);
-  console.log(`Target: ${path.basename(targetFile)}\n`);
-
-  console.log(`${'VIEWPORT'.padEnd(10)} | ${'MODE'.padEnd(14)} | ${'CONTRAST'.padEnd(10)} | ${'HIT-TARGET (≥44px)'.padEnd(20)} | ${'TAB FOCUS'.padEnd(12)} | ${'OVERFLOW'}`);
-  console.log(`${ANSI_GRAY}----------------------------------------------------------------------------------------${ANSI_RESET}`);
-
-  auditResults.forEach(r => {
-    const isForced = r.theme === 'forced-colors';
-    const contrastPass = isForced ? true : r.minContrastRatio >= 4.5;
-    const hitTargetPass = r.hitTargetViolations.length === 0;
-    const focusPass = isForced
-      ? (r.highContrastOutlineRendered || r.buttonCount === 0)
-      : (r.focusVisibleRendered || r.buttonCount === 0);
-    const overflowPass = !r.horizontalOverflow;
-
-    const contrastStr = isForced
-      ? ANSI_CYAN + 'SYS-HIGH' + ANSI_RESET
-      : (contrastPass ? ANSI_GREEN : ANSI_RED) + `${r.minContrastRatio}:1` + ANSI_RESET;
-
-    const hitStr = hitTargetPass
-      ? ANSI_GREEN + 'OK (All ≥44px)' + ANSI_RESET
-      : ANSI_RED + `FAIL (${r.hitTargetViolations.length} under 44px)` + ANSI_RESET;
-
-    const focusStr = (focusPass ? ANSI_GREEN : ANSI_RED) + (focusPass ? (isForced ? 'OUTLINE OK' : 'VERIFIED') : (isForced ? 'NO OUTLINE' : 'NO FOCUS')) + ANSI_RESET;
-
-    const overflowStr = overflowPass
-      ? ANSI_GREEN + 'OK (Fit)' + ANSI_RESET
-      : ANSI_RED + `FAIL (+${Math.round(r.scrollWidth - r.viewportWidth)}px)` + ANSI_RESET;
-
-    console.log(`${r.viewport.padEnd(10)} | ${r.theme.padEnd(14)} | ${contrastStr.padEnd(19)} | ${hitStr.padEnd(31)} | ${focusStr.padEnd(21)} | ${overflowStr}`);
-  });
-
-  console.log(`${ANSI_GRAY}────────────────────────────────────────────────────────────────────────────────────────${ANSI_RESET}`);
-  if (overallPass) {
-    console.log(`${ANSI_GREEN}${ANSI_BOLD}BROWSER MATRIX VERIFICATION: PASS (Exit Code: 0)${ANSI_RESET}\n`);
-    process.exit(0);
-  } else {
-    console.log(`${ANSI_RED}${ANSI_BOLD}BROWSER MATRIX VERIFICATION: FAIL (Exit Code: 1)${ANSI_RESET}\n`);
-    process.exit(1);
+    if (subject) {
+      const checks = result.checks;
+      if (checks.map(check => check.id).join(',') !== subject.checks.join(',')) throw new Error('Incomplete declared check inventory');
+      const verdict = checks.some(check => check.status === 'FAIL') ? 'FAIL' :
+        checks.some(check => check.status === 'INCOMPLETE') ? 'INCOMPLETE' : 'PASS';
+      const audit = { executionStatus: 'COMPLETED', verdict, passed: verdict === 'PASS', checks, environment: result.environment, evidence };
+      console.log(json ? JSON.stringify(audit) : 'Rendered fixture '+subject.id+': '+verdict);
+      return verdict === 'PASS' ? 0 : verdict === 'FAIL' ? 1 : 2;
+    }
+    const audit = { executionStatus: 'COMPLETED', verdict: 'INCOMPLETE', passed: false,
+      reason: 'Rendered fixture evidence only. Design rules were not evaluated.', observation: result.observation, evidence };
+    console.log(json ? JSON.stringify(audit) : `Observed ${audit.observation.heading}. ${audit.reason}`);
+    return 2;
+  } catch (error) {
+    const detail = error.message;
+    if (json) console.log(JSON.stringify({ executionStatus: 'ERROR', verdict: 'INCOMPLETE', passed: false, reason: detail }));
+    console.error(operation + ': ' + detail);
+    return 2;
   }
 }
 
-runAudit().catch(err => {
-  console.error('Browser Audit Error:', err);
-  process.exit(1);
-});
+module.exports = { runBrowserContainment, runBrowserOperation };
+if (require.main === module) {
+  runBrowserOperation('audit', process.argv.slice(2)).then(code => { process.exitCode = code; });
+}

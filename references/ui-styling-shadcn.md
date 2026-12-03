@@ -24,7 +24,7 @@ Use when:
 ## Core Stack
 
 ### Component Layer: shadcn/ui
-- Pre-built accessible components via Radix UI primitives
+- Available component primitives depend on the project’s selected Base UI or Radix implementation
 - Copy-paste distribution model (components live in your codebase)
 - TypeScript-first with full type safety
 - Composable primitives for complex UIs
@@ -44,27 +44,11 @@ Use when:
 - Minimal text, maximum visual impact
 - Systematic patterns and refined aesthetics
 
-## Script & CLI Paths
+## Existing component and CLI selection
 
-Token export and linting commands run from the ME-DESIGN CLI (no external Python scripts needed for Tailwind v4):
-- `npx medesign tokens export --preset <apple|tesla|metha|all> --format tailwind --out <dir>`
-- `npx medesign lint <file> --preset <name>`
+Inspect components.json, the package and lockfile, installed React and dependency versions, and the wrapper’s import. Use a Base UI wrapper with its installed Base UI API and a Radix wrapper with its installed Radix API. If both exist, the actual wrapper import and exports decide. When no compatible API is present, report the limitation and reuse native or existing primitives. Any installation or registry fetch needs explicit authority and a pinned version.
 
-## Quick Start
-
-### Component + Styling Setup
-
-**Install shadcn/ui with Tailwind:**
-```bash
-npx shadcn@latest init
-```
-
-CLI prompts for framework, TypeScript, paths, and theme preferences. This configures both shadcn/ui and Tailwind CSS.
-
-**Add components:**
-```bash
-npx shadcn@latest add button card dialog form
-```
+Use the existing local meDesign CLI for optional lint. Use the Markdown quality policy when the CLI is missing.
 
 **Use components with utility styling:**
 ```tsx
@@ -94,7 +78,7 @@ export function Dashboard() {
 
 **Vite projects:**
 ```bash
-npm install -D tailwindcss @tailwindcss/vite
+# An explicitly approved setup must use the project’s pinned dependencies.
 ```
 
 ```javascript
@@ -165,10 +149,8 @@ Covers:
 
 ```bash
 # Export Tailwind v4 @theme tokens from built-in presets
-npx medesign tokens export --preset metha --format tailwind --out ./src/styles
 
 # Export all formats (tailwind, dtcg, css)
-npx medesign tokens export --preset all --format all --out ./tokens
 ```
 
 Covers:
@@ -189,13 +171,13 @@ Covers:
 1. **Component Composition**: Build complex UIs from simple, composable primitives
 2. **Utility-First Styling**: Use Tailwind classes directly; extract components only for true repetition
 3. **Mobile-First Responsive**: Start with mobile styles, layer responsive variants
-4. **Accessibility-First**: Leverage Radix UI primitives, add `:focus-visible` states, use semantic HTML
+4. **Accessibility-First**: Use the project’s verified existing primitives, add `:focus-visible` states, use semantic HTML
 5. **Design Tokens**: Use consistent closed spacing scale, OKLCH palettes, typography system
 6. **Dark Mode Consistency**: Apply semantic dark tokens across all themed elements
 7. **Performance**: Leverage automatic CSS purging, animate only `transform` and `opacity`
 8. **TypeScript**: Use full type safety for better DX
 9. **Visual Hierarchy**: Let composition guide attention, use spacing and color intentionally
-10. **Expert Craftsmanship**: Verify components with `npx medesign lint <file>`
+10. **Expert Craftsmanship**: Verify components with `medesign lint <file>`
 
 ## Reference Navigation
 
@@ -216,8 +198,7 @@ Covers:
 - `references/ai-tells.md` - 44 forbidden AI patterns
 
 **CLI Token Export**
-- `npx medesign tokens export --format tailwind` - Generate Tailwind v4 `@theme` tokens
-- `npx medesign lint <file>` - Verify accessibility and optical invariants
+- `medesign lint <file>` - Verify accessibility and optical invariants
 
 ## Common Patterns
 

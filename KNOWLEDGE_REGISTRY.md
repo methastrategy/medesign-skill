@@ -105,3 +105,23 @@
 ---
 
 *Last audit: QA/QC review pass (2026-11-29) — 0 failures across 125 assertions.*
+
+## Legacy generator quarantine
+
+| What | Why | How | Scope |
+|---|---|---|---|
+| Legacy writers are inactive | Older writers could replace canonical data or write outside this checkout | Entry points return `UNSUPPORTED` before I/O. Prior source remains in history. | WP-07 legacy catalog, router, extraction and migration scripts |
+
+## Catalog authority and provenance
+
+| What | Why | How | Scope |
+|---|---|---|---|
+| The checked-in catalog is the record authority | Preserve existing IDs and consumers | The guarded builder validates a lossless copy in an explicitly marked disposable directory | WP-10 and catalog readers |
+| Source status and redistribution rights are recorded independently | Record presence alone does not establish ownership | Record local source locators where observed and retain UNKNOWN for unverified rights | Catalog entries, WP-19 package rights review |
+
+## Lint evidence and CLI usage errors
+
+| What | Why | How | Scope |
+|---|---|---|---|
+| Mask comments after balanced SVG or MathML | Comment text can create false interactive-state evidence or false findings | Restore HTML comment masking after the foreign boundary and retain conservative suppression authorization | Static HTML lint |
+| Serialize lint usage errors at the linter | Callers need stdout and exit status to distinguish incomplete runs from findings | Route lint options through the linter for JSON and SARIF output | medesign lint and melint |

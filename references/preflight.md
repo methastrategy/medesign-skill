@@ -1,3 +1,7 @@
+# Preflight evidence scope
+
+Use the [fact and state preservation oracle](eng-states-theme.md) for preservation and evidentiary status. Check the authorized subject and each applicable reachable state. Report validation tool, runtime and evidence limits. A visual status message and a static score do not establish persistence or successful recovery.
+
 ## 6. PERFORMANCE & ACCESSIBILITY GUARDRAILS
 
 ### 6.A Hardware Acceleration
@@ -60,7 +64,7 @@ Run this matrix before outputting code. This is the last filter.
 - [ ] **No Duplicate CTA Intent**: no two CTAs with the same intent ("Get in touch" + "Let's talk" both on page = Fail)?
 - [ ] **Logo wall = logo only**: no industry / category labels printed below logos?
 - [ ] **Bento Background Diversity**: at least 2-3 bento cells have real visual variation (image, gradient, pattern), not all white-on-white text cards?
-- [ ] **"Used by / Trusted by" logo wall** lives UNDER the hero, not inside it, uses REAL SVG logos (Simple Icons / devicon) or generated SVG marks, NOT plain text wordmarks?
+- [ ] **Endorsements and marks:** Substantiate any relationship claimed and verify the asset source and permission before use. Label an illustrative example as synthetic.
 - [ ] **Copy Self-Audit**: every visible string re-read, no grammatically-broken or AI-hallucinated phrases ("free on its past" type) shipped?
 - [ ] **Motion motivated**: every animation can be justified in one sentence (hierarchy / storytelling / feedback / state transition), no GSAP-for-show?
 - [ ] **Marquee max-one-per-page**: no two horizontal marquees on the same page?
@@ -92,7 +96,7 @@ Run this matrix before outputting code. This is the last filter.
 - [ ] **Mobile collapse** explicit (`w-full`, `px-4`, `max-w-7xl mx-auto`) for high-variance layouts?
 - [ ] **Viewport stability**: `min-h-[100dvh]`, never `h-screen`?
 - [ ] **`useEffect` animations** have strict cleanup functions?
-- [ ] **Empty / loading / error** states provided?
+- [ ] **Reachable empty, loading and error states:** Check the applicable state and next action supported by the actual workflow.
 - [ ] **Cards omitted** in favor of spacing where possible?
 - [ ] **Icons** from an allowed library only (Phosphor / HugeIcons / Radix / Tabler), no hand-rolled SVG paths?
 - [ ] **Motion** isolated in client-leaf components with `'use client'` at the top, memoized?
