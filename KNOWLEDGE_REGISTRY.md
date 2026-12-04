@@ -132,3 +132,9 @@
 |---|---|---|---|
 | Normalize alias keys and queries the same way | NFKC can change the Thai spelling used during lookup, so a raw map key can miss the normalized query | Apply the existing lookup normalization to alias keys before expansion | Thai aliases in v2 search and refs |
 | Keep reference identity separate from topical evidence | Shared filename words can suggest the wrong guide, such as motion for an external brand token query | Keep exact path lookup and rank topical evidence from the title and editorial metadata | v2 guide discovery |
+
+## Catalog version and provenance
+
+| What | Why | How | Scope |
+|---|---|---|---|
+| Provenance versions follow the catalog version | The validator checks every provenance record against the release catalog version | Update all provenance versions with the catalog version and preserve source locators and rights decisions | Version bumps for the bundled catalog |
