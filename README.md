@@ -1,6 +1,6 @@
 <div align="center">
 
-# ME-DESIGN v1.8.0
+# ME-DESIGN v1.8.2
 
 **The Open Frontend Design Engineering Skill, Active Knowledge Engine & Deterministic Quality Linter for AI Coding Assistants**
 
@@ -9,10 +9,8 @@
 [![npm version](https://img.shields.io/npm/v/medesign.svg?color=emerald)](https://www.npmjs.com/package/medesign)
 [![Node Version](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-teal.svg)](package.json)
-[![Archetypes](https://img.shields.io/badge/archetypes-38%20models-indigo.svg)](references/argon-design-archetypes.md)
-[![Brand Systems](https://img.shields.io/badge/brands-75%20catalog%20entries-purple.svg)](references/brand-design-tokens.md)
 
-*Eliminate AI Slop. Give your coding agent 60+ curated engineering modules, optical math, OKLCH color science, bilingual Thai-Latin calibration, deterministic static linting, and headless Chrome verification.*
+Local design guidance, Thai-Latin text checks, token export and static lint.
 
 </div>
 
@@ -30,10 +28,10 @@ npx skills add methastrategy/medesign-skill
 ### Option B — Run the Zero-Dependency CLI Anywhere
 
 ```bash
-# Search archetypes, brand layout pairings, and exact reference modules to load
-medesign search "fintech dashboard"
+# Search the bundled meDesign examples and guides
+medesign search "cadastre survey" --result-format v2
 
-# Browse curated Tier 1-3 engineering reference modules
+# Browse the packaged reference modules
 medesign refs --tier 1
 
 # Or install globally for instant CLI aliases (melint, mepolish, mesearch, mesnapshot)
@@ -64,34 +62,22 @@ flowchart LR
     B -->|Small Tweak| C[Fast Path: Targeted Edit]
     B -->|New / Revamp / Like| D[Step 0: Active Retrieval]
     D --> E["medesign search / refs --json"]
-    E --> F[JIT Load: Archetype + Brand + Tier 1-2 Refs]
+    E --> F[Load an example and relevant guides]
     F --> G[Semantic UI Synthesis + 10-State Coverage]
     C --> H[Verification Gate]
     G --> H
     H --> I["medesign lint"]
 ```
 
-When a user triggers ME-DESIGN, the agent queries `medesign search "<domain>" --json` (or `references/design-routing.md`), receives the exact matching **Archetype**, **Brand Pairing**, **Built-in Preset** (`apple`, `tesla`, `metha`), and **Reference Modules** to read before writing a single line of code, then checks static findings with `medesign lint`.
+Use local search or the [design guide](references/design-routing.md) to choose a relevant starting point.
 
----
+## Distribution changes in 1.8.2
 
-## 📚 Knowledge Vault & Capabilities Map
+The npm package ships three original layout examples and five meDesign references. Older brand match entries and guides with unresolved source evidence are outside the npm inventory. Results for those searches can change. Use `--result-format v2` for explicit no-match responses and the target project for authoritative brand data.
 
-All **68 files** inside `references/` are organized into four clear tiers and indexed by `references/catalog.json`:
+The compatibility identifiers `apple`, `tesla` and `metha` still select presets and produce the existing export filenames. They now contain original example values. Review the palette, typography, geometry and motion before replacing tokens in an existing app.
 
-| Engineering Pillar | Core Techniques & Standards | Primary Modules |
-| :--- | :--- | :--- |
-| **Workflow & Brief Alignment** | 3-Mode truth (`new`/`revamp`/`like`), Target Subject Invariant, 2-Direction A/B pitch | [brief-intake.md](references/brief-intake.md), [prompt-templates.md](references/prompt-templates.md) |
-| **Optical Geometry & CSS 2026** | Concentric radius math, 44px touch halos, area-proportional scaling, `light-dark()`, Anchor API | [modern-craft-invariants.md](references/modern-craft-invariants.md), [design-core.md](references/design-core.md) |
-| **Perceptual Color & Dark Mode** | `in oklch` / `in oklab` interpolation, `color-mix()`, contrast-safe CTAs, luminance elevation | [dark-mode.md](references/dark-mode.md), [eng-type-color.md](references/eng-type-color.md) |
-| **Thai-Latin Typography** | Latin-first font stacks, Thai `letter-spacing: 0`, `line-height >= 1.7`, diacritic headroom, `size-adjust` | [typography-thai-latin.md](references/typography-thai-latin.md) |
-| **Motion & Compositor** | 5 feel archetypes, GPU-only `transform`/`opacity`, View Transitions API, reduced-motion gates | [motion-tokens.md](references/motion-tokens.md), [compositor-smoothness.md](references/compositor-smoothness.md), [view-transitions-engine.md](references/view-transitions-engine.md) |
-| **38 Archetypes & 75 Brands** | 30 visual + 8 ISA-101/GIS archetypes, 75 brand pairings, anti-hallucination extraction rules | [argon-design-archetypes.md](references/argon-design-archetypes.md), [brand-design-tokens.md](references/brand-design-tokens.md), [style-extraction.md](references/style-extraction.md) |
-| **Stack, Components & Anti-Slop** | Tailwind v4 `@theme`, shadcn/ui, external registries (`SwiftPieces`, `21st.dev`), 44 banned AI tells | [ui-styling-shadcn.md](references/ui-styling-shadcn.md), [components.md](references/components.md), [ai-tells.md](references/ai-tells.md) |
-| **10-State & Safe Retrofit** | Loading/Empty/Error/Disabled/SWR/Overflow states, 4-gate pre-ship tests, Tier 1-3 legacy retrofit | [quality-gate.md](references/quality-gate.md), [redesign-audit.md](references/redesign-audit.md), [web-retrofit-protocol.md](references/web-retrofit-protocol.md) |
-| **3D, Spatial Canvas & Media** | Infinite virtual canvas, R3F `frameloop="demand"`, HTML pitch decks, executive reports, SVG logo/CIP/icon | [spatial-canvas-engine.md](references/spatial-canvas-engine.md), [threeui-spatial-engine.md](references/threeui-spatial-engine.md), [design-routing.md](references/design-routing.md) |
-
----
+[Design brief](references/design-routing.md) · [Thai and Latin text](references/typography-thai-latin.md) · [Motion](references/motion-tokens.md) · [Verification](references/quality-gate.md) · [Decision brief](references/executive-reports.md)
 
 ## ⚡ Two-Level Workflow (Fast Path vs. Deep Path)
 
@@ -103,7 +89,7 @@ For small requests (*"fix button spacing"*, *"make this table responsive"*, *"ad
 
 ### 2. Deep Path — New Surfaces & Product Redesigns
 For major surfaces (*"build GIS dashboard"*, *"design fintech checkout"*, *"modernize legacy portal"*):
-1. **Active Retrieval:** Runs `medesign search "<domain>" --json` to pull Archetype, Brand pairing, and relevant references.
+1. **Active Retrieval:** Runs `medesign search "<domain>" --json` to find a relevant example and references.
 2. **Context & Brief Intake:** Resolves mode (`new` / `revamp` / `like`), target surface, and constraints in at most one concise round.
 3. **Deliberate Design Direction:** Proposes visual concept, compact palette, typography, and motion profile.
 4. **Implementation & Deterministic QA:** Semantic HTML5, 10-state coverage and static linter audit. Browser execution is currently unavailable.
@@ -114,25 +100,10 @@ For major surfaces (*"build GIS dashboard"*, *"design fintech checkout"*, *"mode
 
 The source repository hosts the [historical examples and snapshots](https://github.com/methastrategy/medesign-skill/tree/main/examples). The CLI distribution omits the demo assets.
 
-## ⚔️ Multi-Dimensional Competitive Comparison
-
-| Dimension | `medesign` (v1.8.0) | Prompt-Only UI Skills | Static Markdown Checklists |
-| :--- | :--- | :--- | :--- |
-| **Execution Architecture** | **Pure Node.js Zero-Dep CLI + 68 Curated References** | System Prompt Text Only | Static Prose Guidelines |
-| **Knowledge Retrieval** | **Active `medesign search` & `refs` Discovery Engine** | Manual Context Stuffing | Manual Browsing |
-| **Verification Gate** | **5 Non-Overridable Hard Invariants + Static Q-Score** | LLM Self-Critique | Manual Inspection |
-| **Repair Containment** | **Automatic apply disabled and preview unavailable** | Chat Re-prompts | Manual Editing |
-| **CI/CD Code Scanning** | **OASIS SARIF v2.1.0 (`--format sarif`)** | None | None |
-| **Browser Matrix** | **Browser execution unavailable during containment** | None | Manual DevTools |
-| **Token Export** | **Tailwind v4 `@theme`, W3C DTCG (OKLCH+sRGB), CSS** | CSS Snippets Only | None |
-| **Bilingual Script Support** | **Calibrated Thai-Latin Stacking, Diacritic & CLS Rules** | Generic Latin Defaults | Generic Latin Defaults |
-
----
-
 ## 📦 Verified CLI Commands
 
 ```text
-ME-DESIGN CLI v1.8.0
+ME-DESIGN CLI v1.8.2
 Autonomous Design Engineering Toolkit & Automated Linter for AI Coding Assistants
 
 USAGE:
@@ -260,7 +231,7 @@ Update automation that expected automatic edits or a diff. Use your existing rev
 ### Example Audit Output
 
 ```text
-ME-DESIGN v1.8.0
+ME-DESIGN v1.8.2
 Design Quality & Governance Audit
 ────────────────────────────────────────
 Target        accessibility-contrast-fail.html
@@ -292,7 +263,7 @@ RESULT: FAIL (4 hard invariant failures, Exit Code: 1)
 
 ## 📑 Documentation & Community
 
-- [Knowledge Routing Guide (60 catalog references)](references/design-routing.md)
+- [Knowledge Routing Guide](references/design-routing.md)
 - [Roadmap & Product Architecture](https://github.com/methastrategy/medesign-skill/blob/main/docs/roadmap/FRONTEND-DESIGN-SKILL-ROADMAP.md)
 - [Competitive Benchmark Synthesis](https://github.com/methastrategy/medesign-skill/blob/main/docs/audit/COMPETITIVE-BENCHMARK.md)
 - [Standardized 8-Task Benchmark Suite](https://github.com/methastrategy/medesign-skill/blob/main/docs/benchmark/BENCHMARK-SUITE.md)

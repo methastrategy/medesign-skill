@@ -4,6 +4,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      sha256:
+        description: SHA-256 of the verified package tarball
+        required: true
+        type: string
 
 jobs:
   publish:
@@ -11,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # Required for npm provenance attestations
+      id-token: write
 
     steps:
       - name: Checkout Code
@@ -26,10 +31,39 @@ jobs:
       - name: Run Full Invariant Test Suite
         run: npm test
 
-      - name: Inspect Package Tarball
-        run: npm pack --dry-run
-
-      - name: Publish to npm Registry
-        run: npm publish --provenance --access public
+      - name: Pack and verify exact release bytes
+        id: package
         env:
+          RELEASE_NOTES: ${{ github.event.release.body }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          EXPECTED_SHA: ${{ inputs.sha256 }}
+        run: |
+          npm pack --ignore-scripts --json > "$RUNNER_TEMP/medesign-npm-pack.json"
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const { createHash } = require('node:crypto');
+          const pkg = require('./package.json');
+          const [pack] = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'medesign-npm-pack.json')));
+          const tag = process.env.RELEASE_TAG;
+          const notes = process.env.RELEASE_NOTES ?? '';
+          const match = notes.match(/^Tarball SHA-256: ([0-9a-f]{64})\s*$/im);
+          const expected = tag ? match?.[1] : process.env.EXPECTED_SHA;
+          if ((tag && tag !== 'v' + pkg.version) || !/^[0-9a-f]{64}$/i.test(expected ?? '')) {
+            throw new Error('Package version or expected SHA-256 is missing or invalid');
+          }
+          const expectedName = 'medesign-' + pkg.version + '.tgz';
+          if (pack.filename !== expectedName || pack.name !== pkg.name || pack.version !== pkg.version) {
+            throw new Error('Packed package identity differs from the release');
+          }
+          const actual = createHash('sha256').update(fs.readFileSync(expectedName)).digest('hex');
+          if (actual !== expected.toLowerCase()) throw new Error('Packed SHA-256 differs from verified bytes: ' + actual);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'tarball=' + expectedName + '\n');
+          console.log('Tarball SHA-256: ' + actual);
+          NODE
+
+      - name: Publish verified tarball to npm
+        env:
+          VERIFIED_TARBALL: ${{ steps.package.outputs.tarball }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish "./$VERIFIED_TARBALL" --provenance --access public
