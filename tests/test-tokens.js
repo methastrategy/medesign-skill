@@ -39,9 +39,9 @@ function assert(condition, message) {
 try {
   const tailwindOut = spawnSync(process.execPath, [exporterScript, '--preset', 'apple', '--format', 'tailwind'], { encoding: 'utf8' }).stdout || '';
   assert(tailwindOut.includes('@theme {'), 'Tailwind v4 contains @theme block');
-  assert(tailwindOut.includes('--color-accent: oklch(0.58 0.22 255);'), 'Tailwind v4 contains exact accent color token');
+  assert(tailwindOut.includes('--color-accent: #1c4296;'), 'Tailwind v4 contains exact accent color token');
   assert(tailwindOut.includes('--font-sans:'), 'Tailwind v4 contains font-sans token');
-  assert(tailwindOut.includes('--radius-outer: 24px;'), 'Tailwind v4 contains radius-outer token');
+  assert(tailwindOut.includes('--radius-outer: 16px;'), 'Tailwind v4 contains radius-outer token');
   assert(tailwindOut.includes('--ease-entry: cubic-bezier'), 'Tailwind v4 contains ease-entry motion token');
 } catch (e) {
   assert(false, `Tailwind export threw error: ${e.message}`);
@@ -56,7 +56,7 @@ try {
   const dtcgOklch = JSON.parse(jsonBlocks[0]);
   const dtcgSrgb = JSON.parse(jsonBlocks[1]);
 
-  assert(dtcgOklch.$name === 'Apple Human Interface & Product Showcase', 'DTCG root contains valid $name');
+  assert(dtcgOklch.$name === 'Editorial product showcase', 'DTCG root contains valid $name');
   assert(dtcgOklch.$version === '2024.1.0', 'DTCG root contains valid $version (2024.1.0)');
 
   // Verify OKLCH leaves have $value and $type
@@ -107,8 +107,8 @@ try {
 try {
   const cssOut = spawnSync(process.execPath, [exporterScript, '--preset', 'tesla', '--format', 'css'], { encoding: 'utf8' }).stdout || '';
   assert(cssOut.includes(':root {'), 'CSS export contains :root block');
-  assert(cssOut.includes('--color-accent: oklch(0.58 0.24 28);'), 'Tesla CSS export contains exact accent color');
-  assert(cssOut.includes('--radius-outer: 4px;'), 'Tesla CSS export contains 4px outer radius');
+  assert(cssOut.includes('--color-accent: #80d5cc;'), 'Tesla CSS export contains exact accent color');
+  assert(cssOut.includes('--radius-outer: 16px;'), 'Operations CSS export contains the outer radius');
 } catch (e) {
   assert(false, `CSS export threw error: ${e.message}`);
 }

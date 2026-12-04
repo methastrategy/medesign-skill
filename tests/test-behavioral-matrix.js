@@ -93,7 +93,7 @@ assert(
 
 // Scenario 10: Environment lacking ask_question and Node -> plain text fallback, no crash
 assert(
-  skill.includes('หากไม่มี `ask_question` ให้ถามข้อความธรรมดาในแชต; หากไม่มี Node CLI ให้ตรวจทานด้วย 11 Craft Checklist ด้วยตนเอง') &&
+  skill.includes('หากไม่มี `ask_question` ให้ถามข้อความธรรมดาในแชต; หากไม่มี Node CLI ให้ใช้รายการตรวจใน references/quality-gate.md ด้วยตนเอง') &&
   intake.includes('ใช้ `ask_question` ถ้ามี หากไม่มีให้ถามเป็นข้อความธรรมดาในแชต ถามได้รอบเดียวเท่านั้น'),
   'Scenario 10: Environments without ask_question or Node CLI degrade gracefully to plain text and manual checklist'
 );
@@ -136,12 +136,18 @@ assert(
   'Public README.md contains zero personal local Windows paths (C:\\Users\\...)'
 );
 assert(
-  Array.isArray(catalog.archetypes) && catalog.archetypes.length === 38 &&
-  Array.isArray(catalog.brands) && catalog.brands.length >= 74 &&
-  Array.isArray(catalog.references) && catalog.references.length >= 40 &&
-  catalog.references.every(ref => fs.existsSync(path.join(repo, ref.path))),
-  `catalog.json indexes 38 archetypes, ${catalog.brands ? catalog.brands.length : 0} brand systems, and ${catalog.references ? catalog.references.length : 0} valid references`
+  Array.isArray(catalog.archetypes) && catalog.archetypes.length === 3 &&
+  Array.isArray(catalog.brands) && catalog.brands.length === 3 &&
+  Array.isArray(catalog.references) && catalog.references.length === 5 &&
+  !pkgFiles.includes('references') &&
+  catalog.references.every(ref => pkgFiles.includes(ref.path) && fs.existsSync(path.join(repo, ref.path))) &&
+  skillReferences.every(ref => pkgFiles.includes(ref)),
+  `catalog.json indexes 3 original archetypes, ${catalog.brands ? catalog.brands.length : 0} brand systems, and ${catalog.references ? catalog.references.length : 0} valid references`
 );
+
+const { validateCatalog } = require('../scripts/build-catalog.js');
+assert(Object.values(validateCatalog(catalog, repo)).reduce((a, b) => a + b, 0) === 12,
+  'Published catalog contains 12 original records with consistent provenance');
 
 console.log(`\nSummary: ${passed} passed, ${failed} failed.\n`);
 if (failed > 0) {

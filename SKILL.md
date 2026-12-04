@@ -25,17 +25,17 @@ Run only the existing local `node <skill-root>/bin/medesign.js search "<domain>"
 
 Fast changes use only the applicable steps below. Begin writes after scope and authority are clear.
 
-1. **Brief & constraints:** inspect project routes, components, tokens and assets. Read `references/brief-intake.md` for substantial or ambiguous work (`new` / `revamp` / `like`). Ask one concise question set only when material. หากไม่มี `ask_question` ให้ถามข้อความธรรมดาในแชต; หากไม่มี Node CLI ให้ตรวจทานด้วย 11 Craft Checklist ด้วยตนเอง
-2. **Visual direction:** load `references/design-core.md`, `references/argon-design-archetypes.md` and `references/ai-tells.md`. State the concept, palette, type, hierarchy and distinctive element (offer A/B when requested or materially distinct). Never invent tokens from memory (`references/brand-design-tokens.md`).
-3. **IA, states & typography:** organize around the primary task (`references/eng-layout.md`, `references/eng-states-theme.md`) with real content and reachable states. Calibrate Thai-Latin typography (`references/typography-thai-latin.md`), dark mode (`references/dark-mode.md`) and optical invariants (`references/modern-craft-invariants.md`).
-4. **Build in stack:** reuse existing components and tokens (`references/ui-styling-shadcn.md`). If local components cannot meet the need, consult `references/components.md`. Use GPU-safe motion (`references/motion-tokens.md`, `references/compositor-smoothness.md`) and preserve forms, routes, state and APIs.
-5. **Verify & polish:** run `medesign lint <file>`, verify applicable behavior through authorized browser evidence, and complete `references/quality-gate.md`. Repair commands and aliases are diagnostic-only. Apply is disabled and `--diff` / `--dry-run` report preview unavailable.
+1. **Brief & constraints:** inspect routes, components and assets. Resolve whether the request is a new surface, a revision of an existing surface, or a request to borrow a style. Ask for the target surface when necessary. หากไม่มี `ask_question` ให้ถามข้อความธรรมดาในแชต; หากไม่มี Node CLI ให้ใช้รายการตรวจใน references/quality-gate.md ด้วยตนเอง
+2. **Visual direction:** choose the hierarchy, palette and typography using existing project tokens. Use the original examples and Markdown fallback in references/design-routing.md. Present alternatives when requested or when the tradeoff materially affects the work.
+3. **Flow and states:** keep available actions, progress and recovery clear in the default, loading, empty, failure and disabled states. Use references/typography-thai-latin.md for mixed scripts and references/motion-tokens.md for transitions.
+4. **Build in stack:** keep the project’s existing component contracts, API and storage behavior. Prefer local changes that can be verified through the normal route.
+5. **Verify & polish:** run local lint where available and record static and rendered results independently. Apply is disabled and preview is unavailable in diagnostic repair commands.
 
 ## 4. Load references by task
 
-- Review uses the applicable sections of `references/redesign-audit.md` and the evidence policy.
-- For component or token work use the project’s actual interfaces, then look up the relevant reference in `references/design-routing.md`.
-- For media or single-discipline work load its indexed module only.
+- Review uses references/quality-gate.md.
+- A document decision brief can start from references/executive-reports.md.
+- For a library, component or token decision, inspect the project’s existing API and source. Historical external-brand references are outside the shipped catalog.
 
 ## 5. Verification Gate
 

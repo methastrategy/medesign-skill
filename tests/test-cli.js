@@ -625,7 +625,7 @@ try {
 
   // 2b. Test 'search' brand + reference discovery
   const stripeJson = JSON.parse(spawnSync(process.execPath, [cliPath, 'search', 'stripe fintech', '--json'], { encoding: 'utf8' }).stdout || '{}');
-  assert(Array.isArray(stripeJson.matchedBrands) && stripeJson.matchedBrands.some(b => b.id === 'stripe'), 'Search "stripe fintech" matches stripe brand');
+  assert(Array.isArray(stripeJson.matchedBrands) && !stripeJson.matchedBrands.some(b => b.id === 'stripe'), 'Search omits historical external brand entries');
   assert(
     Array.isArray(stripeJson.recommendedReferences) &&
     stripeJson.recommendedReferences.length > 0 &&
@@ -646,7 +646,7 @@ try {
   const refsAll = JSON.parse(refsAllRes.stdout || '{}');
   assert(
     Array.isArray(refsAll.references) &&
-    refsAll.references.length >= 40 &&
+    refsAll.references.length === 5 &&
     refsAll.references.every(r => fs.existsSync(path.join(__dirname, '..', r.path))),
     'Refs --json lists active reference modules whose files exist on disk'
   );

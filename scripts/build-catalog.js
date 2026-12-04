@@ -38,7 +38,7 @@ function assertReference(relative, base) {
 }
 
 function sourceLocator(group, record, presets) {
-  if (group === 'archetypes') return 'references/argon-design-archetypes.md';
+  if (group === 'archetypes') return record.presetLink;
   if (group !== 'brands') return record.path;
   if (record.tokenSource !== 'local-preset' || !presets.has(record.presetId)) return 'UNKNOWN';
   return 'presets/' + record.presetId + '/preset.json';
@@ -53,14 +53,10 @@ function validateCatalog(catalog, base = root) {
   const references = recordMap(catalog.references, 'path', 'reference');
   const documentModes = recordMap(catalog.documentModes, 'id', 'document mode');
   const groups = { archetypes, brands, references, documentModes };
-  const expected = { archetypes:38, brands:75, references:60, documentModes:1 };
-  for (const [group, records] of Object.entries(groups)) {
-    if (records.size !== expected[group]) throw new Error('BL-002 preservation count drift');
-  }
   const provenance = catalog.provenance;
   if (!provenance || provenance.schema !== 'medesign-catalog-provenance/v1' ||
-      provenance.authority !== 'This checked-in catalog is the authored authority for existing record fields. Generated copies are derived.' ||
-      provenance.recordScope !== 'Local files demonstrate record presence. Original third-party rights are not established by repository presence.') {
+      provenance.authority !== 'Current package catalog for original meDesign guidance.' ||
+      provenance.recordScope !== 'Historical records are separate from the release inventory.') {
     throw new Error('Missing catalog authority or provenance scope');
   }
   const presets = new Set(['apple', 'metha', 'tesla']);
@@ -74,7 +70,7 @@ function validateCatalog(catalog, base = root) {
       const locator = sourceLocator(group, record, presets);
       if (!entry || entry.version !== catalog.version || entry.source !== locator ||
           entry.sourceStatus !== (locator === 'UNKNOWN' ? 'UNKNOWN' : 'LOCAL_RECORD') ||
-          entry.redistribution !== 'UNKNOWN') throw new Error('Incomplete or inconsistent source/rights evidence');
+          entry.redistribution !== 'PROJECT_AUTHORED') throw new Error('Incomplete or inconsistent source/rights evidence');
       if (locator !== 'UNKNOWN') directFile(base, locator);
     }
   }
@@ -85,7 +81,9 @@ function validateCatalog(catalog, base = root) {
   for (const [id, entry] of archetypes) {
     if (!/^\d\d$/.test(id) || String(entry.number).padStart(2,'0') !== id || typeof entry.name !== 'string' ||
         !Array.isArray(entry.keywords) || !entry.keywords.every(keyword => typeof keyword === 'string')) throw new Error('Malformed archetype');
-    if (entry.presetId != null && !presets.has(entry.presetId)) throw new Error('Unknown archetype preset');
+    if (!presets.has(entry.presetId) || entry.presetLink !== 'presets/' + entry.presetId + '/preset.json') {
+      throw new Error('Invalid archetype preset');
+    }
   }
   for (const [id, entry] of brands) {
     if (!/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(id) || typeof entry.name !== 'string' ||

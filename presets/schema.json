@@ -28,7 +28,7 @@
     },
     "archetype": {
       "type": "string",
-      "description": "Reference to one of the 38 ME-DESIGN Archetypes (e.g. Archetype 02, Archetype 32)"
+      "description": "Identifier of an original meDesign layout example"
     },
     "description": {
       "type": "string"
