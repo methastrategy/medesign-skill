@@ -1,3 +1,5 @@
+> Apply the criterion and evidence rules in [Quality Gate](quality-gate.md). Geometry, tokens, motion timing, density and surface recipes are contextual starting points. Measure task and platform behavior before making a claim.
+
 # Modern Craft Invariants & Apple Design Award Standards (v2.0 Manifesto)
 
 คู่มือวิศวกรรมดีไซน์ขั้นสูง สังเคราะห์จากบททดสอบ Red-Team Audit และการถอดรหัสของ Gemini 4.0 Argon สำหรับใช้งานใน `/medesign` ครอบคลุมกฎเหล็ก 11 ประการ, สถาปัตยกรรม CSS Engine ปี 2026, คณิตศาสตร์ทางสายตา (Visual Optics), และการบริหารทรัพยากร GPU/Display
@@ -74,7 +76,7 @@
 }
 ```
 
-### กฎข้อที่ 5: Touch-Target Invisible Halo (44×44px HIG Compliance)
+### Touch-target halo example (44×44 CSS px enhanced target)
 - **ปัญหา:** ใน High-Density WebApp ไอคอนมีขนาดเล็กเพียง `24×24px` หรือ `28×28px` ซึ่งเล็กเกินไปสำหรับการสัมผัสบนมือถือ/แท็บเล็ต
 - **สูตรบังคับ:** แยก Visual Box ออกจาก Hit Box โดยใช้ `::after` ขยายพื้นที่รับสัมผัสเฉพาะอุปกรณ์สัมผัส:
 ```css
@@ -149,7 +151,7 @@
 | **`light-dark(lightVal, darkVal)`** | ลดความซ้ำซ้อนของการเขียน `.dark { --var: ... }` และป้องกันปัญหาลืมอัปเดตคู่ตัวแปร | ประกาศ `color-scheme: light dark;` ที่ `:root` แล้วเขียนคู่สีในบรรทัดเดียว: `--surface: light-dark(oklch(0.99 0.002 260), oklch(0.14 0.008 260));` |
 | **`text-box-trim` & `text-box-edge`** | ตัดช่องว่าง Half-leading ส่วนเกินของฟอนต์ออก ทำให้ปุ่มและ Badge อยู่กึ่งกลางแนวตั้งเป๊ะ | `@supports (text-box: trim-both cap alphabetic) { text-box: trim-both cap alphabetic; }` |
 | **Popover API + `@starting-style`** | ทำ Modal/Dropdown ลอยบน Browser **Top Layer** (เหนือทุก `z-index`) พร้อมทำ Transition เข้า-ออกโดยไม่ต้องพึ่ง JS | `<div popover>` ควบคู่กับ `@starting-style` และ `transition-behavior: allow-discrete;` |
-| **CSS Anchor Positioning** | ผูก Tooltip/Menu ติดกับปุ่ม พร้อมพลิกหลบขอบจออัตโนมัติบน Compositor Thread 120fps โดยไม่ต้องใช้ Floating UI | `position-anchor: --my-btn;` + `position-try-fallbacks: flip-block, flip-inline;` |
+| **CSS Anchor Positioning** | ผูก Tooltip/Menu ติดกับปุ่ม พร้อมพลิกหลบขอบจออัตโนมัติในเบราว์เซอร์ที่รองรับ ตรวจ fallback และวัด performance บนเครื่องจริง | `position-anchor: --my-btn;` + `position-try-fallbacks: flip-block, flip-inline;` |
 | **Scroll-Driven Animations** | เชื่อมไทม์ไลน์แอนิเมชันเข้ากับการเลื่อน Viewport โดยตรงที่ระดับ Compositor thread | `animation-timeline: view(); animation-range: entry 0% cover 25%;` (ครอบด้วย reduced-motion gate) |
 | **OKLCH `color-mix()`** | สร้างโทนสี Hover, Focus, Selected และ Tinted Surfaces แบบไดนามิกจากแม่สีตัวแปรเดียว | `color-mix(in oklch, var(--surface-base) 88%, white)` |
 | **`interpolate-size: allow-keywords`** | ปลดล็อกการทำ CSS Transition/Spring ไปหา `height: auto` ได้โดยตรงทั้งระบบ | กำหนด `interpolate-size: allow-keywords;` ที่ `:root` |
@@ -276,7 +278,7 @@
   - หาก `padding >= r_outer` รัศมีมุมด้านใน $r_{\text{inner}}$ จะกลายเป็น `0px` (มุมฉาก) อย่างเป็นธรรมชาติ
 - **Morphing Invariant (Finite Geometry vs Infinity):**
   - สำหรับรูปทรงสถิต (Static Pills): อนุญาตให้ใช้ `calc(infinity * 1px)` หรือ `999px`
-  - สำหรับรูปทรงที่มีการ Animate / Morphing ระหว่างสี่เหลี่ยมผืนผ้าไปเป็นวงรี/แคปซูล: **ห้ามใช้ infinity** เพราะจะทำให้การ Interpolate ขอบกระตุก ให้ผูกกับมิติทางเรขาคณิตจริง เช่น `calc(var(--el-height) / 2)` หรือลงทะเบียนผ่าน `@property <length>` เสมอเพื่อความราบรื่นระดับ 120fps:
+  - สำหรับรูปทรงที่มีการ Animate / Morphing ระหว่างสี่เหลี่ยมผืนผ้าไปเป็นวงรี/แคปซูล: **ห้ามใช้ infinity** เพราะจะทำให้การ Interpolate ขอบกระตุก ให้ผูกกับมิติทางเรขาคณิตจริง เช่น `calc(var(--el-height) / 2)` หรือลงทะเบียนผ่าน `@property <length>` เสมอเพื่อความราบรื่นระดับ frame times measured on the target device:
 ```css
 @property --corner-r {
   syntax: "<length>";
@@ -342,14 +344,14 @@
 }
 ```
 
-### 3.6 Closed Spacing System (สเกลปิดเด็ดขาด)
-ห้ามใช้ค่า `gap`, `margin`, หรือ `padding` นอกเหนือจาก **11 ค่าในสเกลปิดเด็ดขาด** (Strict Closed Spacing Scale):
+### 3.6 Example spacing scale
+Prefer existing spacing tokens. Extend or adjust the scale where optical, fluid or platform layout calls for it.
 $$S \in \{2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128\}\text{px}$$
 - **Tailwind Mapping:** `gap-0.5 (2px)`, `gap-1 (4px)`, `gap-2 (8px)`, `gap-3 (12px)`, `gap-4 (16px)`, `gap-6 (24px)`, `gap-8 (32px)`, `gap-12 (48px)`, `gap-16 (64px)`, `gap-24 (96px)`, `gap-32 (128px)`
-- **ข้อห้ามเด็ดขาด:** ห้ามใช้ค่า Arbitrary Spacing เช่น `gap-[7px]`, `m-[11px]`, `p-[18px]`, `gap-[22px]` หรือค่าสุ่มใดๆ นอกสเกล
+- Use the sample scale as a starting point and verify the geometry at the relevant viewports.
 
 ### 3.7 Proximity Ratio $\ge$ 2:1 Invariant
-ช่องว่างระหว่างกลุ่ม (External Gap / Inter-group Spacing) ต้องกว้างเป็นอย่างน้อย 2 เท่าของช่องว่างภายในกลุ่ม (Internal Gap / Intra-group Spacing) เสมอ:
+Use greater between-group spacing when grouping benefits. Start with the following example ratio and check the actual geometry.
 $$\text{Gap}_{\text{external}} \ge 2 \times \text{Gap}_{\text{internal}}$$
 - **ตัวอย่างการใช้งาน:**
   - ถ้าช่องว่างระหว่าง Label กับ Input คือ `4px` $\to$ ช่องว่างระหว่าง Form Field ถัดไปต้อง $\ge 8\text{px}$ (Proximity 2:1)
@@ -365,9 +367,9 @@ $$\text{Gap}_{\text{external}} \ge 2 \times \text{Gap}_{\text{internal}}$$
   - `36px`: Standard Form Controls, Default Buttons, Search Inputs
   - `40px`: Prominent CTA, Primary Modal Actions, Hero Buttons
 - **Mobile Ladder (2 ระดับตายตัว):**
-  - `44px`: Standard Mobile Touch Target (สอดคล้องกับ Apple HIG และ WCAG 2.2 Target Size)
+  - `44px`: Optional enhanced touch target. Apply SC 2.5.8 from Quality Gate for WCAG 2.2 AA.
   - `48px`: Primary Mobile CTA, Bottom Floating Action Bar, Full-Width Inputs
-- **Touch-Target Decoupling Guardrail:** หากปุ่มบน Desktop มีขนาด `28px` หรือ `32px` เมื่อเรนเดอร์บนหน้าจอมือถือ/สัมผัส (`@media (pointer: coarse)`) ต้องมี Invisible Hit Halo ขยายเป็น $\ge 44\text{px}$ เสมอ
+- Check the effective target size and spacing. Add a halo only when it helps without creating overlaps or clipping.
 
 ---
 

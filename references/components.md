@@ -8,7 +8,7 @@ Track the imported files in the app's repository and record the upstream revisio
 
 ### Agent-Native Component Discovery & Sensory Triple Invariant
 When sourcing components for web or native apps:
-1. **Agent-First Discovery:** Prefer registries exposing an MCP server or `llms.txt` index (e.g., SwiftPieces for SwiftUI, 21st.dev for React/Tailwind). The agent should inspect component source and install via single CLI drop (`npx <package> add <name>`) rather than pulling full library dependencies.
+1. **Agent-First Discovery:** Prefer registries exposing an MCP server or `llms.txt` index (e.g., SwiftPieces for SwiftUI, 21st.dev for React/Tailwind). Inspect versioned source and project APIs. Ask explicitly before installing or fetching a component. Reuse locally available primitives when possible.
 2. **The Sensory Triple Invariant:** Any high-priority interactive component (e.g., CTA buttons, sheets, bottom navigation, date pickers) must bundle all three layers:
    - **Visual:** Semantic markup, responsive tokens, Dynamic Type / WCAG AA contrast (>=4.5:1).
    - **Physics Motion:** Spring dynamics (mass, stiffness, damping) instead of linear ease.
@@ -16,7 +16,7 @@ When sourcing components for web or native apps:
 
 ## 🎨 Interactive Modal Archetypes (เมื่อใช้ `/medesign` ปกติ)
 
-เรียก `ask_question` ทันทีด้วยตัวเลือกต่อไปนี้ (หรือเปิด Comparison Lab บน Localhost):
+เลือก archetype เมื่อมีผลต่อโจทย์จริง ถามเฉพาะคำตัดสินที่เปลี่ยนขอบเขตหรือผลลัพธ์
 
 - 📄 **Warm Editorial & Glass** *(Editorial Default)*
   - Near-White `#f7f5f2` + Terracotta `#cc785c` + Fraunces Serif + Frosted Glass + Full Pill

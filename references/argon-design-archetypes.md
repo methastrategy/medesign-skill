@@ -1,3 +1,5 @@
+> Apply the criterion and evidence rules in [Quality Gate](quality-gate.md). Archetypes are examples. Choose or combine them to serve the project. Layout and motion choices are optional and evidence remains scoped.
+
 # 38 High-Craft Design & Operational Archetypes & Prompt Architecture (Gemini 4.0 Argon Vault)
 
 คลังแม่แบบสถาปัตยกรรมการออกแบบ 30 รูปแบบระดับ World-Class สำหรับนำไปใช้เป็น Blueprint ในการสั่งงาน `/medesign` หรือสร้างไฟล์ `design.md` ประจำโปรเจกต์ เพื่อขจัดงานดีไซน์แบบ AI Slop ให้กลายเป็นผลงานระดับ Awwwards และ Production-Grade
@@ -307,7 +309,7 @@ Design and build a [ประเภทโปรเจกต์] following the "[
 | **4. Motion Profile** | พฤติกรรมและฟิสิกส์โมชัน | precision (0-100ms), soft-settle (280ms), spring-settle, instant (0ms) | กำหนดความรู้สึกทางกายภาพและการเคารพ reduced-motion |
 | **5. Governance Tier** | มาตรฐานการตรวจรับ (Gate) | Tier 1 Hard Invariants, Tier 2 Soft Heuristics, Tier 3 Enhancements, Tier 4 Domain Rules | ประเมินคะแนนคุณภาพและสกัดกั้น AI Slop ก่อนส่งมอบ |
 
-## 3. Micro-Craft Engineering Rules (ข้อบังคับสำหรับทุกสไตล์)
+## 3. Micro-craft examples for the selected archetype
 
 1. **Concentric Radii:** $R_{\text{inner}} = \max(0, R_{\text{outer}} - \text{Padding})$ เสมอ ห้ามใช้ border-radius เดียวกันระหว่างกล่องนอกและรูป/ปุ่มข้างใน
 2. **Color Science:** ห้ามใช้สีเทาแท้ (#1a1a1a) ให้ใช้ Tinted Neutrals เจือสีแบรนด์ 3%–6% เสมอ และใช้ `linear-gradient(in oklch, ...)` เพื่อป้องกันสีหม่นตรงกลาง

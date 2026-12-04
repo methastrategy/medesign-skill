@@ -84,14 +84,22 @@ Each task is defined with a fixed prompt, target audience, technical constraints
 
 ## 4. ME-DESIGN Honest Self-Appraisal: Strengths & Limitations
 
-### Verified Strengths
-1. **Evidence-Based Quality Gates:** Unlike prompt-only skills, ME-DESIGN ships with a deterministic test runner, headless Chromium CDP audit across 7 matrix conditions, and OASIS SARIF v2.1.0 output for GitHub Code Scanning.
+### Quality gate scope
+1. **Evidence-Based Quality Gates:** The source checkout includes a static fixture runner and the CLI emits SARIF v2.1.0. Rendered evidence covers the provisioned WP-05 runtime and WP-13 fixtures. The seven-condition browser matrix is historical. Hosted SARIF upload and comparative benchmark execution are NOT_RUN for this artifact.
 2. **True Invariant Protection:** Hard invariants (MD001-MD005) cannot be suppressed by configuration or comments, preventing accidental accessibility regressions.
-3. **Safe Atomic Auto-Repair:** `medesign polish` validates candidates in temporary files, executes post-audit verification, prevents quality score regressions, and provides unified line diffs with automatic rollback on failure.
+3. **Repair boundary:** Current CLI repair helpers emit dry-run or delegated diagnostics. Safe Apply remains unavailable under the current authorization.
 4. **Specialized Engineering Archetypes:** Deep support for CAD, GIS, cadastral surveying, real-time telemetry, and technical cockpits that general web design skills neglect.
 5. **Dual-Script Typography:** Built-in safeguards for Thai-Latin pairing, preventing diacritic clipping through strict `line-height >= 1.7` and Latin-first font family declaration.
 
 ### Current Limitations & Known Boundaries
-1. **Static Heuristic Linter:** Current static checks use regular expressions and token pattern matching. They are labeled as `static-pattern-heuristic`, not full AST parser passes. Complex multi-file CSS cascading is verified via CDP browser audit rather than static AST.
-2. **Browser Audit Runtime Requirement:** Full headless browser verification requires Chromium/Chrome on the host and Node.js >= 20.10.0 (native WebSocket). In constrained environments without Chromium, the skill gracefully degrades to static pattern analysis and manual 11-point craft checklist.
+1. **Static Heuristic Linter:** Static checks use regular expressions and token-pattern matching. Complex multi-file cascading requires scoped rendered evidence.
+2. **Browser Audit Runtime Requirement:** Current rendered evidence is limited to the WP-05 provisioned browser runtime and WP-13 fixture scope. Browser checks in the local retrieval measurement below are NOT_RUN.
 3. **No Forced Universal Presets:** ME-DESIGN avoids enforcing dark mode, 3-pane cockpits, or bento layouts onto standard marketing or consumer applications.
+
+## Local retrieval measurement protocol
+
+Collect local observations on exact, reviewed search and refs inputs with the same CLI and catalog bytes. Record the host OS, architecture, Node runtime and hashes before measuring. Cold observations use a fresh Node process. Warm observations reuse one process after one excluded invocation. OS file caches are uncontrolled. Keep end-to-end child wall time separate from instrumented command time.
+
+Keep product measures (command duration and process RSS), skill measures (reference reads, paths and bytes), and workflow measures (provider calls, input/output tokens and cost) distinct. Record token and cost counters as null when they are unavailable. Catalog bytes describe local file reads. Report an explicit denominator for samples, incomplete runs and timeouts, and verify fixture cleanup.
+
+Rendered measurements require the WP-05 and WP-13 browser controls and a separately frozen fixture. Lab frames, interaction latency and local rendering observations have their own methods and units. Field Core Web Vitals need field collection and are outside this local protocol. Timing here supports no performance, token-savings or cost-savings claim.

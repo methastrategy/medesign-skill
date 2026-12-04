@@ -4,6 +4,20 @@
 
 ---
 
+> The architecture below includes historical proposals. The current result floor preserves command names and existing output consumers. Static lint uses pattern and heuristic findings. Exec failures, incomplete evidence and verified failures are reported separately. Q is diagnostic, and an exit status does not establish release or browser readiness.
+
+## Current result compatibility
+
+| Observed consumer | Contract |
+| --- | --- |
+| CLI lint, melint and direct linter | Text is for humans. JSON and SARIF contain one machine-readable report. Nonzero covers both findings and incomplete evidence; read the verdict and execution state to distinguish them. |
+| Static test runner | Preserves completed JSON results, named hard checks, hard failures and the legacy threshold. A missing or contradictory child report is incomplete. |
+| SARIF checker and CI | The linter emits a single SARIF 2.1.0 run. The local checker covers selected fields and recorded outcomes. The CI upload and external schema consumers are separate evidence. |
+| Legacy Q | qScore and legacyQThreshold remain available for static compatibility. Q is not release or rendered readiness evidence. |
+| Local configuration and browser consumers | Explicit config remains unsupported. Browser delegates remain unavailable until verified readiness. |
+
+Later migration should identify and test affected clients, publish a versioned transition, and retain truthful legacy projections during that transition. D3 approval is required before changing the public schema, exit taxonomy, config trust or Q policy.
+
 ## 1. Dual-Tier Verification Pipeline
 
 การตรวจคุณภาพ UI/UX ระดับวิศวกรรมต้องแยกชั้นการวิเคราะห์อย่างชัดเจน เพื่อป้องกัน False Positives จากการเดาสไตล์ที่ยังไม่ได้เรนเดอร์:
@@ -23,7 +37,7 @@ flowchart TD
     HardGate -- "No" --> Exit1["Exit Code 1<br/>Hard Failure / Remediation Report"]
     HardGate -- "Yes" --> CheckQ{"Q-Score >= 75?"}
     CheckQ -- "No" --> Exit1
-    CheckQ -- "Yes" --> Exit0["Exit Code 0<br/>Production Release Approved"]
+    CheckQ -- "Yes" --> Exit0["Exit Code 0<br/>Proposed static check passed"]
 ```
 
 ---
@@ -83,7 +97,7 @@ $$Q = 0.30H + 0.25I + 0.20G + 0.15R + 0.10V$$
 ### Zero-Compromise Gating Policy:
 1. หากพบข้อผิดพลาดระดับ **Hard Invariant Failure** (แม้เพียงจุดเดียว) $\longrightarrow$ **Result: FAIL (Exit Code 1)** โดยไม่สนใจว่า $Q$-Score จะได้ 95+ หรือไม่
 2. เกณฑ์คะแนน:
-   - $90.0 - 100.0$: **PASS** (เกณฑ์ปล่อยสู่ Production)
+   - $90.0 - 100.0$: **PASS** (historical heuristic threshold)
    - $75.0 - 89.9$: **REVIEW REQUIRED** (Candidate ที่ต้องตรวจสอบคำเตือน)
    - $< 75.0$: **FAIL** (ปรับปรุงโครงสร้างก่อนส่งมอบ)
 
@@ -144,3 +158,9 @@ RESULT: PASS (Exit Code: 0)
 - **Claude Code:** `.claude/skills/medesign-audit/SKILL.md`
 - **Cursor:** `.cursor/rules/medesign.mdc`
 - **Antigravity:** `.agents/skills/medesign/SKILL.md`
+
+## Distribution boundary
+
+The CLI distribution carries the seven executable aliases, catalog, presets, static lint and guarded browser adapters. The source fixture runner and historical comparative materials remain in the source repository. A missing runtime capability reports an explicit incomplete or unsupported state.
+
+The token exporter reads the bundled JSON schema and presets. Existing browser readiness and repair boundaries remain in effect. Token documents in the legacy dtcg format retain their legacy value shapes. The explicit dtcg-2025.10 format writes a bounded typed subset, and every file export requires an output directory and refuses to overwrite.

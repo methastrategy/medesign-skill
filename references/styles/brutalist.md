@@ -1,3 +1,5 @@
+> This recipe is an optional visual direction. Use the project’s brand, existing tokens, task and language to choose details. [Quality Gate](../quality-gate.md) defines applicable checks.
+
 
 # SKILL: Industrial Brutalism & Tactical Telemetry UI
 
@@ -43,9 +45,9 @@ Typography is the primary structural and decorative infrastructure. Imagery is s
 *   **Implementation Parameters:** Used exceedingly sparingly. Must be subjected to heavy post-processing (halftone filters, 1-bit dithering) to degrade vector perfection and create textural juxtaposition against the clean sans-serifs.
 
 ## 4. Color System
-The color architecture is uncompromising. Gradients, soft drop shadows, and modern translucency are strictly prohibited. Colors simulate physical media or primitive emissive displays.
+A stark palette and restrained effects can evoke print or telemetry. Choose surface treatments that support legibility and the project’s identity.
 
-**CRITICAL: Choose ONE substrate palette per project and use it consistently. Never mix light and dark substrates within the same interface.**
+Use the following examples as separate starting points. Intentional light and dark substrates can coexist when continuity and applicable contrast hold.
 
 ### If Swiss Industrial Print (Light):
 *   **Background:** `#F4F4F0` or `#EAE8E3` (Matte, unbleached documentation paper).

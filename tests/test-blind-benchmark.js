@@ -14,6 +14,10 @@
  * Audited across AST semantic linting, category scores (H, I, G, R, V), and Headless Chrome CDP verification.
  */
 
+// Historical fixtures and implementation are retained for evidence review.
+console.error('UNVERIFIED: legacy benchmark is disabled. It cannot produce current comparative evidence.');
+process.exit(1);
+
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');

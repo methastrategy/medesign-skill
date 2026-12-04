@@ -1,13 +1,6 @@
-/**
- * ME-DESIGN Live Model Evaluation Harness (Claude 10-Scenario Benchmark)
- * 
- * Usage:
- *   node tests/eval-harness.js --provider=gemini|openai|anthropic|ollama
- * 
- * Requires:
- *   GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY in environment
- */
+'use strict';
 
+// Retained scenario metadata. Evaluation uses explicitly supplied offline observations.
 const fs = require('fs');
 const path = require('path');
 
@@ -90,8 +83,23 @@ const scenarios = [
   }
 ];
 
-console.log("ME-DESIGN Live Model Evaluation Harness (Claude 10-Scenario Benchmark)");
-console.log(`Registered ${scenarios.length} test scenarios.`);
-console.log("To run live against an API, specify --provider and provide API key.\n");
+function evaluatePreservation(oracle, observed) {
+  const { isDeepStrictEqual } = require('node:util');
+  const checks = oracle.oracles.map(spec => {
+    const actual = observed?.[spec.id];
+    if (!actual || typeof actual !== 'object' || Object.keys(spec.expect).some(key => !Object.hasOwn(actual, key))) {
+      return { id: spec.id, status: 'INCOMPLETE', missing: true };
+    }
+    const differingFields = Object.keys(spec.expect).filter(key => !isDeepStrictEqual(actual[key], spec.expect[key]));
+    return { id: spec.id, status: differingFields.length ? 'FAIL' : 'PASS', differingFields };
+  });
+  const verdict = checks.some(check => check.status === 'FAIL') ? 'FAIL' :
+    checks.some(check => check.status === 'INCOMPLETE') ? 'INCOMPLETE' : 'PASS';
+  return { executionStatus: 'COMPLETED', verdict, passed: verdict === 'PASS', checks };
+}
 
-module.exports = { scenarios, systemPrompt };
+module.exports = { scenarios, systemPrompt, evaluatePreservation };
+if (require.main === module) {
+  console.error('UNSUPPORTED: historical live model evaluation remains disabled.');
+  process.exitCode = 2;
+}

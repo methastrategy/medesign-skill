@@ -4,7 +4,7 @@
  * ME-DESIGN Token Exporter
  * Converts preset design tokens into industry standard formats:
  * 1. Tailwind CSS v4 `@theme` block
- * 2. W3C Design Tokens Community Group (DTCG) standard specification JSON
+ * 2. Legacy token JSON and opt-in DTCG 2025.10 JSON
  * 3. Standard CSS Custom Properties (:root { ... })
  * 
  * Usage:
@@ -13,55 +13,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createHash } = require('node:crypto');
 
 const presetsDir = path.join(__dirname, '..', 'presets');
-
-// Parse CLI Arguments
-const args = process.argv.slice(2);
-
-if (process.argv.includes('--help') || process.argv.includes('-h')) {
-  console.log(`
-\x1b[1mME-DESIGN Token Exporter\x1b[0m
-\x1b[90mExport preset design tokens to Tailwind v4 @theme, W3C DTCG, or CSS\x1b[0m
-
-\x1b[1mUsage:\x1b[0m
-  medesign tokens [export] [options]
-
-\x1b[1mOptions:\x1b[0m
-  --preset <apple|tesla|metha|all>   Target preset (default: all)
-  --format <tailwind|dtcg|css|all>   Target format (default: all)
-  --out <directory>                  Output directory (default: stdout / dist/tokens)
-`);
-  process.exit(0);
-}
-let targetPreset = 'all';
-let targetFormat = 'all';
-let outDir = null;
-
-for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--preset' && args[i + 1]) {
-    targetPreset = args[++i].toLowerCase();
-  } else if (args[i] === '--format' && args[i + 1]) {
-    targetFormat = args[++i].toLowerCase();
-  } else if (args[i] === '--out' && args[i + 1]) {
-    outDir = args[++i];
-  }
-}
-
-// Discover available presets
-const presetFolders = fs.readdirSync(presetsDir, { withFileTypes: true })
-  .filter(d => d.isDirectory())
-  .map(d => d.name)
-  .filter(name => fs.existsSync(path.join(presetsDir, name, 'preset.json')));
-
-const selectedPresets = targetPreset === 'all'
-  ? presetFolders
-  : presetFolders.filter(p => p.toLowerCase() === targetPreset);
-
-if (selectedPresets.length === 0) {
-  console.error(`Error: Preset '${targetPreset}' not found. Available presets: ${presetFolders.join(', ')}`);
-  process.exit(1);
-}
 
 // Format 1: Tailwind CSS v4 @theme Generator
 function toTailwindV4Theme(preset) {
@@ -327,85 +281,290 @@ function toCssVariables(preset) {
   return lines.join('\n');
 }
 
-// Execution CLI Guard
-if (require.main === module) {
-  const results = [];
+const formats = ['tailwind', 'dtcg', 'css', 'all', 'dtcg-2025.10'];
+const supportedPreset = /^[a-z0-9_-]+$/;
+const cssNumber = '[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)';
+const vendor = 'io.github.methastrategy.medesign';
 
-  selectedPresets.forEach(presetId => {
-    const jsonPath = path.join(presetsDir, presetId, 'preset.json');
-    const preset = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+function options(args) {
+  const result = { preset: 'all', format: 'all', out: null, help: false };
+  const seen = new Set();
+  for (let i = 0; i < args.length; i++) {
+    const flag = args[i];
+    if (['--help', '-h'].includes(flag) && args.length === 1) {
+      result.help = true;
+      continue;
+    }
+    const key = flag.slice(2);
+    if (!['--preset', '--format', '--out'].includes(flag) || seen.has(flag)) throw Error('Invalid or duplicate option');
+    const value = args[++i];
+    if (!value || value.startsWith('--')) throw Error('Missing value for ' + flag);
+    seen.add(flag);
+    result[key] = key === 'out' ? value : value.toLowerCase();
+  }
+  if (!formats.includes(result.format) || !supportedPreset.test(result.preset)) throw Error('Unknown preset or format');
+  return result;
+}
 
-    const exportItem = {
-      preset: presetId,
-      name: preset.name,
-      outputs: {}
+function checkSchema(value, schema, label) {
+  if (schema.type === 'object') {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error(label + ' must be an object');
+    for (const key of schema.required || []) {
+      if (!Object.hasOwn(value, key)) throw Error(label + ' is missing ' + key);
+    }
+    for (const [key, property] of Object.entries(schema.properties || {})) {
+      if (Object.hasOwn(value, key)) checkSchema(value[key], property, label + '.' + key);
+    }
+  } else if (schema.type === 'array') {
+    if (!Array.isArray(value)) throw Error(label + ' must be an array');
+    value.forEach(item => checkSchema(item, schema.items, label));
+  } else if (typeof value !== schema.type || (schema.enum && !schema.enum.includes(value)) ||
+    (schema.pattern && !new RegExp(schema.pattern).test(value))) {
+    throw Error(label + ' does not match the preset schema');
+  }
+}
+
+function readJson(file) {
+  const stat = fs.lstatSync(file);
+  if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 1024 * 1024 ||
+      path.relative(path.resolve(file), fs.realpathSync(file)) !== '') {
+    throw Error('Token input must be a bounded local regular file');
+  }
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+function colorValue(value) {
+  if (/^#[\da-f]{6}$/i.test(value)) {
+    const bytes = value.slice(1).match(/../g).map(hex => parseInt(hex, 16) / 255);
+    return { colorSpace: 'srgb', components: bytes };
+  }
+  const rgba = value.match(new RegExp('^rgba\\(\\s*('+cssNumber+')\\s*,\\s*('+cssNumber+')\\s*,\\s*('+cssNumber+')\\s*,\\s*('+cssNumber+')\\s*\\)$'));
+  if (rgba) {
+    const [r, g, b, alpha] = rgba.slice(1).map(Number);
+    if ([r,g,b].every(n => n >= 0 && n <= 255) && alpha >= 0 && alpha <= 1) {
+      return { colorSpace: 'srgb', components: [r / 255, g / 255, b / 255], alpha };
+    }
+  }
+  const oklch = value.match(new RegExp('^oklch\\(\\s*('+cssNumber+')\\s+('+cssNumber+')\\s+('+cssNumber+')\\s*\\)$'));
+  if (oklch) {
+    const [l, c, h] = oklch.slice(1).map(Number);
+    if (l >= 0 && l <= 1 && c >= 0 && c <= 0.4 && h >= 0 && h <= 360) {
+      return { colorSpace: 'oklch', components: [l, c, h] };
+    }
+  }
+  throw Error('Unsupported or malformed preset color');
+}
+
+function typedValue(type, value) {
+  if (typeof value !== 'string' || /[\x00-\x1f;{}<>]/.test(value)) throw Error('Invalid preset ' + type);
+  switch (type) {
+    case 'color': return colorValue(value);
+    case 'fontFamily': {
+      const names = value.split(',').map(item => item.trim().replace(/^(['"])(.*)\1$/, '$2'));
+      if (!names.length || names.some(name => !/^[\p{L}\p{N} _-]+$/u.test(name))) throw Error('Invalid font family');
+      return names;
+    }
+    case 'dimension':
+    case 'duration': {
+      const units = type === 'dimension' ? 'px|rem' : 'ms|s';
+      const match = value.match(new RegExp('^('+cssNumber+')('+units+')$'));
+      if (!match || !Number.isFinite(Number(match[1]))) throw Error('Invalid preset ' + type);
+      return { value: Number(match[1]), unit: match[2] };
+    }
+    case 'cubicBezier': {
+      const match = value.match(/^cubic-bezier\(([^()]*)\)$/);
+      const args = match?.[1].split(',').map(item => item.trim());
+      if (!args || args.length !== 4 || args.some(item => !new RegExp('^'+cssNumber+'$').test(item))) throw Error('Invalid cubicBezier');
+      const points = args.map(Number);
+      if (!points.every(Number.isFinite) || [points[0], points[2]].some(x => x < 0 || x > 1)) throw Error('Invalid cubicBezier');
+      return points;
+    }
+    default: throw Error('Unknown token type');
+  }
+}
+
+function dtcg202510(preset, colorSpace, allowAliases) {
+  const legacy = JSON.parse(toDtcgTokens(preset, colorSpace));
+  const relativeCss = {};
+  const doc = { $description: preset.description };
+  const table = new Map();
+  const visit = (group, values, keys) => {
+    for (const [name, item] of Object.entries(values)) {
+      if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(name)) throw Error('Invalid token key');
+      const locator = [...keys, name];
+      if (!Object.hasOwn(item, '$value')) {
+        group[name] = {};
+        visit(group[name], item, locator);
+        continue;
+      }
+      const source = item.$value;
+      if (locator.join('.') === 'dimension.headingTracking' && typeof source === 'string' &&
+          new RegExp('^'+cssNumber+'em$').test(source)) {
+        relativeCss['dimension.headingTracking'] = source;
+        continue;
+      }
+      const alias = typeof source === 'string' && source.match(/^\{([A-Za-z][\w-]*(?:\.[A-Za-z][\w-]*)+)\}$/);
+      if (alias && !allowAliases) throw Error('Token aliases require --format dtcg-2025.10');
+      group[name] = { ...item, $value: alias ? source : typedValue(item.$type, source) };
+      if (locator.join('.') === 'dimension.hitTargetMin') group[name].$description = 'Preset touch target size.';
+      table.set(locator.join('.'), { type: item.$type, target: alias ? alias[1] : null });
+    }
+  };
+  for (const key of ['color', 'fontFamily', 'dimension', 'duration', 'cubicBezier']) {
+    doc[key] = {};
+    visit(doc[key], legacy[key], [key]);
+  }
+  for (const [id, token] of table) {
+    const seen = new Set([id]);
+    let target = token.target;
+    while (target) {
+      if (seen.has(target)) throw Error('Cyclic token alias');
+      seen.add(target);
+      const entry = table.get(target);
+      if (!entry || entry.type !== token.type) throw Error('Unknown or incompatible token alias');
+      target = entry.target;
+    }
+  }
+  if (Object.keys(relativeCss).length) doc.$extensions = { [vendor]: { relativeCss } };
+  return JSON.stringify(doc, null, 2);
+}
+
+function validateColorKeys(color) {
+  const validKey = key => /^[A-Za-z][A-Za-z0-9_-]*$/.test(key) && key !== 'constructor' && key !== 'prototype';
+  for (const [name, value] of Object.entries(color)) {
+    if (!validKey(name)) throw Error('Invalid color token key');
+    if (typeof value === 'string') continue;
+    if (!value || typeof value !== 'object' || Array.isArray(value) ||
+        Object.entries(value).some(([key, item]) => !validKey(key) || typeof item !== 'string')) {
+      throw Error('Invalid color token group');
+    }
+  }
+}
+
+function checkCssExtras(preset) {
+  const unitless = new RegExp('^'+cssNumber+'$');
+  for (const key of ['uiLineHeight', 'proseLineHeight']) {
+    if (!unitless.test(preset.typography[key])) throw Error('Invalid unitless line height');
+  }
+}
+
+// Resolve each component before any writes. Existing links and network-root
+// output paths are excluded; output filenames are generated from preset IDs.
+function outputDirectory(requested) {
+  if (requested.split(/[\\/]/).includes('..') || requested.startsWith('\\\\')) throw Error('Invalid output directory');
+  const resolved = path.resolve(requested);
+  if (resolved.startsWith('\\\\')) throw Error('Network output is unsupported');
+  const root = path.parse(resolved).root;
+  if (resolved === root) throw Error('An explicit output subdirectory is required');
+  let current = root;
+  for (const part of resolved.slice(root.length).split(path.sep)) {
+    current = path.join(current, part);
+    if (!fs.existsSync(current)) {
+      try { fs.mkdirSync(current); } catch (error) { if (error.code !== 'EEXIST') throw error; }
+    }
+    const entry = fs.lstatSync(current);
+    if (!entry.isDirectory() || entry.isSymbolicLink() || path.relative(current, fs.realpathSync(current)) !== '') {
+      throw Error('Output directories must be local and may not contain links');
+    }
+  }
+  return resolved;
+}
+
+function publishFiles(requested, outputs) {
+  const root = outputDirectory(requested);
+  const temp = path.join(root, '.medesign-tokens-transaction');
+  if (fs.lstatSync(temp, { throwIfNoEntry: false })) throw Error('Active or incomplete token export. Inspect the transaction directory or choose a new output directory.');
+  for (const name of outputs.keys()) {
+    const destination = path.join(root, name);
+    if (fs.lstatSync(destination, { throwIfNoEntry: false })) throw Error('Output already exists: ' + name);
+  }
+  fs.mkdirSync(temp);
+  const journal = path.join(temp, 'transaction.json');
+  const linked = [];
+  try {
+    const files = [...outputs].map(([name, content]) => ({ name, sha256: createHash('sha256').update(content).digest('hex') }));
+    fs.writeFileSync(journal, JSON.stringify({ files }, null, 2) + '\n', { flag: 'wx' });
+    for (const [name, content] of outputs) fs.writeFileSync(path.join(temp, name), content, { flag: 'wx' });
+    for (const name of outputs.keys()) {
+      if (path.relative(root, fs.realpathSync(root)) !== '') throw Error('Output directory changed');
+      fs.linkSync(path.join(temp, name), path.join(root, name));
+      linked.push(name);
+    }
+  } catch (error) {
+    for (const name of linked.reverse()) {
+      const expected = fs.lstatSync(path.join(temp, name), { bigint: true, throwIfNoEntry: false });
+      const destination = path.join(root, name);
+      const current = fs.lstatSync(destination, { bigint: true, throwIfNoEntry: false });
+      if (expected && current && current.ino === expected.ino && current.dev === expected.dev) fs.unlinkSync(destination);
+    }
+    throw error;
+  } finally {
+    for (const name of outputs.keys()) {
+      const staged = path.join(temp, name);
+      if (fs.existsSync(staged)) fs.unlinkSync(staged);
+    }
+    if (fs.existsSync(journal)) fs.unlinkSync(journal);
+    fs.rmdirSync(temp);
+  }
+}
+
+function runTokenExport(args) {
+  const { preset, format, out, help } = options(args);
+  if (help) {
+    console.log('ME-DESIGN Token Exporter');
+    console.log('Usage: medesign tokens [export] [--preset apple|metha|tesla|all] [--format tailwind|dtcg|css|all|dtcg-2025.10] [--out directory]');
+    console.log('Default output is stdout. --out creates new files and refuses to overwrite existing files.');
+    return;
+  }
+
+  const schema = readJson(path.join(presetsDir, 'schema.json'));
+  const ids = fs.readdirSync(presetsDir, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && !entry.isSymbolicLink() && supportedPreset.test(entry.name) &&
+      fs.existsSync(path.join(presetsDir, entry.name, 'preset.json')))
+    .map(entry => entry.name).sort()
+    .filter(id => preset === 'all' || id === preset);
+  if (!ids.length) throw Error('Preset not found');
+
+  const outputs = new Map();
+  const sections = [];
+  const strict = format === 'dtcg-2025.10';
+  for (const id of ids) {
+    const input = readJson(path.join(presetsDir, id, 'preset.json'));
+    checkSchema(input, schema, 'Preset');
+    if (input.id !== id) throw Error('Preset ID differs from its directory');
+    checkCssExtras(input);
+    validateColorKeys(input.color);
+    const native = dtcg202510(input, 'oklch', strict);
+    const compatibility = dtcg202510(input, 'srgb', strict);
+    const add = (suffix, title, content) => {
+      outputs.set(id + suffix, content);
+      sections.push('--- ['+title+'] ---\n' + content + '\n');
     };
-
-    if (targetFormat === 'tailwind' || targetFormat === 'all') {
-      exportItem.outputs.tailwind = toTailwindV4Theme(preset);
+    sections.push('\n========================================\nPRESET: ' + input.name + '\n========================================');
+    if (format === 'tailwind' || format === 'all') add('-theme.css','Tailwind v4 @theme',toTailwindV4Theme(input));
+    if (format === 'dtcg' || format === 'all') {
+      const legacy = toDtcgTokens(input, 'oklch');
+      add('-tokens.oklch.json','Legacy DTCG-style JSON (native)',legacy);
+      outputs.set(id+'-tokens.dtcg.json',legacy);
+      add('-tokens.srgb.json','Legacy DTCG-style JSON (sRGB)',toDtcgTokens(input,'srgb'));
     }
-    if (targetFormat === 'dtcg' || targetFormat === 'all') {
-      exportItem.outputs.dtcgOklch = toDtcgTokens(preset, 'oklch');
-      exportItem.outputs.dtcgSrgb = toDtcgTokens(preset, 'srgb');
-      exportItem.outputs.dtcg = exportItem.outputs.dtcgOklch;
+    if (format === 'css' || format === 'all') add('-tokens.css','CSS Custom Properties',toCssVariables(input));
+    if (strict) {
+      add('-tokens.2025-10.json','DTCG 2025.10 (native)',native);
+      add('-tokens.2025-10.srgb.json','DTCG 2025.10 (sRGB)',compatibility);
     }
-    if (targetFormat === 'css' || targetFormat === 'all') {
-      exportItem.outputs.css = toCssVariables(preset);
-    }
+  }
+  if (out) {
+    publishFiles(out, outputs);
+    console.log('Exported '+outputs.size+' new token files for '+ids.join(', ')+'.');
+  } else console.log(sections.join('\n'));
+}
 
-    results.push(exportItem);
-  });
-
-  // Output Handling
-  if (outDir) {
-    if (!fs.existsSync(outDir)) {
-      fs.mkdirSync(outDir, { recursive: true });
-    }
-
-    results.forEach(res => {
-      if (res.outputs.tailwind) {
-        fs.writeFileSync(path.join(outDir, `${res.preset}-theme.css`), res.outputs.tailwind, 'utf8');
-      }
-      if (res.outputs.dtcgOklch) {
-        fs.writeFileSync(path.join(outDir, `${res.preset}-tokens.oklch.json`), res.outputs.dtcgOklch, 'utf8');
-        fs.writeFileSync(path.join(outDir, `${res.preset}-tokens.dtcg.json`), res.outputs.dtcgOklch, 'utf8');
-      }
-      if (res.outputs.dtcgSrgb) {
-        fs.writeFileSync(path.join(outDir, `${res.preset}-tokens.srgb.json`), res.outputs.dtcgSrgb, 'utf8');
-      }
-      if (res.outputs.css) {
-        fs.writeFileSync(path.join(outDir, `${res.preset}-tokens.css`), res.outputs.css, 'utf8');
-      }
-    });
-
-    console.log(`Successfully exported tokens for [${selectedPresets.join(', ')}] into '${outDir}'.`);
-  } else {
-    // Stdout
-    results.forEach(res => {
-      console.log(`\n========================================`);
-      console.log(`PRESET: ${res.name} (${res.preset})`);
-      console.log(`========================================\n`);
-      if (res.outputs.tailwind) {
-        console.log(`--- [Tailwind v4 @theme] ---`);
-        console.log(res.outputs.tailwind);
-        console.log('');
-      }
-      if (res.outputs.dtcgOklch) {
-        console.log(`--- [W3C DTCG Format JSON (OKLCH Native)] ---`);
-        console.log(res.outputs.dtcgOklch);
-        console.log('');
-      }
-      if (res.outputs.dtcgSrgb) {
-        console.log(`--- [W3C DTCG Format JSON (sRGB Gamut-Mapped Hex)] ---`);
-        console.log(res.outputs.dtcgSrgb);
-        console.log('');
-      }
-      if (res.outputs.css) {
-        console.log(`--- [CSS Custom Properties] ---`);
-        console.log(res.outputs.css);
-        console.log('');
-      }
-    });
+if (require.main === module) {
+  try { runTokenExport(process.argv.slice(2)); }
+  catch (error) {
+    console.error('Token export incomplete: ' + error.message);
+    process.exitCode = 1;
   }
 }
 

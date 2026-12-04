@@ -1,7 +1,9 @@
 # Brief Intake Gate (v2.3)
 
-ด่านบังคับก่อนเขียนโค้ด UI ทุกงานที่เป็น new / revamp / like
+สำหรับ Deep Path ที่ต้องเลือกหรือยืนยัน brief ให้ตัดสิน intent และสิทธิ์จาก SKILL.md ก่อน
 ข้ามได้เฉพาะ: ผู้ใช้ระบุเป้าหมายชัดเจนแล้วสั่ง "ลุยเลย" หรือ "skip intake" / แก้งานระดับ "จุดเล็ก" (แตะไม่เกิน 1 ไฟล์ และไม่เปลี่ยน layout/สีหลัก/ฟอนต์)
+
+Preserve existing facts, quotations and punctuation, translation keys and strings, links, input contracts, and Thai/English font fallback unless the requested change explicitly includes them. Use only authorized asset sources and separate demo content from actual evidence. Use the [fact and state preservation oracle](eng-states-theme.md) for preservation and evidentiary status.
 
 > [!IMPORTANT]
 > **กฎเหล็กเรื่องเป้าหมายงาน (The Target Subject Invariant):**
@@ -44,7 +46,7 @@
   - **like ที่ไม่มีสเปกในเครื่อง:**
     1. ห้ามแต่งตัวเลขหรือค่าสีขึ้นเองจากความจำเด็ดขาด (Anti-Hallucination)
     2. ใช้ภาษาธรรมชาติสื่อสารกับผู้ใช้ (ห้ามหลุดชื่อกฎภายใน เช่น Token Spec Hierarchy หรือ Anti-Hallucination Invariant) เช่น *"ผมไม่มีไฟล์สเปกของแบรนด์นี้ในเครื่อง จะดึงสดจากเว็บจริงให้แทนครับ"*
-    3. หากเข้าถึงอินเทอร์เน็ตได้: ให้สกัดจากเว็บจริงผ่าน `/medesign extract <url>` โดยอัตโนมัติ (เลือกหน้าหลักเป็นค่าเริ่มต้น ไม่ต้องถามขออนุญาตผู้ใช้) เมื่อได้สเปกแล้วจึงเสนอ 2 ทิศทาง A/B
+    3. หากยังไม่มีหลักฐาน ให้ขอไฟล์หรือภาพอ้างอิงจากผู้ใช้ ใช้เครื่องมือสกัดภายนอกได้เมื่อมีสิทธิ์เฉพาะและตรวจสภาพแวดล้อมแล้ว
     4. หากเข้าอินเทอร์เน็ตไม่ได้ หรือไม่มีเครื่องมือตรวจจับ: แจ้งผู้ใช้ตามตรงว่าเข้าเว็บไม่ได้ และขอ URL หรือภาพหน้าจอ ห้ามแอบใส่ค่าสีจากความจำ
   - จากนั้นไปที่ `references/design-core.md` -> `references/quality-gate.md` (ห้ามเข้า `audit`)
 

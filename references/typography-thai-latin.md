@@ -1,12 +1,14 @@
+> Apply the criterion and evidence rules in [Quality Gate](quality-gate.md). Font order, tracking, line-height and size compensation are example calibrations. Evaluate the chosen font’s actual glyph bounds and clipping at the required sizes. Thai language and RTL are separate checks. Use available project fonts before considering optional sources.
+
 # Thai-Latin Typography Calibration & Font Pairing Guide
 
 คู่มือมาตรฐานวิศวกรรมตัวพิมพ์สองภาษา (Thai & Latin Bi-lingual Typography) สำหรับระบบออกแบบ `/medesign` ครอบคลุมกฎ Latin-First, การปรับจูนระยะบรรทัดและช่องไฟเฉพาะภาษาไทย (Thai Typographic Calibration) และตารางจับคู่ฟอนต์ทางการ 4 บริบทหลัก
 
 ---
 
-## 1. 🔤 Latin-First Rule (กฎการวางลำดับฟอนต์)
+## 1. 🔤 Latin-first stack example
 
-### 1.1 ทำไมต้องวาง Latin นำหน้า Font ไทยเสมอ?
+### 1.1 เมื่อใดที่ Latin-first ให้ผลเหมาะสม
 เบราว์เซอร์จะประมวลผลข้อความโดยจับคู่ตัวอักษร (Glyph) ทีละตัวตามลำดับของ `font-family`:
 - **หากวาง Font ไทยก่อน Latin:** เบราว์เซอร์จะดึง Glyph ภาษาอังกฤษและตัวเลขที่แถมมาใน Font ไทยมาแสดงผล ซึ่งโดยทั่วไป Glyph ภาษาอังกฤษใน Font ไทยมักไม่ได้ผ่านการปรับแต่ง Kerning, Optical Balance, x-height, หรือ Tabular Figures ในระดับเทียบเท่ากับฟอนต์ Latin ชั้นนำระดับสากล
 - **เมื่อวาง Latin นำหน้า Font ไทย:** เบราว์เซอร์จะเรนเดอร์อักษรละติน (A-Z, a-z) เครื่องหมาย และตัวเลขด้วยฟอนต์ Latin คุณภาพสูงก่อน เมื่อพบตัวอักษรภาษาไทยที่ไม่มีในฟอนต์ Latin จึงจะ Fallback สลับมาใช้ Glyph จากฟอนต์ไทยอย่างราบรื่น
@@ -24,7 +26,7 @@ font-family: "Geist", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Sego
 
 ## 2. 📐 Thai Typographic Calibration (การปรับจูนฟอนต์ภาษาไทย)
 
-### 2.1 Letter-Spacing Invariant: บังคับ `letter-spacing: 0` สำหรับภาษาไทย
+### 2.1 Neutral tracking as a starting point for Thai
 - **ข้อห้ามเด็ดขาด:** **ห้ามใส่ Negative Tracking (`letter-spacing: -0.02em` ถึง `-0.05em` หรือ Tailwind `tracking-tight` / `tracking-tighter`) กับข้อความที่มีภาษาไทยเด็ดขาด**
 - **เหตุผลทางโครงสร้างอักขระ:** โครงสร้างภาษาไทยมีวรรณยุกต์และสระ 4 ระดับ (สระบน 2 ระดับ, พยัญชนะ, สระล่าง 1 ระดับ เช่น `ปิ๊`, `ผู้`, `ที่`) การบีบ Tracking จะทำให้:
   1. วรรณยุกต์และสระบนเลื่อนไปชนหรือเกยกับพยัญชนะและวรรณยุกต์ตัวข้างเคียง (Diacritic Collisions)
@@ -69,7 +71,7 @@ font-family: "Geist", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Sego
 }
 ```
 
-### 2.4 Metric Calibration: `size-adjust: 105%–110%` ป้องกัน Layout Shift (CLS = 0)
+### 2.4 Metric calibration example: measure font substitution and layout shift
 - **ปัญหาทางสายตา:** ฟอนต์ภาษาไทยมาตรฐาน (เช่น `Noto Sans Thai`, `IBM Plex Sans Thai`) มักมีระดับความสูงกึ่งกลางตัวอักษร (x-height) ต่ำกว่าฟอนต์ละตินสมัยใหม่ (เช่น `Geist`, `Inter`) ประมาณ 5% ถึง 10% เมื่อแสดงผลข้อความผสมสองภาษา (Mixed Script) ตัวอักษรไทยจะดูตัวเล็กกว่าและจมลง
 - **สูตรชดเชยด้วย `@font-face` Descriptor:** ใช้ `size-adjust: 105%–110%` ภายใน `@font-face` เพื่อขยายขนาด Glyph ภาษาไทยให้มีความสมดุลทางสายตากับ x-height ของฟอนต์ Latin โดยไม่กระทบต่อ Line-Height หลัก:
 
@@ -93,7 +95,7 @@ font-family: "Geist", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Sego
   size-adjust: 106%; /* ปรับจูนคู่กับ Inter */
 }
 ```
-- **ผลลัพธ์:** ตัวอักษรภาษาไทยและภาษาอังกฤษมีขนาดสายตาเท่ากันอย่างเป็นธรรมชาติ เมื่อฟอนต์โหลดเสร็จจะไม่เกิด Cumulative Layout Shift (CLS = 0)
+- Measure glyph alignment and layout shift with the chosen fallback and web font.
 
 ---
 
@@ -203,4 +205,4 @@ module.exports = {
 - [ ] **Body Leading 1.7–1.8:** ข้อความเนื้อหาไทยตั้งค่า `line-height: 1.7–1.8` สระบนไม่ชนสระล่าง
 - [ ] **Headings Leading ≥ 1.3:** หัวข้อภาษาไทยมี `line-height: ≥ 1.3` (ไม่มี `leading-none`)
 - [ ] **Tabular Figures:** ตัวเลข สถิติ และพิกัดระบุ `tabular-nums lining-nums` ควบคู่ `font-mono`
-- [ ] **Metric Calibration (size-adjust):** ฟอนต์ภาษาไทยผ่านการปรับจูน `size-adjust: 105%–110%` ภายใน `@font-face` เพื่อความสมดุลทางสายตากับ Latin x-height ป้องกัน Layout Shift (CLS = 0)
+- Measure glyph alignment and layout shift with the chosen fallback and web font.

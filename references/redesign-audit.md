@@ -4,7 +4,13 @@
 
 ---
 
-## 1. ลำดับขั้นตอนการรีดีไซน์ (3-Step Redesign Sequence)
+Preserve existing facts, quotations and punctuation, translation keys and strings, links, input contracts, and Thai/English font fallback unless the requested change explicitly includes them. Validate actual saved state, failure and recovery at the relevant seam before assigning a result. Use the [fact and state preservation oracle](eng-states-theme.md) for preservation and evidentiary status.
+
+## 1. Audit and redesign authority
+
+A Review request authorizes read-only inspection and findings. Run the redesign sequence only when implementation is explicitly authorized. Report missing browser or CLI capability in the evidence.
+
+### 3-Step Redesign Sequence
 
 1. **Scan (สำรวจสแต็กเดิม):** อ่านโครงสร้างโปรเจกต์เดิม ตรวจสอบ Framework (Next.js, Vite, React, Astro, Vue), วิธีจัดการสไตล์ (Tailwind CSS, Vanilla CSS, CSS Modules) และ Icon Library ที่ใช้อยู่
 2. **Diagnose (วินิจฉัยจุดบกพร่อง):** เทียบโค้ดปัจจุบันกับ Checklist ข้อห้ามด้านล่าง คัดแยกรูปแบบที่ดูเชย หรือดูโหลแบบ AI
@@ -36,3 +42,7 @@
 - [ ] **ขอบเขตความกว้างหน้าจอ:** กำหนด `max-w-[1200px]` ถึง `max-w-[1440px]` พร้อม `mx-auto` เสมอ ป้องกันเนื้อหายืดแผ่ขอบจอ
 - [ ] **การจัดตำแหน่งปุ่ม CTA ในการ์ด:** ใช้ `mt-auto` ใน Flexbox Card เพื่อให้ปุ่ม Action ด้านล่างอยู่ระนาบเดียวกันเสมอ ไม่กระโดดตามความยาวเนื้อหา
 - [ ] **ระยะหายใจ (Whitespace):** เพิ่ม Padding และ Gap ให้กว้างขึ้น ให้หน้าเว็บโปร่ง โล่ง และมีจุดโฟกัสสายตาที่ชัดเจน
+
+## Independent behavioral evidence
+
+Compare the candidate to the frozen fact and state oracle using a neutral fixture and an explicit data seam. Report changed or missing observations individually. Review removed lines and affected consumers in addition to additions. Identify introduced, pre-existing and unreviewed behavior separately. A mock adapter can establish the fixture outcome only. Keep comparative benchmarks disabled.

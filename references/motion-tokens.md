@@ -2,6 +2,9 @@
 
 ระบบตัวแปร Motion & Animation ระดับ Production ดัดแปลงจาก Takayu Studio Motion Reference (782 Demos) เพื่อเปลี่ยน Animation เชยๆ แบบสุ่ม (`0.3s ease`) ให้กลายเป็นความรู้สึกสัมผัสที่มีน้ำหนักและประณีต (High-Fidelity Tactile Feel)
 
+
+Use the timing recipes where they serve the task. Verify the affected interaction in both motion modes and exercise interruption. A sample includes device and browser metadata and evidence of the final interaction state. See [Quality Gate](quality-gate.md) for the applicable criteria.
+
 ---
 
 ## 1. The 5 Feel Archetypes (บุคลิกความรู้สึก 5 ระดับ)
@@ -92,8 +95,8 @@ export const motionSpring = {
 
 ---
 
-## 5. Best Practices & Invariants
+## 5. Timing guidance and measured verification
 
-1. **ห้ามใช้ `transition: all 0.3s ease` มักง่าย:** ให้ระบุ Properties ชัดเจน (`transform`, `opacity`) เสมอเพื่อประสิทธิภาพ GPU Render (60-120fps)
-2. **Reduced Motion Respect:** ต้องรองรับ `@media (prefers-reduced-motion: reduce)` เสมอ สำหรับผู้ใช้ที่เวียนหัวจากภาพเคลื่อนไหว
-3. **Data-Dense UIs (Trading/Survey):** ในตารางข้อมูล แดชบอร์ดคำนวณ ห้ามใส่ Motion นานเกิน $150\text{ms}$ (ใช้เฉพาะ Crisp หรือ Instant เท่านั้น)
+1. **Transition scope:** List the changed properties when the interaction benefits from a transition. Compare actual frame timing and behavior on the target browser and device.
+2. **Reduced motion:** Honor the user preference for applicable interactions. Use the quality policy to record scoped exceptions and behavior.
+3. **High-frequency data interactions:** Prefer prompt feedback. An immediate response or a short transition around 150 ms is a starting point where appropriate. Verify interruption and task completion.

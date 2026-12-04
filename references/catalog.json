@@ -3471,5 +3471,1238 @@
       ],
       "whenToLoad": "Load during CIP tasks"
     }
-  ]
+  ],
+  "provenance": {
+    "schema": "medesign-catalog-provenance/v1",
+    "authority": "This checked-in catalog is the authored authority for existing record fields. Generated copies are derived.",
+    "recordScope": "Local files demonstrate record presence. Original third-party rights are not established by repository presence.",
+    "records": {
+      "archetypes": [
+        {
+          "id": "01",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "02",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "03",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "04",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "05",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "06",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "07",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "08",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "09",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "10",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "11",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "12",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "13",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "14",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "15",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "16",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "17",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "18",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "19",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "20",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "21",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "22",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "23",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "24",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "25",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "26",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "27",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "28",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "29",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "30",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "31",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "32",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "33",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "34",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "35",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "36",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "37",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "38",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        }
+      ],
+      "brands": [
+        {
+          "id": "metha",
+          "source": "presets/metha/preset.json",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "linear.app",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "stripe",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "vercel",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "supabase",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "raycast",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "posthog",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "resend",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "sentry",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "warp",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "hashicorp",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "mintlify",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "clickhouse",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "mongodb",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "cursor",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "expo",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "sanity",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "composio",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "airtable",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "cal",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "clay",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "opencode.ai",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "lovable",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "claude",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "elevenlabs",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "mistral.ai",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "together.ai",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "x.ai",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "replicate",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "runwayml",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "cohere",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "minimax",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "ollama",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "voltagent",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "notion",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "figma",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "framer",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "webflow",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "miro",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "slack",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "superhuman",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "zapier",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "intercom",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "apple",
+          "source": "presets/apple/preset.json",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "airbnb",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "spotify",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "uber",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "nike",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "tesla",
+          "source": "presets/tesla/preset.json",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "spacex",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "playstation",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "meta",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "nvidia",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "pinterest",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "shopify",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "starbucks",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "ibm",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "hp",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "dell-1996",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "vodafone",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "bmw",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "bmw-m",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "ferrari",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "lamborghini",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "bugatti",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "renault",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "coinbase",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "revolut",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "wise",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "mastercard",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "kraken",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "binance",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "theverge",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "wired",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "nintendo-2001",
+          "source": "UNKNOWN",
+          "version": "1.8.0",
+          "sourceStatus": "UNKNOWN",
+          "redistribution": "UNKNOWN"
+        }
+      ],
+      "references": [
+        {
+          "id": "references/brief-intake.md",
+          "source": "references/brief-intake.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/design-core.md",
+          "source": "references/design-core.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/modern-craft-invariants.md",
+          "source": "references/modern-craft-invariants.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/typography-thai-latin.md",
+          "source": "references/typography-thai-latin.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/ai-tells.md",
+          "source": "references/ai-tells.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/quality-gate.md",
+          "source": "references/quality-gate.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/design-routing.md",
+          "source": "references/design-routing.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/argon-design-archetypes.md",
+          "source": "references/argon-design-archetypes.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/brand-design-tokens.md",
+          "source": "references/brand-design-tokens.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/vibe-coding-pipeline.md",
+          "source": "references/vibe-coding-pipeline.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/design-md-protocol.md",
+          "source": "references/design-md-protocol.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/stitch-system.md",
+          "source": "references/stitch-system.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/styles/minimalist.md",
+          "source": "references/styles/minimalist.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/styles/soft.md",
+          "source": "references/styles/soft.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/styles/brutalist.md",
+          "source": "references/styles/brutalist.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/prompt-templates.md",
+          "source": "references/prompt-templates.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/components.md",
+          "source": "references/components.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/ui-styling-shadcn.md",
+          "source": "references/ui-styling-shadcn.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/eng-layout.md",
+          "source": "references/eng-layout.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/eng-type-color.md",
+          "source": "references/eng-type-color.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/eng-states-theme.md",
+          "source": "references/eng-states-theme.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/eng-imagery-content.md",
+          "source": "references/eng-imagery-content.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/eng-other.md",
+          "source": "references/eng-other.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/dark-mode.md",
+          "source": "references/dark-mode.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/impeccable-polish.md",
+          "source": "references/impeccable-polish.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/preflight.md",
+          "source": "references/preflight.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/motion-tokens.md",
+          "source": "references/motion-tokens.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/compositor-smoothness.md",
+          "source": "references/compositor-smoothness.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/micro-interactions-and-auto-animate.md",
+          "source": "references/micro-interactions-and-auto-animate.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/proactive-motion.md",
+          "source": "references/proactive-motion.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/view-transitions-engine.md",
+          "source": "references/view-transitions-engine.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/spatial-canvas-engine.md",
+          "source": "references/spatial-canvas-engine.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/threeui-spatial-engine.md",
+          "source": "references/threeui-spatial-engine.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/redesign-audit.md",
+          "source": "references/redesign-audit.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/web-retrofit-protocol.md",
+          "source": "references/web-retrofit-protocol.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/style-extraction.md",
+          "source": "references/style-extraction.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/image-to-code.md",
+          "source": "references/image-to-code.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/architecture.md",
+          "source": "references/architecture.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/block-library.md",
+          "source": "references/block-library.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/appendices.md",
+          "source": "references/appendices.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/cli-architecture.md",
+          "source": "references/cli-architecture.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/slides.md",
+          "source": "references/slides.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/slides-create.md",
+          "source": "references/slides-create.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/slides-html-template.md",
+          "source": "references/slides-html-template.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/slides-layout-patterns.md",
+          "source": "references/slides-layout-patterns.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/slides-copywriting-formulas.md",
+          "source": "references/slides-copywriting-formulas.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/slides-strategies.md",
+          "source": "references/slides-strategies.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/executive-reports.md",
+          "source": "references/executive-reports.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/banner-sizes-and-styles.md",
+          "source": "references/banner-sizes-and-styles.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/social-photos-design.md",
+          "source": "references/social-photos-design.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/image-mockup-direction.md",
+          "source": "references/image-mockup-direction.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/logo-design.md",
+          "source": "references/logo-design.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/logo-style-guide.md",
+          "source": "references/logo-style-guide.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/logo-color-psychology.md",
+          "source": "references/logo-color-psychology.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/logo-prompt-engineering.md",
+          "source": "references/logo-prompt-engineering.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/icon-design.md",
+          "source": "references/icon-design.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/cip-design.md",
+          "source": "references/cip-design.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/cip-deliverable-guide.md",
+          "source": "references/cip-deliverable-guide.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/cip-style-guide.md",
+          "source": "references/cip-style-guide.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        },
+        {
+          "id": "references/cip-prompt-engineering.md",
+          "source": "references/cip-prompt-engineering.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        }
+      ],
+      "documentModes": [
+        {
+          "id": "executive-reports",
+          "source": "references/executive-reports.md",
+          "version": "1.8.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "UNKNOWN"
+        }
+      ]
+    }
+  }
 }

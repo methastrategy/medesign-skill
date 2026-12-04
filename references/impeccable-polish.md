@@ -1,3 +1,5 @@
+> Apply the criterion and evidence rules in [Quality Gate](quality-gate.md). Prioritize observed usability and accessibility. Fixed measures, motion and visual styling below are examples for contextual critique.
+
 # Impeccable UI/UX Polish Heuristics & Craft Floor
 
 This reference provides actionable design heuristics and craftsmanship standards for elevating UI/UX from acceptable to exceptional. Use this guide during the refinement pass of any frontend interface.
@@ -33,12 +35,12 @@ Design for the visitor's primary mode of engagement:
 
 ---
 
-## 3. The Craft Floor (Non-Negotiable Verification Checklist)
+## 3. Contextual verification checklist
 
-Every production interface must satisfy these verification checks:
+Select the checks that apply to the observed surface and task.
 
 ### Visual Mechanics & Accessibility
-- **Contrast Ratios:** Body and placeholder text $\ge$ 4.5:1; large text $\ge$ 3:1. Secondary text must tint from the background hue or foreground—never raw uncalibrated gray.
+- **Contrast:** Measure the relevant foreground and background in context for the applicable criterion.
 - **Depth & Shadows:** Soft, multi-layered ambient shadows with intentional vertical offsets (`box-shadow: 0 4px 20px -2px rgba(0,0,0,0.08)`). Avoid zero-offset colored halos or arbitrary harsh outlines unless Neobrutalism is explicitly chosen.
 - **Spacing & Vertical Rhythm:** Follow an explicit 4px/8px scale. Group related items tightly; separate distinct sections generously. Ensure space above headings is visibly greater than space below them.
 - **Typography:**
@@ -46,7 +48,7 @@ Every production interface must satisfy these verification checks:
   - Tracking floor: `-0.02em` to `-0.04em` on large display headings; neutral or slightly tracked on micro-labels.
   - Hierarchy: Obvious font-weight and scale jumps (e.g., 14px -> 16px -> 24px -> 36px).
 - **Interactive & Edge States:**
-  - Every interactive component must handle: Default, Hover, Active, Focus-Visible, Disabled, Loading, Empty, and Error states.
+  - Verify the reachable interaction and data states, including feedback and recovery when relevant.
 - **Browser Surfaces (The Details Most Engines Miss):**
   - Style text selection (`::selection`).
   - Style input carets (`caret-color`).
@@ -60,18 +62,20 @@ Every production interface must satisfy these verification checks:
 
 ---
 
-## 4. Anti-Patterns to Refuse
+## 4. Contextual critique prompts
 
 Avoid generic, lazy design habits:
 
-1. **Card Overload:** Do not build pages out of identical cards (icon + heading + paragraph). Use semantic containers, split layouts, and varied content density. Never nest cards inside cards.
+1. **Card hierarchy:** Use semantic grouping. Similar cards are appropriate for items with equivalent information and priority.
 2. **The Hero-Metric Cliché:** Avoid the formulaic "giant number + tiny label + badge" unless it is an actual financial or analytics metric dashboard.
 3. **Gratuitous Gradients:** Avoid gradient fills on body text or illegible gradient borders. Let typography and layout provide emphasis.
 4. **Faux Glassmorphism:** Avoid blurry frosted overlays that compromise contrast and legibility.
-5. **Unicode Icons:** Never use emoji or raw unicode glyphs as user-interface icons. Always use coherent SVG icon systems (e.g., Lucide, Heroicons, Radix Icons).
+5. **Icons:** Use the project’s icon conventions and ensure decorative or functional glyphs have appropriate semantics.
 6. **Ambiguous Actions:** Buttons and controls must name their exact action ("Export GeoJSON" instead of "Submit" or "Click Here").
 
 ---
+
+Record before/after localization, factual text, links, data and actual action outcomes as distinct preservation checks. Use the [fact and state preservation oracle](eng-states-theme.md) for preservation and evidentiary status.
 
 ## 5. Polish Execution Workflow
 
@@ -83,3 +87,6 @@ When tasked with polishing an existing surface:
    2. *Hierarchy:* Confusing visual order, low contrast, irregular padding.
    3. *Micro-Polish:* Optical alignments, consistent icon strokes, hover transitions, focus outlines.
 3. **Verify Responsive Adaptability:** Test breakpoints (375px mobile, 768px tablet, 1280px+ desktop).
+## Reviewing state and recovery evidence
+
+Record expected keyboard and task state before inspecting the implementation. Confirm persistence, filter and reset with actual observations at the declared seam. Label synthetic conditions and record disagreements separately. A seeded wrong result is a successful check only when the oracle rejects the behavior. Human design preference claims require separate evidence.

@@ -98,6 +98,13 @@ assert(
   'Scenario 10: Environments without ask_question or Node CLI degrade gracefully to plain text and manual checklist'
 );
 
+const routeTerms = ['Non-UI work', 'Review / Audit', 'Fast Path', 'Deep Path', 'installed React', 'Markdown fallback', 'shared design tokens'];
+assert(routeTerms.every(term => skill.includes(term)), 'Canonical route covers scope, authority, existing APIs and fallback');
+const routeAdapters = ['codex/AGENTS.md', 'claude-code/medesign.md', 'cursor/medesign.mdc', 'windsurf/medesign.md'];
+assert(routeAdapters.every(name => {
+  const adapter = fs.readFileSync(path.join(repo, 'integrations', name), 'utf8');
+  return adapter.includes('SKILL.md') && adapter.includes('read-only') && !adapter.includes('npx') && !adapter.includes('alwaysApply: true');
+}), 'Adapters delegate and opt in without network package execution');
 const skillReferences = [...new Set(skill.match(/references\/[\w./-]+\.md/g))];
 const adapter = path.join('integrations', 'claude-code', 'medesign.md');
 const descMatch = skill.match(/^description:\s*"?([^"\r\n]+)"?/m);
