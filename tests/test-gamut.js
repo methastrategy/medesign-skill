@@ -5,8 +5,10 @@
  * Compares CSS Color 4 binary search chroma reduction against Chrome's 2D canvas rasterizer.
  */
 
-const { spawn } = require('child_process');
-const { oklchToHex, oklchToLinearRgb, inGamut } = require('../scripts/export-tokens.js');
+const { spawnSync } = require('child_process');
+const { tmpdir } = require('node:os');
+const { pathToFileURL } = require('node:url');
+const { oklchToHex, oklchToLinearRgb } = require('../scripts/export-tokens.js');
 const path = require('path');
 const fs = require('fs');
 
@@ -18,7 +20,7 @@ const ANSI_YELLOW = '\x1b[33m';
 const ANSI_GRAY = '\x1b[90m';
 
 console.log(`\n${ANSI_BOLD}ME-DESIGN CSS Color 4 Gamut Mapping Benchmark${ANSI_RESET}`);
-console.log(`${ANSI_GRAY}Testing metha Electric Cyan oklch(0.88 0.18 198) against Chrome rasterizer...${ANSI_RESET}\n`);
+console.log(`${ANSI_GRAY}Testing synthetic out-of-gamut cyan oklch(0.88 0.18 198) against Chrome rasterizer...${ANSI_RESET}\n`);
 
 const colorStr = 'oklch(0.88 0.18 198)';
 const match = colorStr.match(/oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)/i);
@@ -56,75 +58,38 @@ function findChromium() {
 }
 
 const chromePath = findChromium();
-if (!chromePath || typeof WebSocket === 'undefined') {
-  console.error('SKIPPED: Chrome Canvas comparison requires Chromium and native WebSocket.');
+if (!chromePath) {
+  console.error('UNVERIFIED: Chrome Canvas comparison requires Chromium.');
   process.exit(1);
 }
 
-const port = 9335;
-const proc = spawn(chromePath, ['--headless=new', `--remote-debugging-port=${port}`, '--disable-gpu', 'about:blank']);
-let socket;
-let finished = false;
-const timeout = setTimeout(() => finish('UNVERIFIED: Chrome Canvas comparison timed out.', 1), 10000);
-proc.once('error', () => finish('UNVERIFIED: Chromium could not be launched.', 1));
-proc.once('exit', () => finish('UNVERIFIED: Chromium exited before comparison completed.', 1));
+const directory = fs.mkdtempSync(path.join(tmpdir(), 'medesign-gamut-'));
+try {
+  const fixture = path.join(directory, 'sample.html');
+  fs.writeFileSync(fixture, [
+    '<!doctype html><meta charset="utf-8"><output id="measurement"></output>',
+    '<script>const canvas = document.createElement("canvas");',
+    'canvas.width = canvas.height = 1;',
+    'const context = canvas.getContext("2d");',
+    'context.fillStyle = ' + JSON.stringify(colorStr) + ';',
+    'context.fillRect(0, 0, 1, 1);',
+    'const pixel = context.getImageData(0, 0, 1, 1).data;',
+    'document.getElementById("measurement").textContent = "#" + Array.from(pixel.slice(0, 3), value => value.toString(16).padStart(2, "0")).join("");</script>'
+  ].join('\n'));
 
-function finish(message, status) {
-  if (finished) return;
-  finished = true;
-  clearTimeout(timeout);
-  if (socket) socket.close();
-  if (proc.exitCode === null && proc.pid) proc.kill();
-  if (status === 0) console.log(message);
-  else console.error(message);
-  process.exitCode = status;
-}
-
-setTimeout(async () => {
-  try {
-    const res = await fetch(`http://127.0.0.1:${port}/json/new`, { method: 'PUT', signal: AbortSignal.timeout(5000) });
-    const target = await res.json();
-    if (!res.ok || typeof target.webSocketDebuggerUrl !== 'string') {
-      finish('UNVERIFIED: No Chrome Canvas debugging session.', 1);
-      return;
-    }
-    if (finished) return;
-    const ws = socket = new WebSocket(target.webSocketDebuggerUrl);
-    ws.onerror = () => finish('UNVERIFIED: Chrome Canvas debugging connection failed.', 1);
-    ws.onclose = () => finish('UNVERIFIED: Chrome Canvas debugging connection closed.', 1);
-    ws.onopen = () => {
-      ws.send(JSON.stringify({
-        id: 1,
-        method: 'Runtime.evaluate',
-        params: {
-          expression: `(() => {
-            const c = document.createElement('canvas');
-            c.width = 1; c.height = 1;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '${colorStr}';
-            ctx.fillRect(0, 0, 1, 1);
-            const d = ctx.getImageData(0, 0, 1, 1).data;
-            return '#' + [d[0], d[1], d[2]].map(x => x.toString(16).padStart(2, '0')).join('');
-          })()`,
-          returnByValue: true
-        }
-      }));
-    };
-    ws.onmessage = (event) => {
-      try {
-        const message = JSON.parse(event.data);
-        if (message.id !== 1) return;
-        const chromeHex = message.result?.result?.value;
-        if (typeof chromeHex !== 'string' || !/^#[0-9a-f]{6}$/i.test(chromeHex) || message.result.exceptionDetails) {
-          finish('UNVERIFIED: Chrome Canvas returned no usable color measurement.', 1);
-          return;
-        }
-        finish('COMPLETED: Chrome Canvas comparison recorded: ' + chromeHex, 0);
-      } catch {
-        finish('UNVERIFIED: Chrome Canvas returned invalid evidence.', 1);
-      }
-    };
-  } catch {
-    finish('UNVERIFIED: Chrome Canvas comparison could not be completed.', 1);
+  const result = spawnSync(chromePath, [
+    '--headless=new', '--disable-gpu', '--disable-background-networking', '--no-first-run', '--disable-component-update', '--timeout=5000',
+    '--user-data-dir=' + path.join(directory, 'profile'), '--dump-dom', pathToFileURL(fixture).href
+  ], { encoding: 'utf8', timeout: 20000, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+  const color = result.stdout?.match(/<output id="measurement">(#[0-9a-f]{6})<\/output>/i)?.[1];
+  if (result.error || result.status !== 0 || !color) {
+    const detail = result.error?.code ?? result.signal ?? result.status;
+    throw new Error('Chrome Canvas returned no usable color measurement (' + detail + ').');
   }
-}, 600);
+  console.log('COMPLETED: Chrome Canvas comparison recorded: ' + color);
+} catch (error) {
+  console.error('UNVERIFIED: ' + error.message);
+  process.exitCode = 1;
+} finally {
+  fs.rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+}
