@@ -1,5 +1,5 @@
 {
-  "version": "1.8.2",
+  "version": "1.9.0",
   "name": "medesign-catalog",
   "archetypes": [
     {
@@ -284,21 +284,21 @@
         {
           "id": "30",
           "source": "presets/apple/preset.json",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         },
         {
           "id": "32",
           "source": "presets/tesla/preset.json",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         },
         {
           "id": "38",
           "source": "presets/metha/preset.json",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         }
@@ -307,21 +307,21 @@
         {
           "id": "apple",
           "source": "presets/apple/preset.json",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         },
         {
           "id": "tesla",
           "source": "presets/tesla/preset.json",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         },
         {
           "id": "metha",
           "source": "presets/metha/preset.json",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         }
@@ -330,49 +330,49 @@
         {
           "id": "references/design-routing.md",
           "source": "references/design-routing.md",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         },
         {
           "id": "references/typography-thai-latin.md",
           "source": "references/typography-thai-latin.md",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         },
         {
           "id": "references/motion-tokens.md",
           "source": "references/motion-tokens.md",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         },
         {
           "id": "references/quality-gate.md",
           "source": "references/quality-gate.md",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         },
         {
           "id": "references/executive-reports.md",
           "source": "references/executive-reports.md",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         },
         {
           "id": "references/flow-and-state.md",
           "source": "references/flow-and-state.md",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         },
         {
           "id": "references/component-adoption.md",
           "source": "references/component-adoption.md",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         }
@@ -381,7 +381,7 @@
         {
           "id": "executive-reports",
           "source": "references/executive-reports.md",
-          "version": "1.8.2",
+          "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
         }

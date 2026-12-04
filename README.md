@@ -1,6 +1,6 @@
 <div align="center">
 
-# ME-DESIGN v1.8.2
+# ME-DESIGN v1.9.0
 
 **The Open Frontend Design Engineering Skill, Active Knowledge Engine & Deterministic Quality Linter for AI Coding Assistants**
 
@@ -71,7 +71,11 @@ flowchart LR
 
 Use local search or the [design guide](references/design-routing.md) to choose a relevant starting point.
 
-## Distribution changes in 1.8.2
+## What changed in 1.9.0
+
+Thai queries can find the relevant design guides more reliably. The package adds guides for [booking and checkout states](references/flow-and-state.md) and [component adoption](references/component-adoption.md), with print and PDF checks in the [executive reports guide](references/executive-reports.md). Existing CLI flags and preset identifiers remain available.
+
+## Distribution changes since 1.8.2
 
 The npm package ships three original layout examples and seven meDesign references. Older brand match entries and guides with unresolved source evidence are outside the npm inventory. Results for those searches can change. Use `--result-format v2` for explicit no-match responses and the target project for authoritative brand data.
 
@@ -89,7 +93,7 @@ For small requests (*"fix button spacing"*, *"make this table responsive"*, *"ad
 
 ### 2. Deep Path — New Surfaces & Product Redesigns
 For major surfaces (*"build GIS dashboard"*, *"design fintech checkout"*, *"modernize legacy portal"*):
-1. **Active Retrieval:** Runs `medesign search "<domain>" --json` to find a relevant example and references.
+1. **Active Retrieval:** Runs `medesign search "<domain>" --result-format v2 --json` to find a relevant example and references.
 2. **Context & Brief Intake:** Resolves mode (`new` / `revamp` / `like`), target surface, and constraints in at most one concise round.
 3. **Deliberate Design Direction:** Proposes visual concept, compact palette, typography, and motion profile.
 4. **Implementation & Deterministic QA:** Semantic HTML5, 10-state coverage and static linter audit. Browser execution is currently unavailable.
@@ -103,7 +107,7 @@ The source repository hosts the [historical examples and snapshots](https://gith
 ## 📦 Verified CLI Commands
 
 ```text
-ME-DESIGN CLI v1.8.2
+ME-DESIGN CLI v1.9.0
 Autonomous Design Engineering Toolkit & Automated Linter for AI Coding Assistants
 
 USAGE:
@@ -231,7 +235,7 @@ Update automation that expected automatic edits or a diff. Use your existing rev
 ### Example Audit Output
 
 ```text
-ME-DESIGN v1.8.2
+ME-DESIGN v1.9.0
 Design Quality & Governance Audit
 ────────────────────────────────────────
 Target        accessibility-contrast-fail.html
