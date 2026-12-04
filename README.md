@@ -73,7 +73,7 @@ Use local search or the [design guide](references/design-routing.md) to choose a
 
 ## Distribution changes in 1.8.2
 
-The npm package ships three original layout examples and five meDesign references. Older brand match entries and guides with unresolved source evidence are outside the npm inventory. Results for those searches can change. Use `--result-format v2` for explicit no-match responses and the target project for authoritative brand data.
+The npm package ships three original layout examples and seven meDesign references. Older brand match entries and guides with unresolved source evidence are outside the npm inventory. Results for those searches can change. Use `--result-format v2` for explicit no-match responses and the target project for authoritative brand data.
 
 The compatibility identifiers `apple`, `tesla` and `metha` still select presets and produce the existing export filenames. They now contain original example values. Review the palette, typography, geometry and motion before replacing tokens in an existing app.
 

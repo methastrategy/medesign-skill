@@ -138,7 +138,7 @@ assert(
 assert(
   Array.isArray(catalog.archetypes) && catalog.archetypes.length === 3 &&
   Array.isArray(catalog.brands) && catalog.brands.length === 3 &&
-  Array.isArray(catalog.references) && catalog.references.length === 5 &&
+  Array.isArray(catalog.references) && catalog.references.length === 7 &&
   !pkgFiles.includes('references') &&
   catalog.references.every(ref => pkgFiles.includes(ref.path) && fs.existsSync(path.join(repo, ref.path))) &&
   skillReferences.every(ref => pkgFiles.includes(ref)),
@@ -146,8 +146,8 @@ assert(
 );
 
 const { validateCatalog } = require('../scripts/build-catalog.js');
-assert(Object.values(validateCatalog(catalog, repo)).reduce((a, b) => a + b, 0) === 12,
-  'Published catalog contains 12 original records with consistent provenance');
+assert(Object.values(validateCatalog(catalog, repo)).reduce((a, b) => a + b, 0) === 14,
+  'Published catalog contains 14 original records with consistent provenance');
 
 console.log(`\nSummary: ${passed} passed, ${failed} failed.\n`);
 if (failed > 0) {

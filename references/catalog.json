@@ -116,7 +116,13 @@
         "layout",
         "task",
         "brief",
-        "จัดวาง"
+        "จัดวาง",
+        "landing page",
+        "telemetry dashboard",
+        "operator workflow",
+        "stale readings",
+        "alarm priority",
+        "survey verification"
       ],
       "category": "meDesign guide",
       "techniques": [
@@ -135,7 +141,10 @@
         "thai",
         "typography",
         "language",
-        "ภาษาไทย"
+        "ภาษาไทย",
+        "thai typography",
+        "ฟอนต์ไทย",
+        "วรรณยุกต์"
       ],
       "category": "meDesign guide",
       "techniques": [
@@ -173,7 +182,15 @@
         "review",
         "verification",
         "accessibility",
-        "ตรวจสอบ"
+        "ตรวจสอบ",
+        "survey verification",
+        "cadastre",
+        "geoinformatics",
+        "operator workflow",
+        "booking form",
+        "checkout validation",
+        "recovery",
+        "keyboard focus"
       ],
       "category": "meDesign guide",
       "techniques": [
@@ -192,7 +209,11 @@
         "report",
         "printing",
         "summary",
-        "รายงาน"
+        "รายงาน",
+        "print css",
+        "decision brief",
+        "PDF",
+        "table headers"
       ],
       "category": "meDesign guide",
       "techniques": [
@@ -202,6 +223,48 @@
         "รายงาน"
       ],
       "whenToLoad": "Use for decision brief"
+    },
+    {
+      "path": "references/flow-and-state.md",
+      "title": "Booking, checkout, and persisted state",
+      "tier": 1,
+      "keywords": [
+        "booking",
+        "appointment",
+        "slot",
+        "reschedule",
+        "cancellation",
+        "checkout",
+        "payment",
+        "validation",
+        "retry",
+        "failed save",
+        "reload",
+        "multi-step",
+        "form states",
+        "recovery"
+      ],
+      "category": "meDesign guide",
+      "techniques": [],
+      "whenToLoad": "Use for booking, checkout, and persisted state"
+    },
+    {
+      "path": "references/component-adoption.md",
+      "title": "Choosing a component from the project",
+      "tier": 1,
+      "keywords": [
+        "component reuse",
+        "shadcn",
+        "components",
+        "radix",
+        "base ui",
+        "dialog",
+        "wrapper",
+        "react"
+      ],
+      "category": "meDesign guide",
+      "techniques": [],
+      "whenToLoad": "Use for choosing a component from the project"
     }
   ],
   "documentModes": [
@@ -295,6 +358,20 @@
         {
           "id": "references/executive-reports.md",
           "source": "references/executive-reports.md",
+          "version": "1.8.2",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "PROJECT_AUTHORED"
+        },
+        {
+          "id": "references/flow-and-state.md",
+          "source": "references/flow-and-state.md",
+          "version": "1.8.2",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "PROJECT_AUTHORED"
+        },
+        {
+          "id": "references/component-adoption.md",
+          "source": "references/component-adoption.md",
           "version": "1.8.2",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"

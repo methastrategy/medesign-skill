@@ -646,7 +646,7 @@ try {
   const refsAll = JSON.parse(refsAllRes.stdout || '{}');
   assert(
     Array.isArray(refsAll.references) &&
-    refsAll.references.length === 5 &&
+    refsAll.references.length === 7 &&
     refsAll.references.every(r => fs.existsSync(path.join(__dirname, '..', r.path))),
     'Refs --json lists active reference modules whose files exist on disk'
   );
@@ -659,6 +659,40 @@ try {
     refsMotion.references.some(r => r.path === 'references/motion-tokens.md'),
     'Refs "motion" includes references/motion-tokens.md'
   );
+
+  for (const [query, reference] of [
+  [
+    "ตรวจสอบจุดสำรวจ พิกัด",
+    "references/quality-gate.md"
+  ],
+  [
+    "ฟอนต์ภาษาไทย สระและวรรณยุกต์",
+    "references/typography-thai-latin.md"
+  ],
+  [
+    "booking form states cancellation and retry",
+    "references/flow-and-state.md"
+  ],
+  [
+    "shadcn components radix base ui",
+    "references/component-adoption.md"
+  ],
+  [
+    "references/motion-tokens.md",
+    "references/motion-tokens.md"
+  ]
+]) {
+    const response = spawnSync(process.execPath, [cliPath, 'refs', query, '--result-format', 'v2', '--json'], { encoding: 'utf8' });
+    const payload = JSON.parse(response.stdout);
+    assert(response.status === 0 && payload.references.slice(0, 3).some(item => item.path === reference),
+      'v2 refs retrieves the intended guide for ' + query);
+  }
+  for (const query of ['Stripe', 'brand tokens', 'Stripe payment brand tokens']) {
+    const response = spawnSync(process.execPath, [cliPath, 'refs', query, '--result-format', 'v2', '--json'], { encoding: 'utf8' });
+    const payload = JSON.parse(response.stdout);
+    assert(response.status === 0 && !payload.references.some(item => item.path === 'references/motion-tokens.md'),
+      'v2 refs does not treat brand terms as motion guidance for ' + query);
+  }
 
   // 3. Test 'search' with missing query (exits with code 1)
   const missingSearchRes = spawnSync(process.execPath, [cliPath, 'search'], { encoding: 'utf8' });

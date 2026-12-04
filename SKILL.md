@@ -19,7 +19,7 @@ Use the user's intent, product domain, audience, existing UI and technical const
 
 Start at the installed skill root containing this `SKILL.md`. In the target project, read its instructions, `DESIGN.md` if present, package/lockfile and the component implementation. Check installed React and component package versions. Use the component's actual imports and exports to distinguish Base UI from Radix, including when both are installed. Reuse the project's own tokens and component API. Missing or contradictory evidence means report the limitation and inspect before choosing an API.
 
-Run only the existing local `node <skill-root>/bin/medesign.js search "<domain>" --json`, `refs`, or `lint` as relevant. If Node or that CLI is missing, use the Markdown fallback in `references/design-routing.md` and report the missing verification. Use only local commands. Browser checks require separate authorized isolation and valid coverage. For tool absence use the manual checklist. Historical generator and extraction entry points are quarantined.
+Run only the existing local `node <skill-root>/bin/medesign.js search "<domain>" --result-format v2 --json`, `refs "<task>" --result-format v2 --json`, or `lint` as relevant. If Node or that CLI is missing, use the Markdown fallback in `references/design-routing.md` and report the missing verification. Use relevant results when discovery returns `MATCH`. For `UNCERTAIN` or `NO_MATCH`, inspect `DESIGN.md`, tokens and component imports, and consult an applicable guide before selecting a layout or preset. Use only local commands. Browser checks require separate authorized isolation and valid coverage. For tool absence use the manual checklist. Historical generator and extraction entry points are quarantined.
 
 ## 3. Deep implementation workflow
 
@@ -33,6 +33,7 @@ Fast changes use only the applicable steps below. Begin writes after scope and a
 
 ## 4. Load references by task
 
+- Booking, checkout and write recovery use references/flow-and-state.md. Component selection uses references/component-adoption.md.
 - Review uses references/quality-gate.md.
 - A document decision brief can start from references/executive-reports.md.
 - For a library, component or token decision, inspect the project’s existing API and source. Historical external-brand references are outside the shipped catalog.

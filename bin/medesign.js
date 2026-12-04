@@ -122,9 +122,14 @@ const domainAliases = Object.freeze({
   'สำรวจภาคสนาม': 'field survey',
   'แผนที่ภูมิสารสนเทศ': 'geospatial gis',
   'ตรวจสอบพิกัด': 'cadastre coordinates',
+  'ตรวจสอบจุดสำรวจ': 'survey verification',
+  'พิกัดรังวัด': 'cadastre survey coordinates',
   'แดชบอร์ด': 'dashboard',
   'ระบบเตือนภัย': 'alarms',
   'ตัวอักษรไทย': 'thai typography',
+  'ฟอนต์ภาษาไทย': 'thai typography',
+  'ฟอนต์ไทย': 'thai typography',
+  'สระและวรรณยุกต์': 'thai typography',
   'ตรวจสอบคอนทราสต์': 'contrast',
   'ลดการเคลื่อนไหว': 'reduced motion',
   'ออกแบบโลโก้': 'logo design',
@@ -193,7 +198,7 @@ const discoveryStops = new Set([
 ]);
 const meaningfulWords = value => words(value).filter(word=>word.length>=2&&!discoveryStops.has(word));
 const applyDiscoveryAliases = value => {
-  for(const [alias,meaning] of Object.entries(domainAliases)) value=value.split(alias).join(' '+meaning+' ');
+  for(const [alias,meaning] of Object.entries(domainAliases)) value=value.split(normalizeLookup(alias)).join(' '+meaning+' ');
   return value;
 };
 
@@ -267,7 +272,7 @@ function discover(operation, args) {
     const refs=catalog.references.filter(record=>tier===null||record.tier===tier);
     const refRanking=rankDiscovery(refs,parsed,record=>({
       identity:record.path,heading:record.title,tier:record.tier,
-      fields:[record.path,record.category,...(Array.isArray(record.techniques)?record.techniques:[])]
+      fields:[record.category,...(Array.isArray(record.techniques)?record.techniques:[])]
     }));
     const explain=ranking=>ranking.slice(0,5).map(({record,score,coreHits,extraHits})=>({...record,score,evidenceTerms:[...coreHits,...extraHits]}));
     let result;

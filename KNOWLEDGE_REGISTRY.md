@@ -125,3 +125,10 @@
 |---|---|---|---|
 | Mask comments after balanced SVG or MathML | Comment text can create false interactive-state evidence or false findings | Restore HTML comment masking after the foreign boundary and retain conservative suppression authorization | Static HTML lint |
 | Serialize lint usage errors at the linter | Callers need stdout and exit status to distinguish incomplete runs from findings | Route lint options through the linter for JSON and SARIF output | medesign lint and melint |
+
+## Discovery aliases and reference evidence
+
+| What | Why | How | Scope |
+|---|---|---|---|
+| Normalize alias keys and queries the same way | NFKC can change the Thai spelling used during lookup, so a raw map key can miss the normalized query | Apply the existing lookup normalization to alias keys before expansion | Thai aliases in v2 search and refs |
+| Keep reference identity separate from topical evidence | Shared filename words can suggest the wrong guide, such as motion for an external brand token query | Keep exact path lookup and rank topical evidence from the title and editorial metadata | v2 guide discovery |
