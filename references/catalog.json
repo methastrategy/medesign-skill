@@ -61,6 +61,31 @@
       "motionProfile": "precision",
       "presetLink": "presets/metha/preset.json",
       "presetId": "metha"
+    },
+    {
+      "id": "39",
+      "number": 39,
+      "name": "Backtest comparison desk",
+      "archetypeTitle": "Backtest comparison desk",
+      "group": "meDesign starting points",
+      "keywords": [
+        "backtest",
+        "ea backtest",
+        "backtest comparison",
+        "mt5 strategy tester",
+        "equity drawdown",
+        "run comparison",
+        "ผลการทดสอบย้อนหลัง",
+        "เปรียบเทียบผลทดสอบ"
+      ],
+      "spatialModel": "Run selection, equity and drawdown, then comparable run metrics",
+      "primaryColor": "#182326",
+      "secondaryColor": "#80d5cc",
+      "surfaceContrast": "Check text, chart labels and both series on the rendered surface",
+      "typography": "System UI",
+      "motionProfile": "precision",
+      "presetLink": "presets/tesla/preset.json",
+      "presetId": "tesla"
     }
   ],
   "brands": [
@@ -265,6 +290,31 @@
       "category": "meDesign guide",
       "techniques": [],
       "whenToLoad": "Use for choosing a component from the project"
+    },
+    {
+      "path": "references/analytics-dashboard.md",
+      "title": "Analytical dashboards and run comparison",
+      "tier": 1,
+      "keywords": [
+        "backtest",
+        "ea backtest",
+        "backtest comparison",
+        "mt5 strategy tester",
+        "equity drawdown",
+        "run comparison",
+        "ผลการทดสอบย้อนหลัง",
+        "เปรียบเทียบผลทดสอบ",
+        "data visualization",
+        "analytics dashboard",
+        "chart comparison",
+        "ตารางเปรียบเทียบ"
+      ],
+      "category": "meDesign guide",
+      "techniques": [
+        "chart comparison",
+        "data visualization"
+      ],
+      "whenToLoad": "Use for analytical dashboards and backtest comparisons"
     }
   ],
   "documentModes": [
@@ -298,6 +348,13 @@
         {
           "id": "38",
           "source": "presets/metha/preset.json",
+          "version": "1.9.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "PROJECT_AUTHORED"
+        },
+        {
+          "id": "39",
+          "source": "presets/tesla/preset.json",
           "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"
@@ -372,6 +429,13 @@
         {
           "id": "references/component-adoption.md",
           "source": "references/component-adoption.md",
+          "version": "1.9.0",
+          "sourceStatus": "LOCAL_RECORD",
+          "redistribution": "PROJECT_AUTHORED"
+        },
+        {
+          "id": "references/analytics-dashboard.md",
+          "source": "references/analytics-dashboard.md",
           "version": "1.9.0",
           "sourceStatus": "LOCAL_RECORD",
           "redistribution": "PROJECT_AUTHORED"

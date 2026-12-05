@@ -125,6 +125,13 @@ const domainAliases = Object.freeze({
   'ตรวจสอบจุดสำรวจ': 'survey verification',
   'พิกัดรังวัด': 'cadastre survey coordinates',
   'แดชบอร์ด': 'dashboard',
+  'ผลการทดสอบย้อนหลัง': 'backtest comparison',
+  'ผลทดสอบย้อนหลัง': 'backtest comparison',
+  'ทดสอบย้อนหลัง': 'backtest',
+  'ผลการทดสอบ ea': 'ea backtest',
+  'ผลทดสอบ ea': 'ea backtest',
+  'ea ผลการทดสอบ': 'ea backtest',
+  'ea ผลทดสอบ': 'ea backtest',
   'ระบบเตือนภัย': 'alarms',
   'ตัวอักษรไทย': 'thai typography',
   'ฟอนต์ภาษาไทย': 'thai typography',
@@ -325,7 +332,7 @@ ${ANSI_BOLD}USAGE:${ANSI_RESET}
   medesign <command> [options]
 
 ${ANSI_BOLD}COMMANDS:${ANSI_RESET}
-  ${ANSI_CYAN}search${ANSI_RESET} <query>         Search 38 Archetypes, 74+ Brands & Knowledge References
+  ${ANSI_CYAN}search${ANSI_RESET} <query>         Search packaged design examples and guides
                         Options: --json
 
   ${ANSI_CYAN}refs${ANSI_RESET} [query]           Browse or filter Tier 1-3 engineering reference modules
@@ -383,7 +390,7 @@ switch (command) {
         console.log(JSON.stringify({ usage: 'medesign search <query> [--json]' }));
       } else {
         console.log(`\n${ANSI_BOLD}ME-DESIGN Search Engine${ANSI_RESET}`);
-        console.log(`${ANSI_GRAY}Instant discovery across 38 Archetypes & system presets${ANSI_RESET}\n`);
+        console.log(`${ANSI_GRAY}Discover packaged design examples and presets${ANSI_RESET}\n`);
         console.log(`${ANSI_BOLD}Usage:${ANSI_RESET} medesign search "<query>" [--json]`);
         console.log(`       mesearch "<query>" [--json]\n`);
         console.log(`Example: medesign search "cadastre survey"\n`);

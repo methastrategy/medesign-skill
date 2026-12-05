@@ -38,6 +38,10 @@ medesign refs --tier 1
 npm install -g medesign
 ```
 
+### Build from one prompt
+
+In Codex, try `$medesign ช่วยสร้าง Dashboard เปรียบเทียบผลทดสอบ EA`. On agents that expose the skill as a slash command, use `/medesign` with the same request. The skill can use project data or a clearly marked synthetic fixture, build a working comparison, and report what was verified. The [analytical dashboard guide](references/analytics-dashboard.md) covers chart, table and comparison behavior.
+
 ### Multi-Agent Integration Table
 
 ME-DESIGN exposes one canonical skill (`SKILL.md`) plus clean rule adapters across major AI coding assistants:
@@ -77,7 +81,7 @@ Thai queries can find the relevant design guides more reliably. The package adds
 
 ## Distribution changes since 1.8.2
 
-The npm package ships three original layout examples and seven meDesign references. Older brand match entries and guides with unresolved source evidence are outside the npm inventory. Results for those searches can change. Use `--result-format v2` for explicit no-match responses and the target project for authoritative brand data.
+The npm package ships original layout examples and task-specific meDesign references. Older brand match entries and guides with unresolved source evidence are outside the npm inventory. Results for those searches can change. Use `--result-format v2` for explicit no-match responses and the target project for authoritative brand data.
 
 The compatibility identifiers `apple`, `tesla` and `metha` still select presets and produce the existing export filenames. They now contain original example values. Review the palette, typography, geometry and motion before replacing tokens in an existing app.
 
