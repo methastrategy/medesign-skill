@@ -17,6 +17,7 @@
     "presets",
     "references/catalog.json",
     "references/design-routing.md",
+    "references/analytics-dashboard.md",
     "references/typography-thai-latin.md",
     "references/motion-tokens.md",
     "references/quality-gate.md",

@@ -646,7 +646,7 @@ try {
   const refsAll = JSON.parse(refsAllRes.stdout || '{}');
   assert(
     Array.isArray(refsAll.references) &&
-    refsAll.references.length === 7 &&
+    refsAll.references.length === 8 &&
     refsAll.references.every(r => fs.existsSync(path.join(__dirname, '..', r.path))),
     'Refs --json lists active reference modules whose files exist on disk'
   );
@@ -692,6 +692,32 @@ try {
     const payload = JSON.parse(response.stdout);
     assert(response.status === 0 && !payload.references.some(item => item.path === 'references/motion-tokens.md'),
       'v2 refs does not treat brand terms as motion guidance for ' + query);
+  }
+
+  for (const query of [
+    'แดชบอร์ดเปรียบเทียบผลการทดสอบย้อนหลัง',
+    'EA backtest dashboard',
+    'MT5 strategy tester equity drawdown',
+    'ช่วยสร้าง dashboard เกี่ยวกับข้อมูลผลการทดสอบ EA',
+    'EA ผลทดสอบ'
+  ]) {
+    for (const operation of ['search', 'refs']) {
+      const response = spawnSync(process.execPath, [cliPath, operation, query, '--result-format', 'v2', '--json'], { encoding: 'utf8' });
+      const payload = JSON.parse(response.stdout);
+      const guide = (payload.references || payload.recommendedReferences)?.[0]?.path;
+      assert(response.status === 0 && payload.status === 'MATCH' &&
+        guide === 'references/analytics-dashboard.md' &&
+        (operation !== 'search' || payload.bestMatch?.id === '39'),
+      operation + ' selects backtest guidance for ' + query);
+    }
+  }
+
+  for (const query of ['without backtest, cadastre survey', 'earrings', 'test results', 'ผลการทดสอบซอฟต์แวร์']) {
+    const response = spawnSync(process.execPath, [cliPath, 'search', query, '--result-format', 'v2', '--json'], { encoding: 'utf8' });
+    const payload = JSON.parse(response.stdout);
+    assert(response.status === 0 && payload.bestMatch?.id !== '39' &&
+      !payload.recommendedReferences.some(item => item.path === 'references/analytics-dashboard.md'),
+    'v2 search avoids backtest guidance for ' + query);
   }
 
   // 3. Test 'search' with missing query (exits with code 1)

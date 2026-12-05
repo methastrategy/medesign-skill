@@ -98,6 +98,17 @@ assert(
   'Scenario 10: Environments without ask_question or Node CLI degrade gracefully to plain text and manual checklist'
 );
 
+const qualityGate = fs.readFileSync(path.join(repo, 'references', 'quality-gate.md'), 'utf8');
+assert(
+  skill.includes('rendered review and revision loop') &&
+  qualityGate.includes('authorized, isolated browser') &&
+  qualityGate.includes('390 and 1280') &&
+  qualityGate.includes('repeat affected checks on the final build') &&
+  qualityGate.includes('rendered checks as NOT_RUN') &&
+  qualityGate.includes('For read-only review'),
+  'UI implementation routes to rendered review and recheck without expanding review authority'
+);
+
 const routeTerms = ['Non-UI work', 'Review / Audit', 'Fast Path', 'Deep Path', 'installed React', 'Markdown fallback', 'shared design tokens'];
 assert(routeTerms.every(term => skill.includes(term)), 'Canonical route covers scope, authority, existing APIs and fallback');
 const routeAdapters = ['codex/AGENTS.md', 'claude-code/medesign.md', 'cursor/medesign.mdc', 'windsurf/medesign.md'];
@@ -136,18 +147,18 @@ assert(
   'Public README.md contains zero personal local Windows paths (C:\\Users\\...)'
 );
 assert(
-  Array.isArray(catalog.archetypes) && catalog.archetypes.length === 3 &&
+  Array.isArray(catalog.archetypes) && catalog.archetypes.length === 4 &&
   Array.isArray(catalog.brands) && catalog.brands.length === 3 &&
-  Array.isArray(catalog.references) && catalog.references.length === 7 &&
+  Array.isArray(catalog.references) && catalog.references.length === 8 &&
   !pkgFiles.includes('references') &&
   catalog.references.every(ref => pkgFiles.includes(ref.path) && fs.existsSync(path.join(repo, ref.path))) &&
   skillReferences.every(ref => pkgFiles.includes(ref)),
-  `catalog.json indexes 3 original archetypes, ${catalog.brands ? catalog.brands.length : 0} brand systems, and ${catalog.references ? catalog.references.length : 0} valid references`
+  `catalog.json indexes 4 original archetypes, ${catalog.brands ? catalog.brands.length : 0} brand systems, and ${catalog.references ? catalog.references.length : 0} valid references`
 );
 
 const { validateCatalog } = require('../scripts/build-catalog.js');
-assert(Object.values(validateCatalog(catalog, repo)).reduce((a, b) => a + b, 0) === 14,
-  'Published catalog contains 14 original records with consistent provenance');
+assert(Object.values(validateCatalog(catalog, repo)).reduce((a, b) => a + b, 0) === 16,
+  'Published catalog contains 16 original records with consistent provenance');
 
 console.log(`\nSummary: ${passed} passed, ${failed} failed.\n`);
 if (failed > 0) {
