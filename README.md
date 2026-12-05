@@ -1,6 +1,6 @@
 <div align="center">
 
-# ME-DESIGN v1.9.0
+# ME-DESIGN v1.10.0
 
 **The Open Frontend Design Engineering Skill, Active Knowledge Engine & Deterministic Quality Linter for AI Coding Assistants**
 
@@ -75,6 +75,10 @@ flowchart LR
 
 Use local search or the [design guide](references/design-routing.md) to choose a relevant starting point.
 
+## What changed in 1.10.0
+
+A scoped UI request can start a build in one turn. The catalog includes an analytical dashboard guide and examples for finding EA backtest workflows in Thai, English, and mixed queries. UI builds and edits use a rendered review and revision loop when an authorized isolated browser is available. Existing CLI flags and preset identifiers remain available.
+
 ## What changed in 1.9.0
 
 Thai queries can find the relevant design guides more reliably. The package adds guides for [booking and checkout states](references/flow-and-state.md) and [component adoption](references/component-adoption.md), with print and PDF checks in the [executive reports guide](references/executive-reports.md). Existing CLI flags and preset identifiers remain available.
@@ -111,7 +115,7 @@ The source repository hosts the [historical examples and snapshots](https://gith
 ## 📦 Verified CLI Commands
 
 ```text
-ME-DESIGN CLI v1.9.0
+ME-DESIGN CLI v1.10.0
 Autonomous Design Engineering Toolkit & Automated Linter for AI Coding Assistants
 
 USAGE:
@@ -239,7 +243,7 @@ Update automation that expected automatic edits or a diff. Use your existing rev
 ### Example Audit Output
 
 ```text
-ME-DESIGN v1.9.0
+ME-DESIGN v1.10.0
 Design Quality & Governance Audit
 ────────────────────────────────────────
 Target        accessibility-contrast-fail.html
