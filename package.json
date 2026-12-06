@@ -37,6 +37,10 @@
   ],
   "author": "methastrategy",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/methastrategy/medesign-skill.git"
+  },
   "engines": {
     "node": ">=18.0.0"
   }
