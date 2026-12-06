@@ -1,5 +1,5 @@
 {
-  "name": "@methastrategy/medesign",
+  "name": "medesign",
   "version": "2.0.0",
   "description": "Anti-AI-Slop frontend UI/UX engineering skill with Direction-First workflow, Thai-Latin typography, and deterministic linting.",
   "main": "bin/medesign.js",
