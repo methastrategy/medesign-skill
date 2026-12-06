@@ -65,7 +65,7 @@ Before writing UI code on any new surface or redesign:
 ## 4. Verification Gate
 
 Before delivering modified HTML/CSS/JSX:
-1. Run `node <skill-root>/bin/medesign.js lint <file> --format json` (when Node is available).
+1. Run `node <skill-root>/bin/medesign.js lint <file> --format json` (when Node is available). **Never read `tests/linter.js` or `bin/medesign.js` source code** during UI builds — execute the CLI directly and fix reported findings.
 2. Fix all Hard Errors (`MD001–MD005`, `MD312`) and eliminate Anti-Slop violations (`MD301–MD311`) so `passed: true` (`qScore >= 75.0`).
 3. If browser inspection is authorized and Chrome is available, run `node <skill-root>/bin/medesign.js audit <file> --json` or inspect rendered output at `1440px` (Desktop) and `390px` (Mobile), fixing visible defects in a single batched pass.
 4. Never fabricate pass results — if Node or headless Chrome is unavailable, state the missing check honestly and apply the manual checklist in `references/quality-gate.md`.
