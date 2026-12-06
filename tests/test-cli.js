@@ -26,7 +26,7 @@ assert(helpRes.stdout.includes('lint') && helpRes.stdout.includes('audit') && he
 
 const verRes = runCli(['--version']);
 assert.strictEqual(verRes.status, 0, '--version exits 0');
-assert.strictEqual(verRes.stdout.trim(), '2.0.0', 'version is 2.0.0');
+assert.strictEqual(verRes.stdout.trim(), '2.1.0', 'version is 2.1.0');
 
 // 2. doctor --json
 const docRes = runCli(['doctor', '--json']);

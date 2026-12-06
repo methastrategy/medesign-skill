@@ -40,7 +40,7 @@ const fixtureExpectations = {
 
   // Hard Invariant & Anti-Slop Failures (Static: FAIL with Rule IDs)
   'accessibility-contrast-fail.html': { staticPass: false, expectedRules: ['MD001', 'MD002', 'MD003', 'MD005'] },
-  'ai-slop-saas.html': { staticPass: false, expectedRules: ['MD301', 'MD302', 'MD303', 'MD304', 'MD305', 'MD306', 'MD307', 'MD308', 'MD309', 'MD310', 'MD311', 'MD312'] },
+  'ai-slop-saas.html': { staticPass: false, expectedRules: ['MD301', 'MD302', 'MD303', 'MD304', 'MD305', 'MD306', 'MD307', 'MD308', 'MD309', 'MD310', 'MD311', 'MD312', 'MD313'] },
   'dense-bento-ordering-fail.html': { staticPass: false, expectedRules: ['MD004', 'MD101', 'MD102'] },
   'md005-box-shadow-focus-fail.html': { staticPass: false, expectedRules: ['MD005'] },
 

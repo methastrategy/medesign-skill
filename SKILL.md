@@ -3,7 +3,7 @@ name: medesign
 description: "Design, build, refine, or audit frontend UI/UX with strict Anti-AI-Slop engineering craft, Thai-Latin typography, responsive layout, and deterministic linting."
 ---
 
-# meDesign v2 — Anti-AI-Slop Frontend Craft
+# meDesign v2.1 — Anti-AI-Slop Frontend Craft
 
 Build and refine websites and applications with intentional visual direction, optical craft, and mechanical verification — zero generic AI templates.
 
@@ -24,6 +24,13 @@ Users invoke `/medesign <request>` in natural Thai or English. Infer the route a
 - **`typeset`:** Enforce heading scale (`>= 1.25×`), prose measure (`<= 80ch`), and Thai–Latin line-height/tracking calibration.
 - **`motion`:** Replace `transition: all` and overshoot bounce curves with restrained ease-out/spring physics (`150–250ms`, GPU-only).
 - **`harden`:** Complete all 5 interactive states (`default`, `loading`, `empty`, `error`, `disabled`), `:focus-visible`, `44×44px` hit targets, and `200%` zoom resilience.
+
+### Surface Mode Scaling & Authority Guardrails
+- **Persuade** (Landing / Marketing): Bold, distinctive POV + `1` memorable signature craft detail.
+- **Operate** (Dashboard / App / Tools): Precision, density discipline, calm restraint, familiar controls.
+- **Read** (Docs / Editorial / Reports): Typography scale, measure (`<= 80ch`), and scanning rhythm first.
+- **`The brief wins`:** Honor explicit user/brand-pinned palettes, fonts, or aesthetics even if they conflict with a generic slop warning (document any intentional exception via `medesign-disable-next-line`).
+- **`Refinement preserves; redesign replaces`:** Narrow polish/fix requests preserve existing visual identity and layout contracts; only explicit redesigns replace the visual world.
 
 ---
 
@@ -60,5 +67,5 @@ Before writing UI code on any new surface or redesign:
 Before delivering modified HTML/CSS/JSX:
 1. Run `node <skill-root>/bin/medesign.js lint <file> --format json` (when Node is available).
 2. Fix all Hard Errors (`MD001–MD005`, `MD312`) and eliminate Anti-Slop violations (`MD301–MD311`) so `passed: true` (`qScore >= 75.0`).
-3. If browser inspection is authorized and Chrome is available, run `node <skill-root>/bin/medesign.js audit <file> --json`.
+3. If browser inspection is authorized and Chrome is available, run `node <skill-root>/bin/medesign.js audit <file> --json` or inspect rendered output at `1440px` (Desktop) and `390px` (Mobile), fixing visible defects in a single batched pass.
 4. Never fabricate pass results — if Node or headless Chrome is unavailable, state the missing check honestly and apply the manual checklist in `references/quality-gate.md`.

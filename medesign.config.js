@@ -41,7 +41,8 @@ module.exports = {
     MD309: 'warning', // Anti-Slop: Nested Cards-Inside-Cards
     MD310: 'info',    // Anti-Slop: Dense AI Marketing Buzzwords
     MD311: 'warning', // Anti-Slop: Skipped Heading Hierarchy / Missing H1
-    MD312: 'error'    // Hard Invariant: Sub-Minimum Interactive Touch Target
+    MD312: 'error',   // Hard Invariant: Sub-Minimum Interactive Touch Target
+    MD313: 'warning'  // Anti-Slop: Ubiquitous Scroll-Reveal Fade-In / Parallax
   },
 
   // Headless Browser Verification Settings

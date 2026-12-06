@@ -29,6 +29,7 @@ Run `node <skill-root>/bin/medesign.js lint <file> --format json` after modifyin
 | `MD310` | Anti-Slop | `info` | `-5` | Yes | No dense AI marketing buzzwords (`>= 3` hits) |
 | `MD311` | Anti-Slop / A11y | `warning` | `-10` | Yes | No skipped heading levels (`h1 → h3`) or missing `h1` |
 | `MD312` | **Hard Invariant** | **`error`** | **Hard Fail** | **No** | No explicit interactive controls `< 36px` (`< 44px` in browser audit) |
+| `MD313` | Anti-Slop | `warning` | `-8` | Yes | No ubiquitous scroll-reveal fade-in, text parallax, or scroll-jacking |
 
 ---
 
@@ -44,6 +45,6 @@ Suppressions targeting `MD001–MD005` or `MD312` are **rejected** by the linter
 
 ## 3. Browser Audit (`medesign audit <file> --json`)
 
-When headless Chrome is available and authorized, `browser-audit.js` additionally measures rendered DOM slop (`domSlopChecks`):
+When headless Chrome is available and authorized, inspect rendered output at `1440px` (Desktop) and `390px` (Mobile), and review `domSlopChecks`:
 - **Hard Errors:** computed contrast `< 4.5:1` (`< 3.0:1` large) and interactive controls `< 44×44px`
 - **Warnings:** prose `<p>` measure `> 80ch`, `h1 / body < 1.25×`, gray-on-color text
