@@ -1,8 +1,13 @@
 ---
 name: medesign
-description: "Design, build, improve, or review frontend UI/UX for websites and apps. Use when creating or refining pages, components, dashboards, and design systems for usability, visual craft, responsive layout, and a11y."
+description: "Design, build, improve, or review frontend UI/UX with Anti-AI-Slop craft, Thai-Latin typography, responsive layout, and deterministic linting."
 ---
 
 # meDesign for Claude Code
 
-Resolve the installed meDesign skill root through this host and read the canonical SKILL.md there. Classify intent before loading references. Ordinary non-UI work skips meDesign. Review is read-only. Use the target project’s existing APIs and authority. Load only the applicable references from references/design-routing.md. If the installed skill or local CLI is missing, report the limitation and continue with the Markdown fallback when available. Run no implicit install or network package fetch. Repair and its aliases remain diagnostic-only.
+Resolve the installed `medesign` skill root and read `SKILL.md` there. Auto-detect user intent:
+- **New page / redesign:** Direction-First (A/B) unless the user asks to build immediately.
+- **Edit / polish / de-slop / typeset / motion / harden:** Apply directly using the project's existing tokens and component APIs.
+- **Review / audit:** Read-only P0–P3 findings.
+
+Always consult `references/anti-slop.md` and run `node <skill-root>/bin/medesign.js lint <file> --format json` when Node is available. Report any missing runtime checks honestly.

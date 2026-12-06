@@ -32,10 +32,7 @@ jobs:
         run: node bin/medesign.js doctor
 
       - name: Run Deterministic AST & Semantic Test Suite
-        run: node bin/medesign.js test
-
-      - name: Verify skill workflows and package layout
-        run: node tests/test-behavioral-matrix.js
+        run: npm test
 
       - name: Generate SARIF Security & Invariant Report
         if: always()
@@ -48,6 +45,3 @@ jobs:
         with:
           sarif_file: medesign-results.sarif
           category: medesign-linter
-
-      - name: Verify Token Export (Tailwind v4 @theme & W3C DTCG)
-        run: node bin/medesign.js tokens export --out dist/tokens

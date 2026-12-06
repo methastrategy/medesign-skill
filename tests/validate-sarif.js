@@ -31,7 +31,9 @@ const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
 // Test fixtures to validate
 const fixtures = [
   { file: path.join(__dirname, 'fixtures', 'valid', 'apple-hardware-showcase.html'), verdict: 'PASS' },
+  { file: path.join(__dirname, 'fixtures', 'valid', 'craft-editorial.html'), verdict: 'PASS' },
   { file: path.join(__dirname, 'fixtures', 'invalid', 'accessibility-contrast-fail.html'), verdict: 'FAIL' },
+  { file: path.join(__dirname, 'fixtures', 'invalid', 'ai-slop-saas.html'), verdict: 'FAIL' },
   { file: path.join(__dirname, 'fixtures', 'invalid', 'md005-box-shadow-focus-fail.html'), verdict: 'FAIL' }
 ];
 

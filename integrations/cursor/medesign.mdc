@@ -1,8 +1,12 @@
 ---
-description: Route frontend design and review through the installed meDesign skill.
+description: "meDesign v2 Anti-AI-Slop UI/UX engineering craft"
+globs: ["**/*.html", "**/*.css", "**/*.jsx", "**/*.tsx", "**/*.vue", "**/*.svelte"]
 alwaysApply: false
 ---
 
 # meDesign for Cursor
 
-Resolve the installed meDesign skill root through this host and read the canonical SKILL.md there. Classify intent before loading references. Ordinary non-UI work skips meDesign. Review is read-only. Use the target project’s existing APIs and authority. Load only the applicable references from references/design-routing.md. If the installed skill or local CLI is missing, report the limitation and continue with the Markdown fallback when available. Run no implicit install or network package fetch. Repair and its aliases remain diagnostic-only.
+Follow the canonical `SKILL.md` and `references/anti-slop.md`:
+- Propose 2 distinct anti-slop directions (A/B) before building new pages or redesigns (unless told to build directly).
+- Reject purple/indigo default gradients, dark neon glows, decorative glassmorphism, `icon-tile-stack` grids, nested cards, bounce easing, and AI buzzword copy (`MD301–MD312`).
+- Verify with `node <skill-root>/bin/medesign.js lint <file> --format json`.
