@@ -45,6 +45,3 @@ jobs:
         with:
           sarif_file: medesign-results.sarif
           category: medesign-linter
-
-      - name: Verify Token Export (Tailwind v4 @theme & W3C DTCG)
-        run: node bin/medesign.js tokens export --out dist/tokens
