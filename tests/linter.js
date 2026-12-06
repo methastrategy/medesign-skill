@@ -100,7 +100,11 @@ const config = {
 // Hard invariants are policy gates: user config and inline suppression cannot disable them.
 // Static rule identities and severity remain part of the result-floor contract.
 // See references/quality-gate.md for rendered applicability and evidence.
-const HARD_INVARIANT_RULES = new Set(['MD001', 'MD002', 'MD003', 'MD004', 'MD005']);
+const HARD_INVARIANT_RULES = new Set(['MD001', 'MD002', 'MD003', 'MD004', 'MD005', 'MD312']);
+const SUPPRESSIBLE_RULES = new Set([
+  'MD201', 'MD301', 'MD302', 'MD303', 'MD304', 'MD305',
+  'MD306', 'MD307', 'MD308', 'MD309', 'MD310', 'MD311'
+]);
 
 // Mask lexical comments for detectors without deleting any source positions.
 function spaces(text) {
@@ -243,7 +247,7 @@ function collectSuppressionRanges() {
     const body = token.slice(html ? 4 : 2, html ? -3 : -2).trim();
     if (!/^medesign-/i.test(body)) continue;
     const pos = positionAt(offset);
-    const marker = /^medesign-(disable-next-line|disable|enable)[ \t]+(MD[0-9]+)$/i.exec(body);
+    const marker = /^medesign-(disable-next-line|disable|enable)[ \t]+(MD[0-9]+)(?:[ \t]+--[ \t]+.+)?$/i.exec(body);
     const entry = { ...pos, ruleId: marker?.[2].toUpperCase() ?? null, action: marker?.[1].toLowerCase() ?? null };
     directives.push(entry);
     const lineStart = lineStarts[pos.line - 1];
@@ -255,7 +259,7 @@ function collectSuppressionRanges() {
     } else if (!marker || !standalone) {
       uncertain.push({ start: offset, end: offset + token.length });
       reject(entry, 'Malformed directive or comment is not on its own line.');
-    } else if (entry.ruleId !== 'MD201') {
+    } else if (!SUPPRESSIBLE_RULES.has(entry.ruleId)) {
       reject(entry, HARD_INVARIANT_RULES.has(entry.ruleId) ?
         'Required checks cannot be suppressed.' : 'Rule is outside the advisory suppression allowlist.');
     } else if (entry.action === 'disable-next-line') {
@@ -620,7 +624,231 @@ for (const { index: offset } of editorialCode.matchAll(/[—–]/g)) {
   });
 }
 
-// Filter only advisory visibility. Gate and legacy score always use the raw evidence.
+// Helper for Anti-Slop rules (MD301-MD312)
+function findSuppressionAt(ruleId, offset) {
+  if (HARD_INVARIANT_RULES.has(ruleId) || offset < 0) return null;
+  const range = suppression.ranges.find(item =>
+    offset >= item.start && offset < item.end &&
+    item.entries.some(e => e.ruleId === ruleId)
+  );
+  if (!range) return null;
+  for (const entry of range.entries) {
+    if (entry.ruleId === ruleId) {
+      entry.status = 'APPLIED';
+      entry.reason = `Suppressed ${ruleId} finding inside scoped directive.`;
+    }
+  }
+  const applied = range.entries.find(e => e.ruleId === ruleId) || range.entries[0];
+  return { line: applied.line, column: applied.column, action: applied.action };
+}
+
+function addSlopFinding({ ruleId, ruleName, severity = 'warning', qPenalty = 8, offset = -1, message, remediation }) {
+  const isHard = HARD_INVARIANT_RULES.has(ruleId);
+  const loc = positionAt(offset);
+  const suppressedBy = findSuppressionAt(ruleId, offset);
+  diagnostics.push({
+    ruleId,
+    ruleName,
+    ruleClass: isHard ? 'hard-invariant' : 'anti-slop',
+    severity: isHard ? 'error' : severity,
+    category: 'V',
+    hardInvariant: isHard,
+    qPenalty,
+    line: loc.line,
+    column: loc.column,
+    ...(suppressedBy ? { suppressedBy } : {}),
+    message,
+    remediation
+  });
+}
+
+// MD301: Purple / Indigo / Violet Default Gradient Slop
+const purpleGradMatch = /(?:linear|radial)-gradient\([^;{}]*(?:purple|indigo|violet|fuchsia|#(?:6366f1|7c3aed|8b5cf6|9333ea|a855f7|c084fc|4f46e5)|rgb\(\s*(?:99,\s*102,\s*241|124,\s*58,\s*237|168,\s*85,\s*247))/i.exec(cleanCode) ||
+  /\b(?:from|via|to)-(?:purple|indigo|violet|fuchsia)-[3-7]00\b/i.exec(cleanCode);
+if (purpleGradMatch) {
+  addSlopFinding({
+    ruleId: 'MD301',
+    ruleName: 'SlopPurpleGradient',
+    qPenalty: 10,
+    offset: purpleGradMatch.index,
+    message: 'Detected default AI purple/indigo/violet gradient.',
+    remediation: 'Replace generic purple/indigo gradients with calibrated solid surfaces or domain-authentic accents.'
+  });
+}
+
+// MD302: Dark-Mode Neon Glow Halo / Orb Slop
+const neonGlowMatch = /box-shadow\s*:[^;{}]*(?:[2-9]\d|\d{3,})px[^;{}]*(?:rgba?\(\s*(?:139,\s*92,\s*246|168,\s*85,\s*247|99,\s*102,\s*241|6,\s*182,\s*212|34,\s*211,\s*238|236,\s*72,\s*153)|#(?:8b5cf6|a855f7|6366f1|06b6d4|22d3ee|ec4899))/i.exec(cleanCode) ||
+  /\bshadow-(?:purple|indigo|cyan|fuchsia|pink)-[4-6]00(?:\/\d+)?\b/i.exec(cleanCode);
+if (neonGlowMatch) {
+  addSlopFinding({
+    ruleId: 'MD302',
+    ruleName: 'SlopDarkNeonGlow',
+    qPenalty: 10,
+    offset: neonGlowMatch.index,
+    message: 'Detected decorative neon glow halo on dark/card surface.',
+    remediation: 'Use crisp 1px hairline borders and stepped surface luminance instead of colored neon glow halos.'
+  });
+}
+
+// MD303: Gradient Text Cliché
+const gradTextMatch = /(?:-webkit-)?background-clip\s*:\s*text\b/i.exec(cleanCode) ||
+  /\bbg-clip-text\b[^"'>]*\btext-transparent\b|\btext-transparent\b[^"'>]*\bbg-clip-text\b/i.exec(cleanCode);
+if (gradTextMatch) {
+  addSlopFinding({
+    ruleId: 'MD303',
+    ruleName: 'SlopGradientText',
+    qPenalty: 8,
+    offset: gradTextMatch.index,
+    message: 'Detected gradient-clipped display text cliché.',
+    remediation: 'Use high-contrast solid ink (>= 7:1) with strong weight/scale contrast instead of gradient-clipped text.'
+  });
+}
+
+// MD304: Decorative Glassmorphism Abuse (>= 2 blur surfaces)
+const blurMatches = [...cleanCode.matchAll(/(?:-webkit-)?backdrop-filter\s*:\s*blur\([^)]+\)|\bbackdrop-blur-(?:sm|md|lg|xl|2xl|3xl)\b/gi)];
+if (blurMatches.length >= 2) {
+  addSlopFinding({
+    ruleId: 'MD304',
+    ruleName: 'SlopGlassmorphismAbuse',
+    qPenalty: 8,
+    offset: blurMatches[1].index,
+    message: `Detected ${blurMatches.length} decorative backdrop-blur glassmorphism surfaces.`,
+    remediation: 'Reserve backdrop-filter strictly for true floating overlays (popovers/sticky bars) over high-contrast scrims.'
+  });
+}
+
+// MD305: Side-Tab Accent Border Strip
+const sideTabMatch = /border-(?:left|right)\s*:\s*(?:[3-9]|\d{2,})px\s+solid\b/i.exec(cleanCode) ||
+  /\bborder-[lr]-[48]\b/i.exec(cleanCode);
+if (sideTabMatch) {
+  addSlopFinding({
+    ruleId: 'MD305',
+    ruleName: 'SlopSideTabAccent',
+    qPenalty: 8,
+    offset: sideTabMatch.index,
+    message: 'Detected thick left/right side-tab accent border cliché.',
+    remediation: 'Use a clean 1px full-perimeter border or subtle surface tint instead of thick side-tab strips.'
+  });
+}
+
+// MD306: Overshoot Bounce Easing or transition: all
+const bezierMatches = [...cleanCode.matchAll(/cubic-bezier\(\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*\)/gi)];
+const bounceMatch = bezierMatches.find(m => parseFloat(m[2]) < 0 || parseFloat(m[4]) > 1.05);
+const transAllMatch = /transition\s*:\s*all\b|\btransition-all\b/i.exec(cleanCode);
+if (bounceMatch || transAllMatch) {
+  const hit = bounceMatch || transAllMatch;
+  addSlopFinding({
+    ruleId: 'MD306',
+    ruleName: 'SlopBounceOrTransitionAll',
+    qPenalty: 8,
+    offset: hit.index,
+    message: bounceMatch ? 'Detected overshoot bounce cubic-bezier easing.' : 'Detected uncalibrated "transition: all".',
+    remediation: 'Use physics-calibrated ease-out (cubic-bezier(0.22, 1, 0.36, 1)) and explicit GPU properties (transform, opacity).'
+  });
+}
+
+// MD307: Generic Uncalibrated Default Font Stack
+const genericFontMatch = /font-family\s*:\s*['"]?(?:Inter|Roboto|Arial)['"]?(?:\s*,\s*(?:sans-serif|system-ui))*\s*[;}]/i.exec(cleanCode);
+if (genericFontMatch && !/var\(--font-/i.test(cleanCode)) {
+  addSlopFinding({
+    ruleId: 'MD307',
+    ruleName: 'SlopGenericFontDefault',
+    severity: 'info',
+    qPenalty: 5,
+    offset: genericFontMatch.index,
+    message: 'Detected naked Inter/Roboto/Arial font stack without CSS typography tokens.',
+    remediation: 'Define --font-display and --font-body tokens with intentional pairing and Thai-safe fallbacks.'
+  });
+}
+
+// MD308: Repeated Icon-Tile-Stack Feature Grid (>= 3)
+const iconTileMatches = [...cleanCode.matchAll(/<(?:div|span)[^>]*class="[^"]*(?:icon-box|icon-tile|rounded-(?:lg|xl|2xl)[^"]*w-(?:10|12|14)[^"]*h-(?:10|12|14))[^"]*"[^>]*>[\s\S]{0,220}?<h[34]\b/gi)];
+if (iconTileMatches.length >= 3) {
+  addSlopFinding({
+    ruleId: 'MD308',
+    ruleName: 'SlopIconTileStack',
+    qPenalty: 8,
+    offset: iconTileMatches[0].index,
+    message: `Detected ${iconTileMatches.length} repeated icon-tile-above-heading feature cards.`,
+    remediation: 'Replace cookie-cutter icon-tile grids with an editorial split, real product preview, or numbered spec table.'
+  });
+}
+
+// MD309: Nested Cards-Inside-Cards
+const nestedCardMatch = /<(?:div|article|section)[^>]*class="[^"]*(?:\bcard\b|\brounded-(?:xl|2xl)[^"]*\bborder\b)[^"]*"[^>]*>[\s\S]{0,600}?<(?:div|article)[^>]*class="[^"]*(?:\bcard\b|\brounded-(?:xl|2xl)[^"]*\bborder\b)/i.exec(cleanCode);
+if (nestedCardMatch) {
+  addSlopFinding({
+    ruleId: 'MD309',
+    ruleName: 'SlopNestedCards',
+    qPenalty: 8,
+    offset: nestedCardMatch.index,
+    message: 'Detected card-inside-card nesting (box-soup clutter).',
+    remediation: 'Flatten nested cards using spacing, hairline dividers, or subtle surface tint shifts.'
+  });
+}
+
+// MD310: Dense AI Marketing Buzzword Copy (>= 3 hits)
+if (markup) {
+  const buzzMatches = [...cleanCode.matchAll(/\b(?:supercharge|elevate your|seamless(?:ly)?|unlock the power|next-gen|game-changing|revolutionize)\b|✨/gi)];
+  if (buzzMatches.length >= 3) {
+    addSlopFinding({
+      ruleId: 'MD310',
+      ruleName: 'SlopAiBuzzwordCopy',
+      severity: 'info',
+      qPenalty: 5,
+      offset: buzzMatches[0].index,
+      message: `Detected ${buzzMatches.length} AI marketing cliché phrases in UI copy.`,
+      remediation: 'Replace filler hype ("Supercharge", "Seamless", "Elevate") with concrete product facts and clear actions.'
+    });
+  }
+}
+
+// MD311: Skipped Heading Hierarchy or Missing H1 on Full HTML Document
+if (markup && /<(?:html|body)\b/i.test(cleanCode)) {
+  const headingTags = [...cleanCode.matchAll(/<h([1-6])\b/gi)].map(m => ({ level: Number(m[1]), index: m.index }));
+  if (headingTags.length > 0 && !headingTags.some(h => h.level === 1)) {
+    addSlopFinding({
+      ruleId: 'MD311',
+      ruleName: 'SlopHeadingHierarchy',
+      qPenalty: 10,
+      offset: headingTags[0].index,
+      message: 'Full HTML document contains headings without a primary <h1>.',
+      remediation: 'Ensure one logical <h1> anchors the page before subordinate <h2>/<h3> sections.'
+    });
+  } else {
+    for (let i = 1; i < headingTags.length; i++) {
+      if (headingTags[i].level - headingTags[i - 1].level > 1) {
+        addSlopFinding({
+          ruleId: 'MD311',
+          ruleName: 'SlopHeadingHierarchy',
+          qPenalty: 10,
+          offset: headingTags[i].index,
+          message: `Skipped heading level (<h${headingTags[i - 1].level}> directly to <h${headingTags[i].level}>).`,
+          remediation: 'Maintain sequential heading order (h1 -> h2 -> h3) without skipping levels.'
+        });
+        break;
+      }
+    }
+  }
+}
+
+// MD312: Explicit Sub-Minimum Interactive Touch Target (< 36px static) - Hard Invariant
+const tinyControlMatch = /<(?:button|a)\b[^>]*style="[^"]*(?:height|width)\s*:\s*(?:[12]?\d|3[0-5])px[^"]*"/i.exec(cleanCode) ||
+  /<(?:button|a)\b[^>]*class="[^"]*\b(?:h-[1-8]|w-[1-8])\b[^"]*"/i.exec(cleanCode) ||
+  /(?:button|\.btn)\s*\{[^}]*(?:height|min-height)\s*:\s*(?:[12]?\d|3[0-5])px/i.exec(cleanCode);
+if (tinyControlMatch) {
+  addSlopFinding({
+    ruleId: 'MD312',
+    ruleName: 'SlopSmallTouchTarget',
+    severity: 'error',
+    qPenalty: 20,
+    offset: tinyControlMatch.index,
+    message: 'Interactive control explicitly styled below 36px minimum hit-target floor (44x44px recommended).',
+    remediation: 'Ensure interactive buttons and links maintain at least 44x44px hit-target area.'
+  });
+}
+
+// Filter only suppressible visibility. Hard invariants cannot be suppressed.
 const activeDiagnostics = diagnostics.filter(item => !item.suppressedBy);
 
 // Calculate Scores
@@ -646,15 +874,24 @@ const w = config.weights;
 if (![w.H, w.I, w.G, w.R, w.V, config.minQScore].every(Number.isFinite)) {
   incomplete('Invalid numeric linter configuration.');
 }
-const qScore = Math.round((w.H * H + w.I * I + w.G * G + w.R * R + w.V * V) * 10) / 10;
+const activeSlop = activeDiagnostics.filter(d => /^MD3\d\d$/.test(d.ruleId));
+const slopPenalty = activeSlop.reduce((sum, d) => sum + (d.qPenalty || 0), 0);
+const baseQScore = Math.round((w.H * H + w.I * I + w.G * G + w.R * R + w.V * V) * 10) / 10;
+const qScore = Math.max(0, Math.round((baseQScore - slopPenalty) * 10) / 10);
 if (!Number.isFinite(qScore)) incomplete('The static score is unavailable.');
 const isPassed = hardFailures.length === 0 && qScore >= config.minQScore;
+const slopSummary = {
+  count: activeSlop.length,
+  rulesTriggered: [...new Set(activeSlop.map(d => d.ruleId))],
+  slopPenalty
+};
 const hardChecks = [
   ['MD001', 'Keyboard Focus Ring Visibility (:focus-visible)', true, hasFocusVisible],
   ['MD002', 'Reduced Motion Compliance', hasAnimations, hasReducedMotion],
   ['MD003', 'Isolated Hit-Target Area', true, !hasUncontrolledScale],
   ['MD004', 'Interactive State Contract', hasButtons, hasInteractiveStates],
-  ['MD005', 'High Contrast Focus Visibility', focusBlocks.length > 0, !hasBoxShadowOnlyFocus]
+  ['MD005', 'High Contrast Focus Visibility', focusBlocks.length > 0, !hasBoxShadowOnlyFocus],
+  ['MD312', 'Interactive Touch Target Floor (>= 36px static)', true, !tinyControlMatch]
 ].map(([ruleId, label, applicable, passed]) => ({
   ruleId, label, applicability: applicable ? 'APPLICABLE' : 'NOT_APPLICABLE',
   status: !applicable ? 'NOT_APPLICABLE' : passed ? 'PASS' : 'FAIL'
@@ -667,6 +904,7 @@ const report = {
   qScore,
   legacyQThreshold: config.minQScore,
   passed: isPassed,
+  slopSummary,
   scores: { H, I, G, R, V },
   hardFailures,
   diagnostics: activeDiagnostics,
@@ -698,7 +936,19 @@ function emitSarif(report) {
     { id: 'MD104', name: 'MobileViewportStability', desc: 'Mobile viewport dynamic unit stability (100dvh)', level: 'warning' },
     { id: 'MD105', name: 'VisualDomSequenceScramble', desc: 'Visual/DOM sequence synchronization (order / flex reverse)', level: 'warning' },
     { id: 'MD106', name: 'ContainerBoundaryClearance', desc: 'Container boundary clearance and optical padding', level: 'warning' },
-    { id: 'MD201', name: 'EditorialPunctuationHyphen', desc: 'Editorial style punctuation (hyphen vs em-dash)', level: 'note' }
+    { id: 'MD201', name: 'EditorialPunctuationHyphen', desc: 'Editorial style punctuation (hyphen vs em-dash)', level: 'note' },
+    { id: 'MD301', name: 'SlopPurpleGradient', desc: 'Avoid default AI purple/indigo gradients', level: 'warning' },
+    { id: 'MD302', name: 'SlopDarkNeonGlow', desc: 'Avoid decorative neon glow halos on dark surfaces', level: 'warning' },
+    { id: 'MD303', name: 'SlopGradientText', desc: 'Avoid gradient-clipped display text', level: 'warning' },
+    { id: 'MD304', name: 'SlopGlassmorphismAbuse', desc: 'Avoid repeated decorative backdrop-blur glassmorphism', level: 'warning' },
+    { id: 'MD305', name: 'SlopSideTabAccent', desc: 'Avoid thick left/right side-tab border strips on cards', level: 'warning' },
+    { id: 'MD306', name: 'SlopBounceOrTransitionAll', desc: 'Avoid overshoot bounce easing and transition: all', level: 'warning' },
+    { id: 'MD307', name: 'SlopGenericFontDefault', desc: 'Avoid naked Inter/Roboto/Arial defaults without tokens', level: 'note' },
+    { id: 'MD308', name: 'SlopIconTileStack', desc: 'Avoid repeated icon-tile-above-heading feature grids', level: 'warning' },
+    { id: 'MD309', name: 'SlopNestedCards', desc: 'Avoid nested cards-inside-cards clutter', level: 'warning' },
+    { id: 'MD310', name: 'SlopAiBuzzwordCopy', desc: 'Avoid dense AI marketing buzzword clichés', level: 'note' },
+    { id: 'MD311', name: 'SlopHeadingHierarchy', desc: 'Avoid skipped heading levels or missing primary h1', level: 'warning' },
+    { id: 'MD312', name: 'SlopSmallTouchTarget', desc: 'Interactive controls must meet minimum hit-target floor', level: 'error' }
   ];
 
   const relative = path.relative(process.cwd(), path.resolve(report.file));
@@ -731,7 +981,7 @@ function emitSarif(report) {
           ruleId: d.ruleId,
           level: toSarifLevel(d.severity),
           message: { text: d.message },
-          ...(d.suppressedBy ? { suppressions: [{ kind: 'inSource', status: 'accepted', justification: 'Scoped MD201 advisory directive at line ' + d.suppressedBy.line }] } : {}),
+          ...(d.suppressedBy ? { suppressions: [{ kind: 'inSource', status: 'accepted', justification: `Scoped ${d.ruleId} suppression directive at line ${d.suppressedBy.line}` }] } : {}),
           ...(uri && d.line && d.column ? {
             locations: [{
               physicalLocation: {
@@ -779,7 +1029,7 @@ console.log(`  Geometry (G)        ${G.toFixed(1)} / 100`);
 console.log(`  Responsive (R)      ${R.toFixed(1)} / 100`);
 console.log(`  Visual Craft (V)    ${V.toFixed(1)} / 100\n`);
 
-console.log(`  Q-SCORE             ${report.qScore.toFixed(1)} / 100`);
+console.log(`  Q-SCORE             ${report.qScore.toFixed(1)} / 100 (Slop Findings: ${report.slopSummary.count}, Penalty: -${report.slopSummary.slopPenalty})`);
 console.log(`  ${ANSI_GRAY}Static heuristic score. Rendered quality and release readiness remain unverified.${ANSI_RESET}\n`);
 
 console.log(`${ANSI_BOLD}HARD INVARIANTS CHECKLIST${ANSI_RESET}`);

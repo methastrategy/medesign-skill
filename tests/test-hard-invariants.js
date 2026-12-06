@@ -55,7 +55,15 @@ try {
   const blockSuppression = runLint(`<!doctype html><html><head><style>\n/* medesign-disable MD001 */\nbutton { color: red; }\n/* medesign-enable MD001 */\n</style></head><body><button>Continue</button></body></html>`);
   assertHardFailure(blockSuppression.report, 'block suppression');
 
-  console.log('PASS hard-invariant policy regression tests (config denial, built-in defaults and inline suppressions)');
+  const md312Suppressed = runLint(`<!doctype html><html><head><style>:focus-visible { outline: 2px solid #000; } button:hover { opacity: 0.9; }</style></head><body><!-- medesign-disable-next-line MD312 -- try bypass --><button style="height: 24px">Tiny</button></body></html>`);
+  assert(md312Suppressed.report.hardFailures.some(i => i.ruleId === 'MD312'), 'MD312 cannot be suppressed');
+  assert.strictEqual(md312Suppressed.report.passed, false, 'MD312 failure blocks pass');
+
+  const md301Suppressed = runLint(`<!doctype html><html><head><style>:root { --font-body: system-ui; } body { font-family: var(--font-body); } :focus-visible { outline: 2px solid #000; } button:hover { opacity: 0.9; }\n/* medesign-disable-next-line MD301 -- Brand exception */\n.hero { background: linear-gradient(135deg, #6366f1, #a855f7); }\n</style></head><body><h1>Title</h1><button style="min-height:44px">Action</button></body></html>`);
+  assert(!md301Suppressed.report.diagnostics.some(i => i.ruleId === 'MD301'), 'MD301 can be suppressed with documented reason');
+  assert.strictEqual(md301Suppressed.report.slopSummary.count, 0, 'Suppressed MD301 does not penalize slopSummary');
+
+  console.log('PASS hard-invariant & anti-slop policy regression tests');
 } finally {
   fs.rmSync(tempDir, { recursive: true, force: true });
 }

@@ -32,13 +32,15 @@ const invalidDir = path.join(__dirname, 'fixtures', 'invalid');
 const fixtureExpectations = {
   // Valid Fixtures (Static: PASS, Browser: PASS)
   'apple-hardware-showcase.html': { staticPass: true },
+  'craft-editorial.html': { staticPass: true },
   'metha-cadastre-dashboard.html': { staticPass: true },
   'tesla-telemetry-panel.html': { staticPass: true },
   'tailwind-ring-transparent-outline.html': { staticPass: true },
   'visual-testbed.html': { staticPass: true },
 
-  // Hard Invariant Failures (Static: FAIL with Rule IDs, Browser: FAIL)
+  // Hard Invariant & Anti-Slop Failures (Static: FAIL with Rule IDs)
   'accessibility-contrast-fail.html': { staticPass: false, expectedRules: ['MD001', 'MD002', 'MD003', 'MD005'] },
+  'ai-slop-saas.html': { staticPass: false, expectedRules: ['MD301', 'MD302', 'MD303', 'MD304', 'MD305', 'MD306', 'MD307', 'MD308', 'MD309', 'MD310', 'MD311', 'MD312'] },
   'dense-bento-ordering-fail.html': { staticPass: false, expectedRules: ['MD004', 'MD101', 'MD102'] },
   'md005-box-shadow-focus-fail.html': { staticPass: false, expectedRules: ['MD005'] },
 
@@ -81,7 +83,7 @@ if (fs.existsSync(visualTestbed)) {
 console.log(`\n${ANSI_BOLD}ME-DESIGN Deterministic Test Suite Runner${ANSI_RESET}`);
 console.log(`${ANSI_GRAY}Running ${testCases.length} fixtures across static pattern rules & rule assertions...${ANSI_RESET}\n`);
 
-const requiredStaticRules = ['MD001', 'MD002', 'MD003', 'MD004', 'MD005'];
+const requiredStaticRules = ['MD001', 'MD002', 'MD003', 'MD004', 'MD005', 'MD312'];
 
 function validStaticReport(report) {
   if (report.executionStatus !== 'COMPLETED' ||

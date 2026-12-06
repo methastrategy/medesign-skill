@@ -532,6 +532,27 @@ async function auditRenderedFixture(client, session, fixture) {
       interrupted.open==='false'&&interrupted.state==='Panel closed'&&reduced.animations===0&&reduced.duration==='0s'&&
       reduced.open==='true'&&reduced.state==='Panel open'?'PASS':'FAIL',observed,'Task transition, interruption and reduced-motion controls'));
   }
+
+  const domSlop = await inspect(function(){
+    const bodySize = parseFloat(getComputedStyle(document.body).fontSize) || 16;
+    const h1 = document.querySelector('h1');
+    const h1Ratio = h1 ? (parseFloat(getComputedStyle(h1).fontSize) / bodySize) : null;
+    const wideParagraphs = [...document.querySelectorAll('p')].filter(p => {
+      const style = getComputedStyle(p);
+      const fontSize = parseFloat(style.fontSize) || 16;
+      return p.textContent.trim().length > 80 && p.getBoundingClientRect().width > fontSize * 45;
+    }).length;
+    const smallTargets = [...document.querySelectorAll('button, a[href], [role="button"]')].filter(el => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && (r.width < 44 || r.height < 44);
+    }).length;
+    return { h1Ratio, wideParagraphs, smallTargets };
+  });
+  checks.push(renderedCheck('dom-slop-touch-target', domSlop.smallTargets === 0 ? 'PASS' : 'FAIL',
+    { smallTargets: domSlop.smallTargets }, 'Computed interactive hit targets >= 44x44px'));
+  checks.push(renderedCheck('dom-slop-typography', (domSlop.h1Ratio === null || domSlop.h1Ratio >= 1.25) && domSlop.wideParagraphs === 0 ? 'PASS' : 'WARNING',
+    domSlop, 'Computed heading scale (>= 1.25x) and prose measure (<= 80ch)'));
+
   return {checks,environment:{width:800,height:600,dpr:1,reflowWidth:320,locale:'en-US',input:'keyboard',motion:['no-preference','reduce']}};
 }
 
