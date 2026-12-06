@@ -103,7 +103,7 @@ const config = {
 const HARD_INVARIANT_RULES = new Set(['MD001', 'MD002', 'MD003', 'MD004', 'MD005', 'MD312']);
 const SUPPRESSIBLE_RULES = new Set([
   'MD201', 'MD301', 'MD302', 'MD303', 'MD304', 'MD305',
-  'MD306', 'MD307', 'MD308', 'MD309', 'MD310', 'MD311'
+  'MD306', 'MD307', 'MD308', 'MD309', 'MD310', 'MD311', 'MD313'
 ]);
 
 // Mask lexical comments for detectors without deleting any source positions.
@@ -848,6 +848,23 @@ if (tinyControlMatch) {
   });
 }
 
+// MD313: Ubiquitous Scroll-Reveal Fade-In or Parallax Slop
+const scrollRevealMatches = [...cleanCode.matchAll(/\b(?:data-aos|aos-init|scroll-reveal|fade-in-on-scroll|whileInView)\b/gi)];
+const parallaxMatch = /\b(?:data-parallax|parallax-text)\b/i.exec(cleanCode);
+if (scrollRevealMatches.length >= 3 || parallaxMatch) {
+  const hit = parallaxMatch || scrollRevealMatches[0];
+  addSlopFinding({
+    ruleId: 'MD313',
+    ruleName: 'SlopScrollFadeOrParallax',
+    qPenalty: 8,
+    offset: hit.index,
+    message: parallaxMatch
+      ? 'Detected text/section parallax slop pattern.'
+      : `Detected ${scrollRevealMatches.length} repetitive scroll-reveal fade-in animations.`,
+    remediation: 'Let the hero enter once on load; keep section cards stable on scroll without parallax text.'
+  });
+}
+
 // Filter only suppressible visibility. Hard invariants cannot be suppressed.
 const activeDiagnostics = diagnostics.filter(item => !item.suppressedBy);
 
@@ -948,7 +965,8 @@ function emitSarif(report) {
     { id: 'MD309', name: 'SlopNestedCards', desc: 'Avoid nested cards-inside-cards clutter', level: 'warning' },
     { id: 'MD310', name: 'SlopAiBuzzwordCopy', desc: 'Avoid dense AI marketing buzzword clichés', level: 'note' },
     { id: 'MD311', name: 'SlopHeadingHierarchy', desc: 'Avoid skipped heading levels or missing primary h1', level: 'warning' },
-    { id: 'MD312', name: 'SlopSmallTouchTarget', desc: 'Interactive controls must meet minimum hit-target floor', level: 'error' }
+    { id: 'MD312', name: 'SlopSmallTouchTarget', desc: 'Interactive controls must meet minimum hit-target floor', level: 'error' },
+    { id: 'MD313', name: 'SlopScrollFadeOrParallax', desc: 'Avoid ubiquitous scroll-reveal fade-ins and parallax text', level: 'warning' }
   ];
 
   const relative = path.relative(process.cwd(), path.resolve(report.file));

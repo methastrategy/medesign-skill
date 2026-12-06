@@ -41,13 +41,15 @@ AI coding models gravitate toward a predictable "AI SaaS Slop" baseline when lef
 | Rule | Banned Pattern | Why It Signals Slop | Craft Replacement |
 | :--- | :--- | :--- | :--- |
 | `MD306` | Overshoot `cubic-bezier` bounce (`y1 < 0` or `y2 > 1.05`) on UI controls, or `transition: all` | Cheesy, laggy, and triggers layout/paint thrashing | Physics-calibrated ease-out (`cubic-bezier(0.22, 1, 0.36, 1)`) and explicit properties (`transform, opacity`) |
+| `MD313` | Ubiquitous `fade-in on scroll` on every section/card, text parallax, or scroll-jacking | Artificial "AI landing template" motion fatigue and scroll lag | Hero enters once cleanly on load; keep section content stable during scroll |
 
 ---
 
 ## 5. Copy & Data Slop (`MD310`)
 
 - **Ban AI Marketing Clichés:** Never generate `"Supercharge"`, `"Elevate your"`, `"Seamless"`, `"Unlock the power"`, `"Next-gen"`, `"Game-changing"`, or `"✨ Powered by AI"` badges unless quoting user-supplied copy.
-- **Fact & Synthetic Data Discipline:** Preserve real names, metrics, and copy. When prototyping without real data, label synthetic placeholders transparently — never invent fake testimonials or `"10,000+ teams trust us"` claims.
+- **Fact & Synthetic Data Discipline:** Preserve real names, metrics, and copy. When prototyping without real data, label synthetic placeholders transparently — never invent fake testimonials or `"10,000+ teams trust us"` claims. Never disguise stock photography as a client's real product or team.
+- **Domain-Appropriate Craft:** Reserve shaders, WebGL scenes, and dark-tech accents strictly for technical domains (Tech, AI, DevTools, Fintech, Hardware); non-tech businesses (cafes, clinics, hospitality, retail, real estate) use authentic photography, warm surface stepping, and clear typography.
 
 ---
 

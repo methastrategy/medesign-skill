@@ -7,6 +7,7 @@
   - **Exit / Dismiss:** `cubic-bezier(0.4, 0, 1, 1)` (faster out than in: `120–160ms`).
   - **Standard Micro-Interaction:** `150–220ms`; layout/panel transitions `220–320ms`. Anything `> 400ms` for routine UI feels sluggish.
 - **Banned (`MD306`):** Never use overshoot bounce curves (`y1 < 0` or `y2 > 1.05`) on buttons, cards, or modals, and never write `transition: all` / `transition-all`.
+- **Banned (`MD313`):** Hero enters once cleanly on load; never attach scroll-triggered fade-in (`data-aos`, `whileInView`, `scroll-reveal`) to every card/section, parallax to body text, or scroll-jacking.
 
 ## 2. Compositor & Accessibility Invariants
 - Animate **only GPU-composited properties**: `transform` (`translate`, `scale`, `rotate`) and `opacity`. Never animate `width`, `height`, `top`, `left`, `margin`, or `padding`.
