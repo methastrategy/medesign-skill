@@ -29,7 +29,19 @@ module.exports = {
     MD103: 'info',    // Concentric Radius Math
     MD104: 'warning', // Mobile Viewport Dynamic Units (100dvh)
     MD105: 'warning', // Visual/DOM Sequence Scrambling
-    MD201: 'info'     // Editorial Punctuation (hyphen vs em-dash)
+    MD201: 'info',    // Editorial Punctuation (hyphen vs em-dash)
+    MD301: 'warning', // Anti-Slop: Purple/Indigo Default Gradients
+    MD302: 'warning', // Anti-Slop: Dark Neon Glow Halos
+    MD303: 'warning', // Anti-Slop: Gradient-Clipped Text
+    MD304: 'warning', // Anti-Slop: Decorative Glassmorphism Abuse
+    MD305: 'warning', // Anti-Slop: Side-Tab Accent Border Strips
+    MD306: 'warning', // Anti-Slop: Overshoot Bounce Easing / transition: all
+    MD307: 'info',    // Anti-Slop: Naked Default Font Stack
+    MD308: 'warning', // Anti-Slop: Repeated Icon-Tile-Stack Grid
+    MD309: 'warning', // Anti-Slop: Nested Cards-Inside-Cards
+    MD310: 'info',    // Anti-Slop: Dense AI Marketing Buzzwords
+    MD311: 'warning', // Anti-Slop: Skipped Heading Hierarchy / Missing H1
+    MD312: 'error'    // Hard Invariant: Sub-Minimum Interactive Touch Target
   },
 
   // Headless Browser Verification Settings

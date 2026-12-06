@@ -1,3 +1,7 @@
 # meDesign for Codex
 
-Resolve the installed meDesign skill root through this host and read the canonical SKILL.md there. Classify intent before loading references. Ordinary non-UI work skips meDesign. Review is read-only. Use the target project’s existing APIs and authority. Load only the applicable references from references/design-routing.md. If the installed skill or local CLI is missing, report the limitation and continue with the Markdown fallback when available. Run no implicit install or network package fetch. Repair and its aliases remain diagnostic-only.
+Use the installed `medesign` `SKILL.md` as the canonical workflow:
+- Infer route automatically (`Direction-First A/B` for new UI/redesign, direct execution for edits/polish/de-slop, read-only for audit).
+- Load `references/anti-slop.md` and the relevant core references (`references/*.md`).
+- Reuse the project's own `DESIGN.md`, tokens, and component APIs.
+- Verify modified HTML/CSS/JSX with `node <skill-root>/bin/medesign.js lint <file> --format json` (`lint`, `audit`, `doctor`).
