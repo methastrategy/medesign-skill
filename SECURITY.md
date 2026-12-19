@@ -22,14 +22,14 @@ Live logo, icon and CIP provider generation returns UNSUPPORTED before credentia
 
 ## Reporting a Vulnerability
 
-We take the security of ME-DESIGN seriously. If you believe you have found a security vulnerability in ME-DESIGN, please report it responsibly.
+We take the security of medesign-skill seriously. If you believe you have found a security vulnerability in medesign-skill, please report it responsibly.
 
 ### How to Report
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
 Instead, please report security vulnerabilities via GitHub's Private Vulnerability Reporting:
-1. Navigate to the [Security Advisories](https://github.com/methastrategy/medesign/security/advisories) tab of this repository.
+1. Navigate to the [Security Advisories](https://github.com/methastrategy/medesign-skill/security/advisories) tab of this repository.
 2. Click **Report a vulnerability**.
 3. Fill in the details of the issue, including steps to reproduce, impact, and any potential remediation.
 
@@ -39,4 +39,4 @@ Instead, please report security vulnerabilities via GitHub's Private Vulnerabili
 - **Triage & Assessment:** Within 7 business days.
 - **Fix & Disclosure:** Coordinated release once a patch is tested and verified.
 
-Thank you for helping keep ME-DESIGN and its community secure.
+Thank you for helping keep medesign-skill and its community secure.

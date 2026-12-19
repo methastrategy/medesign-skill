@@ -1,10 +1,11 @@
 {
-  "name": "medesign",
+  "name": "medesign-skill",
   "version": "2.1.0",
   "description": "Anti-AI-Slop frontend UI/UX engineering skill with Direction-First workflow, Thai-Latin typography, and deterministic linting.",
-  "main": "bin/medesign.js",
+  "main": "bin/medesign-skill.js",
   "bin": {
-    "medesign": "bin/medesign.js"
+    "medesign-skill": "bin/medesign-skill.js",
+    "medesign": "bin/medesign-skill.js"
   },
   "files": [
     "SKILL.md",
@@ -12,7 +13,7 @@
     "LICENSE",
     "SECURITY.md",
     "CONTRIBUTING.md",
-    "bin/medesign.js",
+    "bin/medesign-skill.js",
     "references/",
     "tests/linter.js",
     "tests/browser-audit.js"
@@ -22,9 +23,9 @@
     "test:unit": "node tests/runner.js",
     "test:sarif": "node tests/validate-sarif.js",
     "test:cli": "node tests/test-cli.js",
-    "lint": "node bin/medesign.js lint",
-    "audit": "node bin/medesign.js audit",
-    "doctor": "node bin/medesign.js doctor"
+    "lint": "node bin/medesign-skill.js lint",
+    "audit": "node bin/medesign-skill.js audit",
+    "doctor": "node bin/medesign-skill.js doctor"
   },
   "keywords": [
     "ai-skills",

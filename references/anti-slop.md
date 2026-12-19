@@ -1,6 +1,6 @@
 # Hard Anti-Slop Bans & Direction-First Protocol
 
-AI coding models gravitate toward a predictable "AI SaaS Slop" baseline when left unguided. Reject these patterns unless explicitly mandated by an existing brand system (and document any intentional exception with `medesign-disable-next-line`).
+AI coding models gravitate toward a predictable "AI SaaS Slop" baseline when left unguided. Reject these patterns unless explicitly mandated by an existing brand system (and document any intentional exception with `medesign-skill-disable-next-line`).
 
 ---
 

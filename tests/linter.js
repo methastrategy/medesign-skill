@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * ME-DESIGN vNext — Verification Engine & Linter
+ * medesign-skill vNext — Verification Engine & Linter
  * Static pattern-based rule verification for HTML / CSS / JSX
  * Usage: node tests/linter.js <filepath> [--preset <name>] [--format text|json|sarif] [--config <path>]
  */
@@ -18,7 +18,7 @@ if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
 \x1b[90mStatic pattern and heuristic auditing for HTML/CSS/JSX\x1b[0m
 
 \x1b[1mUsage:\x1b[0m
-  medesign lint <file> [options]
+  medesign-skill lint <file> [options]
   melint <file> [options]
 
 \x1b[1mOptions:\x1b[0m
@@ -27,8 +27,8 @@ if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
   --config <path>              Unsupported in trust-floor mode
 
 Advisory MD201 supports standalone HTML comments outside raw elements, or CSS
-comments within one style block or a CSS file. Use medesign-disable-next-line,
-or paired medesign-disable / medesign-enable comments in the same context.
+comments within one style block or a CSS file. Use medesign-skill-disable-next-line,
+or paired medesign-skill-disable / medesign-skill-enable comments in the same context.
 Literal/raw elements and uncertain foreign markup cannot authorize directives.
 Suppression never changes the raw findings or verdict.
 `);
@@ -245,9 +245,9 @@ function collectSuppressionRanges() {
 
   for (const { token, offset, html, context, scopeEnd } of comments) {
     const body = token.slice(html ? 4 : 2, html ? -3 : -2).trim();
-    if (!/^medesign-/i.test(body)) continue;
+    if (!/^medesign(?:-skill)?-/i.test(body)) continue;
     const pos = positionAt(offset);
-    const marker = /^medesign-(disable-next-line|disable|enable)[ \t]+(MD[0-9]+)(?:[ \t]+--[ \t]+.+)?$/i.exec(body);
+    const marker = /^medesign(?:-skill)?-(disable-next-line|disable|enable)[ \t]+(MD[0-9]+)(?:[ \t]+--[ \t]+.+)?$/i.exec(body);
     const entry = { ...pos, ruleId: marker?.[2].toUpperCase() ?? null, action: marker?.[1].toLowerCase() ?? null };
     directives.push(entry);
     const lineStart = lineStarts[pos.line - 1];
@@ -979,9 +979,9 @@ function emitSarif(report) {
       {
         tool: {
           driver: {
-            name: 'medesign',
+            name: 'medesign-skill',
             version: pkg.version,
-            informationUri: 'https://github.com/methastrategy/medesign',
+            informationUri: 'https://github.com/methastrategy/medesign-skill',
             rules: allRules.map(r => ({
               id: r.id,
               name: r.name,
@@ -1032,13 +1032,13 @@ const ANSI_YELLOW = '\x1b[33m';
 const ANSI_RED = '\x1b[31m';
 const ANSI_GRAY = '\x1b[90m';
 
-console.log(`\n${ANSI_BOLD}ME-DESIGN v${pkg.version}${ANSI_RESET}`);
+console.log(`\n${ANSI_BOLD}medesign-skill v${pkg.version}${ANSI_RESET}`);
 console.log(`${ANSI_CYAN}Design Quality & Governance Audit${ANSI_RESET}`);
 console.log(`${ANSI_GRAY}────────────────────────────────────────${ANSI_RESET}`);
 console.log(`Target        ${path.basename(targetFile)}`);
 console.log(`Preset        ${presetName.toUpperCase()}`);
 console.log(`Analysis      Static Pattern & Heuristic Rules (Confidence Gated)`);
-console.log(`Ruleset       medesign-standard@${pkg.version}\n`);
+console.log(`Ruleset       medesign-skill-standard@${pkg.version}\n`);
 
 console.log(`${ANSI_BOLD}QUALITY SCORE (Q = ${w.H}H + ${w.I}I + ${w.G}G + ${w.R}R + ${w.V}V)${ANSI_RESET}`);
 console.log(`  Hierarchy (H)       ${H.toFixed(1)} / 100`);

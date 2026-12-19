@@ -1,4 +1,4 @@
-name: ME-DESIGN CI & Governance Gate
+name: medesign-skill CI & Governance Gate
 
 on:
   push:
@@ -28,20 +28,20 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Run ME-DESIGN Doctor
-        run: node bin/medesign.js doctor
+      - name: Run medesign-skill Doctor
+        run: node bin/medesign-skill.js doctor
 
       - name: Run Deterministic AST & Semantic Test Suite
         run: npm test
 
       - name: Generate SARIF Security & Invariant Report
         if: always()
-        run: node bin/medesign.js lint tests/visual-testbed.html --format sarif > medesign-results.sarif
+        run: node bin/medesign-skill.js lint tests/visual-testbed.html --format sarif > medesign-skill-results.sarif
 
       - name: Upload SARIF to GitHub Code Scanning
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         continue-on-error: true
-        if: always() && matrix.os == 'ubuntu-latest' && matrix.node-version == '22.x' && hashFiles('medesign-results.sarif') != ''
+        if: always() && matrix.os == 'ubuntu-latest' && matrix.node-version == '22.x' && hashFiles('medesign-skill-results.sarif') != ''
         with:
-          sarif_file: medesign-results.sarif
-          category: medesign-linter
+          sarif_file: medesign-skill-results.sarif
+          category: medesign-skill-linter

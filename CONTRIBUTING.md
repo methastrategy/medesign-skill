@@ -1,8 +1,8 @@
-# Contributing to ME-DESIGN
+# Contributing to medesign-skill
 
-Thank you for your interest in contributing to **ME-DESIGN**!
+Thank you for your interest in contributing to **medesign-skill**!
 
-ME-DESIGN is an autonomous frontend design engineering system, deterministic quality linter, and auto-compiler for AI coding assistants. We welcome contributions that maintain our mission-critical engineering rigor.
+medesign-skill is an autonomous frontend design engineering system, deterministic quality linter, and auto-compiler for AI coding assistants. We welcome contributions that maintain our mission-critical engineering rigor.
 
 ---
 
@@ -27,8 +27,8 @@ Before contributing, please review our core architectural invariants:
 ### Installation
 Clone the repository and verify the test suite:
 ```bash
-git clone https://github.com/methastrategy/medesign.git
-cd medesign
+git clone https://github.com/methastrategy/medesign-skill.git
+cd medesign-skill
 npm test
 ```
 

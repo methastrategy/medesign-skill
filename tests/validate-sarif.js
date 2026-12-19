@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 /**
- * ME-DESIGN SARIF v2.1.0 Compatibility Checks
- * Checks the fields and verdicts that meDesign emits for its current single-run SARIF contract.
+ * medesign-skill SARIF v2.1.0 Compatibility Checks
+ * Checks the fields and verdicts that medesign-skill emits for its current single-run SARIF contract.
  */
 
 const fs = require('fs');
@@ -37,7 +37,7 @@ const fixtures = [
   { file: path.join(__dirname, 'fixtures', 'invalid', 'md005-box-shadow-focus-fail.html'), verdict: 'FAIL' }
 ];
 
-console.log(`\n${ANSI_BOLD}meDesign SARIF v2.1.0 Compatibility Checks${ANSI_RESET}`);
+console.log(`\n${ANSI_BOLD}medesign-skill SARIF v2.1.0 Compatibility Checks${ANSI_RESET}`);
 console.log(`${ANSI_GRAY}Checking selected SARIF 2.1.0 structure and outcomes (${schema.title})...${ANSI_RESET}\n`);
 
 let allPassed = true;
@@ -78,7 +78,7 @@ fixtures.forEach(({ file: fixture, verdict }) => {
 
   // 2. Runs Array Verification
   if (!Array.isArray(sarif.runs) || sarif.runs.length !== 1) {
-    errors.push('Expected exactly one meDesign SARIF run.');
+    errors.push('Expected exactly one medesign-skill SARIF run.');
   } else {
     const run = sarif.runs[0];
     if (!Array.isArray(run?.invocations) || !run.invocations.length || run.invocations.some(invocation => invocation?.executionSuccessful !== true) ||

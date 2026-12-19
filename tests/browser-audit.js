@@ -3,8 +3,8 @@
 
 const reason = 'Browser execution is unavailable until isolation and lifecycle safeguards are verified.';
 const help = {
-  audit: 'ME-DESIGN Browser Audit Engine\nUsage: medesign audit <file> [--json] [--stress]',
-  snapshot: 'ME-DESIGN Snapshot Engine\nUsage: medesign snapshot <file> [--out <dir>] [--og] [--viewports <list>]'
+  audit: 'medesign-skill Browser Audit Engine\nUsage: medesign-skill audit <file> [--json] [--stress]',
+  snapshot: 'medesign-skill Snapshot Engine\nUsage: medesign-skill snapshot <file> [--out <dir>] [--og] [--viewports <list>]'
 };
 
 function runBrowserContainment(operation, args) {

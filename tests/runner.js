@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * ME-DESIGN Test Suite Runner
+ * medesign-skill Test Suite Runner
  * Runs the deterministic static linter across all valid and invalid fixtures,
  * asserting that valid fixtures pass and invalid fixtures report expected rule IDs.
  */
@@ -80,7 +80,7 @@ if (fs.existsSync(visualTestbed)) {
   });
 }
 
-console.log(`\n${ANSI_BOLD}ME-DESIGN Deterministic Test Suite Runner${ANSI_RESET}`);
+console.log(`\n${ANSI_BOLD}medesign-skill Deterministic Test Suite Runner${ANSI_RESET}`);
 console.log(`${ANSI_GRAY}Running ${testCases.length} fixtures across static pattern rules & rule assertions...${ANSI_RESET}\n`);
 
 const requiredStaticRules = ['MD001', 'MD002', 'MD003', 'MD004', 'MD005', 'MD312'];

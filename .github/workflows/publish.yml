@@ -38,13 +38,13 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           EXPECTED_SHA: ${{ inputs.sha256 }}
         run: |
-          npm pack --ignore-scripts --json > "$RUNNER_TEMP/medesign-npm-pack.json"
+          npm pack --ignore-scripts --json > "$RUNNER_TEMP/medesign-skill-npm-pack.json"
           node - <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');
           const { createHash } = require('node:crypto');
           const pkg = require('./package.json');
-          const [pack] = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'medesign-npm-pack.json')));
+          const [pack] = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'medesign-skill-npm-pack.json')));
           const tag = process.env.RELEASE_TAG;
           const notes = process.env.RELEASE_NOTES ?? '';
           const match = notes.match(/^Tarball SHA-256: ([0-9a-f]{64})\s*$/im);
@@ -52,7 +52,7 @@ jobs:
           if ((tag && tag !== 'v' + pkg.version) || !/^[0-9a-f]{64}$/i.test(expected ?? '')) {
             throw new Error('Package version or expected SHA-256 is missing or invalid');
           }
-          const expectedName = 'medesign-' + pkg.version + '.tgz';
+          const expectedName = 'medesign-skill-' + pkg.version + '.tgz';
           if (pack.filename !== expectedName || pack.name !== pkg.name || pack.version !== pkg.version) {
             throw new Error('Packed package identity differs from the release');
           }

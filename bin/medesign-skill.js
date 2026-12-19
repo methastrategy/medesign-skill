@@ -16,14 +16,15 @@ const REQUIRED_REFS = [
   'layout-and-states.md',
   'components-and-stack.md',
   'design-md-protocol.md',
-  'quality-gate.md'
+  'quality-gate.md',
+  'prompts.md'
 ];
 
 function printHelp() {
-  console.log(`ME-DESIGN v${pkg.version} — Anti-AI-Slop Frontend Craft CLI
+  console.log(`medesign-skill v${pkg.version} — Anti-AI-Slop Frontend Craft CLI
 
 Usage:
-  medesign <command> [options]
+  medesign-skill <command> [options]
 
 Commands:
   lint <file> [--format text|json|sarif]   Static craft + Anti-Slop linter (MD001-MD312)
@@ -82,7 +83,7 @@ function runDoctor(args) {
   if (json) {
     console.log(JSON.stringify(payload, null, 2));
   } else {
-    console.log(`ME-DESIGN Doctor (v${pkg.version})`);
+    console.log(`medesign-skill Doctor (v${pkg.version})`);
     console.log(`  Node:        ${payload.node}`);
     console.log(`  SKILL.md:    ${skillOk ? 'OK' : 'MISSING'}`);
     console.log(`  References:  ${payload.checks.referencesPresent}/${REQUIRED_REFS.length}`);
@@ -117,6 +118,6 @@ switch (command) {
     runDoctor(rawArgs.slice(1));
     break;
   default:
-    console.error(`Unknown command: ${command}\nRun "medesign --help" for valid commands.`);
+    console.error(`Unknown command: ${command}\nRun "medesign-skill --help" for valid commands.`);
     process.exit(2);
 }

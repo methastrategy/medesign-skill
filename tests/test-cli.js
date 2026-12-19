@@ -6,7 +6,11 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const rootDir = path.resolve(__dirname, '..');
-const cliPath = path.join(rootDir, 'bin', 'medesign.js');
+const cliPath = path.join(rootDir, 'bin', 'medesign-skill.js');
+const pkg = require('../package.json');
+assert.strictEqual(pkg.name, 'medesign-skill');
+assert.strictEqual(pkg.bin[pkg.name], 'bin/medesign-skill.js');
+assert.match(require('node:fs').readFileSync(path.join(rootDir, 'SKILL.md'), 'utf8'), /^name: medesign-skill\r?$/m);
 const slopFixture = path.join(__dirname, 'fixtures', 'invalid', 'ai-slop-saas.html');
 const craftFixture = path.join(__dirname, 'fixtures', 'valid', 'craft-editorial.html');
 
@@ -33,7 +37,7 @@ const docRes = runCli(['doctor', '--json']);
 assert.strictEqual(docRes.status, 0, 'doctor --json exits 0');
 const doc = JSON.parse(docRes.stdout);
 assert.strictEqual(doc.healthy, true, 'doctor reports healthy');
-assert.strictEqual(doc.checks.referencesPresent, 8, '8 core references verified');
+assert.strictEqual(doc.checks.referencesPresent, 9, '9 core references verified');
 
 // 3. lint --json on craft vs slop
 const craftRes = runCli(['lint', craftFixture, '--json']);

@@ -1,6 +1,6 @@
 # Quality Gate & Verification Policy (`MD001–MD312`)
 
-Run `node <skill-root>/bin/medesign.js lint <file> --format json` after modifying UI files. Report static lint, browser DOM audit, and manual design judgment separately — never claim checks you did not run.
+Run `node <skill-root>/bin/medesign-skill.js lint <file> --format json` after modifying UI files. Report static lint, browser DOM audit, and manual design judgment separately — never claim checks you did not run.
 
 ---
 
@@ -36,14 +36,14 @@ Run `node <skill-root>/bin/medesign.js lint <file> --format json` after modifyin
 ## 2. Documented Suppression Syntax
 
 Use inline comments **only** for intentional brand exceptions on suppressible rules (`MD101–MD311`), always including `-- <reason>`:
-- CSS: `/* medesign-disable-next-line MD301 -- Brand hero uses custom violet ink */`
-- HTML: `<!-- medesign-disable-next-line MD304 -- Sticky glass header over map -->`
+- CSS: `/* medesign-skill-disable-next-line MD301 -- Brand hero uses custom violet ink */`
+- HTML: `<!-- medesign-skill-disable-next-line MD304 -- Sticky glass header over map -->`
 
 Suppressions targeting `MD001–MD005` or `MD312` are **rejected** by the linter.
 
 ---
 
-## 3. Browser Audit (`medesign audit <file> --json`)
+## 3. Browser Audit (`medesign-skill audit <file> --json`)
 
 When headless Chrome is available and authorized, inspect rendered output at `1440px` (Desktop) and `390px` (Mobile), and review `domSlopChecks`:
 - **Hard Errors:** computed contrast `< 4.5:1` (`< 3.0:1` large) and interactive controls `< 44×44px`

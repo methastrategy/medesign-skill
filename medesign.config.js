@@ -1,5 +1,5 @@
 /**
- * ME-DESIGN Configuration File
+ * medesign-skill Configuration File
  * Customize rule severities, score weights, and browser verification thresholds.
  */
 
